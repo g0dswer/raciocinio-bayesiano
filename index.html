@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nada é Patognomônico — Raciocínio Bayesiano e Semiologia Romantizada</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #0b1120;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .font-mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+    .glass-card-subtle {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid rgba(71, 85, 105, 0.45);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #334155;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+    .patient-dot {
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+    .patient-dot:hover {
+      transform: scale(1.25);
+      z-index: 10;
+    }
+    .walkthrough-highlight {
+      outline: 2px solid #38bdf8;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.2), 0 20px 40px -15px rgba(14, 165, 233, 0.35);
+      transition: outline 0.3s ease, box-shadow 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-slate-950">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <i data-lucide="activity" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white">Nada é Patognomônico</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              Medicina Baseada em Evidências
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Raciocínio Bayesiano, Probabilidade Reversa &amp; Semiologia Romantizada</p>
+        </div>
+      </div>
+
+      <!-- Audience Mode Toggle & GitHub Export -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800" role="group" aria-label="Modo de leitura">
+          <button type="button" id="btn-mode-intuitive" onclick="setAudienceMode('intuitive')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-sky-500 text-slate-950 shadow">
+            Modo Intuitivo (Geral)
+          </button>
+          <button type="button" id="btn-mode-clinical" onclick="setAudienceMode('clinical')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white">
+            Modo Clínico (Médico)
+          </button>
+        </div>
+
+        <button type="button" id="btn-header-walkthrough" onclick="startWalkthrough()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 text-slate-950 shadow-lg shadow-sky-500/20 transition-all">
+          <i data-lucide="play-circle" class="w-4 h-4"></i>
+          <span>Aula Guiada Automática</span>
+        </button>
+
+        <button type="button" onclick="openGithubModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-colors">
+          <i data-lucide="github" class="w-4 h-4 text-sky-400"></i>
+          <span class="hidden md:inline">Publicar no GitHub Pages</span>
+          <span class="md:hidden">GitHub</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Section Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-800/60 bg-slate-950/60">
+      <nav class="flex items-center gap-1 overflow-x-auto py-1.5 no-scrollbar" aria-label="Seções do site">
+        <button type="button" id="tab-btn-mito" onclick="switchSection('mito')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          1. O Mito do Patognomônico
+        </button>
+        <button type="button" id="tab-btn-simulador" onclick="switchSection('simulador')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+          2. Simulador Bayesiano &amp; Fagan
+        </button>
+        <button type="button" id="tab-btn-galeria" onclick="switchSection('galeria')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+          3. Semiologia Romantizada (12 Sinais)
+        </button>
+        <button type="button" id="tab-btn-casos" onclick="switchSection('casos')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+          4. Casos Clínicos &amp; Overdiagnosis
+        </button>
+        <button type="button" id="tab-btn-referencias" onclick="switchSection('referencias')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+          5. Evidências &amp; Fontes
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Dynamic Audience Mode Banner -->
+    <div id="audience-banner" class="glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-sky-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span id="audience-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300">
+            Leitura Intuitiva Ativa
+          </span>
+          <span class="text-xs text-slate-400">Você pode alternar o nível de profundidade no topo a qualquer momento</span>
+        </div>
+        <p id="audience-description" class="text-sm text-slate-200 leading-relaxed">
+          Explicações com linguagem acessível e visualizações de 100 pessoas para entender por que nenhum exame ou sintoma dá 100% de certeza sozinho.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" onclick="startWalkthrough()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-md shadow-emerald-500/20 transition-all">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span>Assistir Aula Automática (Passo a Passo)</span>
+        </button>
+        <button type="button" onclick="switchSection('simulador')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition-colors">
+          Ir para o Simulador Interativo →
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         GUIDED LECTURE / AUTO-WALKTHROUGH PLAYER
+         ========================================== -->
+    <div id="walkthrough-player" class="hidden glass-card rounded-2xl p-5 border-2 border-sky-400/80 shadow-2xl shadow-sky-500/20 space-y-4 sticky top-28 z-30">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <span id="wt-step-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-400 text-slate-950 font-mono-num">
+            AULA 1 / 8
+          </span>
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <span id="wt-live-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block"></span>
+              <span id="wt-status-label">Modo Aula Automática em Execução</span>
+            </div>
+            <h3 id="wt-step-title" class="text-base sm:text-lg font-extrabold text-white"></h3>
+          </div>
+        </div>
+
+        <!-- Walkthrough Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="wt-speed-select" class="text-[11px] text-slate-400">Ritmo:</label>
+          <select id="wt-speed-select" onchange="changeWalkthroughSpeed(this.value)" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1">
+            <option value="9000">Rápido (9s)</option>
+            <option value="14000" selected>Aula Normal (14s)</option>
+            <option value="22000">Detalhado (22s)</option>
+          </select>
+
+          <button type="button" onclick="prevWalkthroughStep()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+            ⏮ Anterior
+          </button>
+          <button type="button" id="wt-pause-btn" onclick="togglePauseWalkthrough()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950">
+            ⏸ Pausar
+          </button>
+          <button type="button" onclick="nextWalkthroughStep()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950">
+            Próximo ⏭
+          </button>
+          <button type="button" onclick="stopWalkthrough()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">
+            ✕ Sair da Aula
+          </button>
+        </div>
+      </div>
+
+      <!-- Narration Content & Action Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-8 space-y-1.5">
+          <p id="wt-step-narration" class="text-xs sm:text-sm text-slate-100 leading-relaxed"></p>
+          <div id="wt-step-takeaway" class="text-xs font-semibold text-sky-300"></div>
+        </div>
+        <div class="lg:col-span-4 p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">O que o site acabou de acionar na tela:</div>
+          <div id="wt-step-action-desc" class="text-emerald-300 font-mono-num text-[11px] leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- Step Progress Bar & Step Dots -->
+      <div class="space-y-2 pt-1">
+        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+          <div id="wt-progress-fill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 12.5%;"></div>
+        </div>
+        <div id="wt-step-dots" class="flex items-center justify-between gap-1 overflow-x-auto pt-0.5">
+          <!-- 8 step buttons rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         SECTION 1: O MITO DO PATOGNOMÔNICO
+         ========================================== -->
+    <section id="section-mito" class="space-y-8">
+      <!-- Hero Card -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 lg:p-10 relative overflow-hidden">
+        <div class="max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-medium">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Por que "Sinal Positivo = Doença" é uma ilusão cognitiva</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            Na medicina, <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">nada é patognomônico</span>: todo diagnóstico é uma atualização de probabilidades.
+          </h1>
+          <p id="hero-lead-text" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Durante mais de um século, o ensino médico perpetuou a "semiologia romantizada": a ideia de que certos sinais físicos clássicos (como o Sinal de Brudzinski, o Sinal de Cullen ou a Tríade de Beck) fecham diagnósticos por conta própria. Quando testados pela matemática da Regra de Bayes e por estudos clínicos rigorosos, muitos desses sinais revelam Razões de Verossimilhança próximas de 1,0 — ou seja, não mudam em nada a probabilidade da doença.
+          </p>
+        </div>
+
+        <!-- 3 Key Pillars from Notebook Sources -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">1. Probabilidade Reversa</span>
+              <i data-lucide="git-compare" class="w-4 h-4 text-sky-400"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">Sensibilidade ≠ Valor Preditivo</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Saber a probabilidade de um doente ter o sinal (<span class="font-mono-num text-sky-300">P(T+|D+)</span>, dedutivo) não é o mesmo que saber a probabilidade de quem tem o sinal estar doente (<span class="font-mono-num text-emerald-300">P(D+|T+)</span>, indutivo). Confundir os dois gera <em>overdiagnosis</em> (Gonzaga et al., 2024).
+            </p>
+          </div>
+
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">2. Semiologia Romantizada</span>
+              <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">Tradição vs. Razão de Verossimilhança</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Sinais memorizados há décadas frequentemente têm <span class="font-mono-num text-amber-300">LR+ ≈ 1,0</span>. O Sinal de Brudzinski tem 98% de especificidade, mas apenas 2% de sensibilidade: ocorre em 2% dos doentes e em 2% dos saudáveis (<span class="font-mono-num">LR+ = 1,0</span>; de Alencar et al., 2025).
+            </p>
+          </div>
+
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-rose-400">3. Diagnostic Stewardship</span>
+              <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">Garbage In, Garbage Out</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Mesmo um exame excelente (como o FAN no Lúpus, Se 96% / Sp 86%) pedido sem suspeita clínica (pré-teste 0,05%) gera <strong>99,7% de falsos-positivos</strong>, disparando viés de ação e cascatas diagnósticas (Vaughn &amp; Morgan, 2024).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Module A: Deductive vs Inductive Thinking -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">A Grande Confusão Cognitiva</span>
+              <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Pensamento Dedutivo vs. Raciocínio Indutivo</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono-num text-slate-300">Gonzaga et al., 2024</span>
+          </div>
+
+          <p id="deductive-inductive-intro" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Clique nos dois caminhos abaixo para ver por que um teste com "96% de sensibilidade" não significa 96% de certeza quando dá positivo no consultório:
+          </p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btn-path-deductive" onclick="selectReasoningPath('deductive')" class="p-3.5 rounded-xl border text-left transition-all bg-sky-500/15 border-sky-500/40 text-white">
+              <div class="text-xs font-semibold text-sky-300">Caminho Dedutivo (Direto)</div>
+              <div class="text-sm font-bold mt-1">Da Doença → Para o Sinal</div>
+              <div class="text-[11px] font-mono-num text-slate-300 mt-1">Sensibilidade: P(T+ | D+)</div>
+            </button>
+
+            <button type="button" id="btn-path-inductive" onclick="selectReasoningPath('inductive')" class="p-3.5 rounded-xl border text-left transition-all bg-slate-900/70 border-slate-700/70 text-slate-300 hover:border-slate-600">
+              <div class="text-xs font-semibold text-emerald-300">Caminho Indutivo (Reverso)</div>
+              <div class="text-sm font-bold mt-1">Do Sinal → Para a Doença</div>
+              <div class="text-[11px] font-mono-num text-slate-300 mt-1">Valor Preditivo: P(D+ | T+)</div>
+            </button>
+          </div>
+
+          <div id="reasoning-path-detail" class="glass-card-subtle rounded-xl p-4 space-y-3">
+            <!-- Populated dynamically by selectReasoningPath() -->
+          </div>
+        </div>
+
+        <!-- Interactive Module B: The 100% Sum Trap (Se + Sp = 100%) -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Demonstração Matemática Interativa</span>
+              <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">A Armadilha da "Alta Especificidade" (Se + Sp = 100%)</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono-num text-slate-300">de Alencar et al., 2025</span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Livros clássicos costumam exaltar sinais com "98% de especificidade". Mas o que acontece se o sinal aparece em <strong>2% dos doentes</strong> (Sensibilidade = 2%) e também em <strong>2% dos saudáveis</strong> (Especificidade = 98%)? Experimente nos controles:
+          </p>
+
+          <!-- Quick Trap Presets -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setTrapPreset(2, 98)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30">
+              Sinal de Brudzinski (Se 2%, Sp 98%)
+            </button>
+            <button type="button" onclick="setTrapPreset(12, 88)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">
+              Exemplo do Artigo (Se 12%, Sp 88%)
+            </button>
+            <button type="button" onclick="setTrapPreset(13, 80)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30">
+              Paradoxal: Rigidez de Nuca (Se 13%, Sp 80%)
+            </button>
+            <button type="button" onclick="setTrapPreset(85, 90)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30">
+              Sinal Útil (Se 85%, Sp 90%)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300">Sensibilidade (Doentes com o sinal):</span>
+                <span id="trap-se-val" class="font-mono-num font-bold text-sky-400">2%</span>
+              </div>
+              <input type="range" id="trap-se-slider" min="1" max="99" value="2" oninput="updateTrapDemo()" class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300">Especificidade (Saudáveis sem o sinal):</span>
+                <span id="trap-sp-val" class="font-mono-num font-bold text-indigo-400">98%</span>
+              </div>
+              <input type="range" id="trap-sp-slider" min="1" max="99" value="98" oninput="updateTrapDemo()" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Trap Calculation Result Box -->
+          <div id="trap-result-box" class="glass-card-subtle rounded-xl p-4 space-y-2 border border-amber-500/40">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2 rounded-lg bg-slate-900/80">
+                <div class="text-[11px] text-slate-400">Soma (Se + Sp)</div>
+                <div id="trap-sum-readout" class="text-base font-bold font-mono-num text-amber-300">100%</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900/80">
+                <div class="text-[11px] text-slate-400">LR+ = Se / (1 - Sp)</div>
+                <div id="trap-lrpos-readout" class="text-base font-bold font-mono-num text-white">1.00</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900/80">
+                <div class="text-[11px] text-slate-400">LR- = (1 - Se) / Sp</div>
+                <div id="trap-lrneg-readout" class="text-base font-bold font-mono-num text-white">1.00</div>
+              </div>
+            </div>
+            <p id="trap-explanation-text" class="text-xs text-slate-200 leading-relaxed pt-1"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Module C: High LR+ and High Kappa vs. Low Pre-Test Probability -->
+      <div id="high-lr-kappa-card" class="glass-card rounded-2xl p-6 space-y-5 border border-emerald-500/40">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold mb-1">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i>
+              <span>A Prova Definitiva: Sinais de Elite (Alta LR+ e Alto Coeficiente Kappa)</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">
+              E quando o sinal físico é excelente e altamente reprodutível? A Pré-Teste Baixa ainda vence!
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+              Ao contrário da ausculta de B3 (<span class="font-mono-num">κ = 0,05</span>) ou do Sinal de Brudzinski (<span class="font-mono-num">LR+ = 1,00</span>), existem sinais no exame físico com <strong>altíssima Razão de Verossimilhança (<span class="font-mono-num">LR+</span>)</strong> e <strong>concordância interobservador quase perfeita (<span class="font-mono-num">κ &gt; 0,85</span>)</strong>. Mas veja o que acontece quando eles são encontrados em um paciente com probabilidade pré-teste muito baixa:
+            </p>
+          </div>
+          <span class="text-xs font-mono-num text-slate-400 shrink-0">McGee, Evidence-Based Physical Diagnosis (2022) &amp; Cleve Clin J Med (2017)</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Left: Selector of the 2 Elite Signs + Pre-Test Buttons -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" id="btn-elite-sign-0" onclick="selectEliteSign(0)" class="p-4 rounded-xl border text-left transition-all bg-emerald-500/15 border-emerald-400 text-white">
+                <div class="flex items-center justify-between text-xs font-mono-num text-emerald-300 font-bold">
+                  <span>LR+ = 44,1</span>
+                  <span>Kappa κ = 0,85</span>
+                </div>
+                <div class="text-sm font-bold mt-1">Expansão Torácica Assimétrica</div>
+                <div class="text-[11px] text-slate-300 mt-1">Pneumonia / Derrame Pleural (Diehr et al., n=1.819; McGee) — mais reprodutível que RX de tórax (κ = 0,38)!</div>
+              </button>
+
+              <button type="button" id="btn-elite-sign-1" onclick="selectEliteSign(1)" class="p-4 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-600">
+                <div class="flex items-center justify-between text-xs font-mono-num text-sky-300 font-bold">
+                  <span>LR+ = 8,0</span>
+                  <span>Kappa κ = 0,92</span>
+                </div>
+                <div class="text-sm font-bold mt-1">Refluxo Abdominojugular (+)</div>
+                <div class="text-[11px] text-slate-300 mt-1">Insuficiência Cardíaca / Pressão de Enchimento Elevada (McGee 5ª ed. / Harrison 22ª ed.) — concordância quase perfeita!</div>
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200">Teste diferentes Probabilidades Pré-Teste para este sinal positivo:</span>
+                <span id="elite-pretest-label" class="font-mono-num font-bold text-sky-400">Pré-Teste: 0,10%</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" onclick="setElitePretest(0.1)" id="btn-elite-pre-0.1" class="px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">
+                  0,1% (Assintomático)
+                </button>
+                <button type="button" onclick="setElitePretest(0.5)" id="btn-elite-pre-0.5" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">
+                  0,5% (Rastreio / Check-up)
+                </button>
+                <button type="button" onclick="setElitePretest(2.0)" id="btn-elite-pre-2" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">
+                  2,0% (Baixa Suspeita)
+                </button>
+                <button type="button" onclick="setElitePretest(30.0)" id="btn-elite-pre-30" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">
+                  30,0% (Suspeita Clínica)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Outcome Box -->
+          <div class="lg:col-span-5 glass-card-subtle rounded-2xl p-5 space-y-3 border border-slate-700">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400" id="elite-result-header">
+              Resultado com Sinal Presente (+)
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Prob. Pós-Teste (VPP)</div>
+                <div id="elite-post-readout" class="text-2xl font-extrabold font-mono-num text-emerald-400 mt-0.5">4,23%</div>
+                <div class="text-[10px] text-slate-500">Chance real da doença</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-rose-500/30">
+                <div class="text-[11px] text-rose-300">Taxa de Falso-Positivo</div>
+                <div id="elite-fp-readout" class="text-2xl font-extrabold font-mono-num text-rose-400 mt-0.5">95,77%</div>
+                <div class="text-[10px] text-slate-500">Alarme falso!</div>
+              </div>
+            </div>
+            <p id="elite-verdict-text" class="text-xs text-slate-200 leading-relaxed"></p>
+            <button type="button" onclick="openEliteInSimulator()" class="w-full py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-500/30 transition-colors">
+              Ver este Cenário no Nomograma de Fagan →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- McGee (2002) Bedside Table Card -->
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Regra de Bolso à Beira do Leito</span>
+            <h2 class="text-lg font-bold text-white">Quanto uma Razão de Verossimilhança (LR) realmente muda a probabilidade?</h2>
+          </div>
+          <span class="text-xs font-mono-num text-slate-400">Fonte: Steven McGee, J Gen Intern Med 2002;17(8):646–9</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300">
+          Para probabilidades pré-teste entre 10% e 90% (a porção quase linear da curva logística), você não precisa de calculadora para estimar o impacto de um achado clínico: basta lembrar dos números <strong>15%, 30% e 45%</strong>. Clique em qualquer faixa para testar no simulador:
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
+          <button type="button" onclick="applyMcGeePreset(0.1, 10, 90)" class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 hover:border-emerald-400 transition-all">
+            <div class="text-xs text-emerald-300 font-mono-num font-bold">LR = 0,1</div>
+            <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">-45%</div>
+            <div class="text-[11px] text-slate-400">Quase exclui</div>
+          </button>
+          <button type="button" onclick="applyMcGeePreset(0.2, 20, 89)" class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/20 hover:border-emerald-400 transition-all">
+            <div class="text-xs text-emerald-300 font-mono-num font-bold">LR = 0,2</div>
+            <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">-30%</div>
+            <div class="text-[11px] text-slate-400">Redução forte</div>
+          </button>
+          <button type="button" onclick="applyMcGeePreset(0.5, 55, 78)" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 transition-all">
+            <div class="text-xs text-sky-300 font-mono-num font-bold">LR = 0,5</div>
+            <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">-15%</div>
+            <div class="text-[11px] text-slate-400">Redução modesta</div>
+          </button>
+          <button type="button" onclick="applyMcGeePreset(1.0, 2, 98)" class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 hover:border-amber-400 transition-all">
+            <div class="text-xs text-amber-300 font-mono-num font-bold">LR = 1,0</div>
+            <div class="text-lg font-extrabold text-amber-300 font-mono-num mt-0.5">0%</div>
+            <div class="text-[11px] text-amber-200/80">Inútil (Ruído)</div>
+          </button>
+          <button type="button" onclick="applyMcGeePreset(2.0, 60, 70)" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 transition-all">
+            <div class="text-xs text-sky-300 font-mono-num font-bold">LR = 2,0</div>
+            <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">+15%</div>
+            <div class="text-[11px] text-slate-400">Aumento modesto</div>
+          </button>
+          <button type="button" onclick="applyMcGeePreset(5.0, 75, 85)" class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 hover:border-indigo-400 transition-all">
+            <div class="text-xs text-indigo-300 font-mono-num font-bold">LR = 5,0</div>
+            <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">+30%</div>
+            <div class="text-[11px] text-slate-400">Aumento forte</div>
+          </button>
+          <button type="button" onclick="applyMcGeePreset(10.0, 90, 91)" class="p-3 rounded-xl bg-indigo-950/60 border border-indigo-400/40 hover:border-indigo-300 transition-all col-span-2 sm:col-span-1">
+            <div class="text-xs text-indigo-300 font-mono-num font-bold">LR = 10,0</div>
+            <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">+45%</div>
+            <div class="text-[11px] text-slate-400">Forte confirmação</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 2: SIMULADOR BAYESIANO & FAGAN
+         ========================================== -->
+    <section id="section-simulador" class="space-y-6 hidden">
+      <div class="glass-card rounded-2xl p-6 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Laboratório de Probabilidade Clínica</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Simulador Bayesiano, Nomograma de Fagan &amp; Matriz de 100 Pacientes</h2>
+          </div>
+
+          <!-- Preset Selector -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <label for="sim-preset-select" class="text-xs font-medium text-slate-300 whitespace-nowrap">Escolher Sinal ou Exame:</label>
+            <select id="sim-preset-select" onchange="handlePresetSelect(this.value)" class="bg-slate-900 border border-slate-700 text-slate-100 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-sky-400">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Sign Context Strip -->
+        <div id="sim-sign-banner" class="glass-card-subtle rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="sim-sign-title" class="font-bold text-white text-sm sm:text-base"></span>
+              <span id="sim-sign-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold"></span>
+            </div>
+            <p id="sim-sign-note" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+          <div id="sim-sign-citation" class="text-[11px] font-mono-num text-slate-400 shrink-0"></div>
+        </div>
+
+        <!-- Controls + KPIs Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Sliders & Result Toggle (5 cols) -->
+          <div class="lg:col-span-5 glass-card-subtle rounded-2xl p-5 space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">1. Parâmetros de Entrada</h3>
+              <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700">
+                <button type="button" id="btn-sim-pos" onclick="setSimTestOutcome('positive')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500 text-slate-950">
+                  Sinal Presente (+)
+                </button>
+                <button type="button" id="btn-sim-neg" onclick="setSimTestOutcome('negative')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white">
+                  Sinal Ausente (-)
+                </button>
+              </div>
+            </div>
+
+            <!-- Pre-test probability slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-baseline">
+                <label for="sim-pretest-slider" class="text-xs font-medium text-slate-200">
+                  Probabilidade Pré-Teste (<span class="font-mono-num text-sky-300">P(D+)</span>)
+                </label>
+                <span id="sim-pretest-readout" class="text-base font-extrabold font-mono-num text-sky-400">20.0%</span>
+              </div>
+              <input type="range" id="sim-pretest-slider" min="0.5" max="95" step="0.5" value="20" oninput="onSimSliderChange()" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <button type="button" onclick="setQuickPretest(0.05)" class="hover:text-sky-300 underline">Rastreio Raro (0,05%)</button>
+                <button type="button" onclick="setQuickPretest(10)" class="hover:text-sky-300 underline">Baixa (10%)</button>
+                <button type="button" onclick="setQuickPretest(30)" class="hover:text-sky-300 underline">Moderada (30%)</button>
+                <button type="button" onclick="setQuickPretest(70)" class="hover:text-sky-300 underline">Alta (70%)</button>
+              </div>
+            </div>
+
+            <!-- Sensitivity slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-baseline">
+                <label for="sim-se-slider" class="text-xs font-medium text-slate-200">
+                  Sensibilidade (<span class="font-mono-num text-emerald-300">P(T+|D+)</span>)
+                </label>
+                <span id="sim-se-readout" class="text-base font-extrabold font-mono-num text-emerald-400">2.0%</span>
+              </div>
+              <input type="range" id="sim-se-slider" min="1" max="99.5" step="0.5" value="2" oninput="onSimSliderChange()" class="w-full" />
+              <p class="text-[11px] text-slate-400">Proporção de pacientes <strong>com a doença</strong> que apresentam o sinal positivo.</p>
+            </div>
+
+            <!-- Specificity slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-baseline">
+                <label for="sim-sp-slider" class="text-xs font-medium text-slate-200">
+                  Especificidade (<span class="font-mono-num text-indigo-300">P(T-|D-)</span>)
+                </label>
+                <span id="sim-sp-readout" class="text-base font-extrabold font-mono-num text-indigo-400">98.0%</span>
+              </div>
+              <input type="range" id="sim-sp-slider" min="1" max="99.5" step="0.5" value="98" oninput="onSimSliderChange()" class="w-full" />
+              <p class="text-[11px] text-slate-400">Proporção de indivíduos <strong>sem a doença</strong> que têm resultado negativo (Taxa de Falso-Positivo = <span id="sim-fpr-readout" class="font-mono-num text-rose-300">2.0%</span>).</p>
+            </div>
+
+            <!-- Derived Likelihood Ratios & Odds Box -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+              <div class="text-xs font-semibold text-slate-300 flex items-center justify-between">
+                <span>Razões de Verossimilhança Calculadas</span>
+                <span id="sim-lr-utility-chip" class="px-2 py-0.5 rounded text-[10px] font-bold"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                  <div class="text-[11px] text-slate-400">LR+ (Sinal Presente)</div>
+                  <div id="sim-lrpos-val" class="text-lg font-extrabold font-mono-num text-emerald-400">1.00</div>
+                  <div class="text-[10px] text-slate-500 font-mono-num">Se / (1 - Sp)</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                  <div class="text-[11px] text-slate-400">LR- (Sinal Ausente)</div>
+                  <div id="sim-lrneg-val" class="text-lg font-extrabold font-mono-num text-amber-400">1.00</div>
+                  <div class="text-[10px] text-slate-500 font-mono-num">(1 - Se) / Sp</div>
+                </div>
+              </div>
+              <div id="sim-odds-pipeline" class="text-[11px] font-mono-num text-slate-300 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80 leading-relaxed">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Visual Shift Bar + Fagan Nomogram SVG (7 cols) -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Post-test probability shift card -->
+            <div class="glass-card-subtle rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">2. Impacto na Probabilidade Pós-Teste</h3>
+                <span id="sim-shift-delta-badge" class="px-2.5 py-1 rounded-full text-xs font-mono-num font-bold"></span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                  <div class="text-xs text-slate-400">Pré-Teste P(D+)</div>
+                  <div id="sim-kpi-pre" class="text-2xl font-extrabold font-mono-num text-sky-400 mt-0.5">20.0%</div>
+                  <div class="text-[11px] text-slate-500">Suspeita inicial</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30">
+                  <div class="text-xs text-emerald-300">Pós-Teste se POSITIVO (VPP)</div>
+                  <div id="sim-kpi-post-pos" class="text-2xl font-extrabold font-mono-num text-emerald-400 mt-0.5">20.0%</div>
+                  <div id="sim-kpi-fp-prob" class="text-[11px] text-rose-300">Chance de Falso-Positivo: 80.0%</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30">
+                  <div class="text-xs text-amber-300">Pós-Teste se NEGATIVO (1 - VPN)</div>
+                  <div id="sim-kpi-post-neg" class="text-2xl font-extrabold font-mono-num text-amber-400 mt-0.5">20.0%</div>
+                  <div id="sim-kpi-npv" class="text-[11px] text-slate-400">VPN (Certeza de ausência): 80.0%</div>
+                </div>
+              </div>
+
+              <!-- Visual Thermometer Bar -->
+              <div class="space-y-1.5 pt-1">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>0% (Excluído)</span>
+                  <span>Limiar de Exame (~15%)</span>
+                  <span>Incerteza Máxima (50%)</span>
+                  <span>Limiar de Tratamento (~80%)</span>
+                  <span>100%</span>
+                </div>
+                <div class="relative h-7 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
+                  <!-- Threshold zones -->
+                  <div class="absolute inset-y-0 left-[15%] w-px bg-sky-500/50" title="Limiar de Teste"></div>
+                  <div class="absolute inset-y-0 left-[80%] w-px bg-emerald-500/50" title="Limiar de Tratamento"></div>
+                  <!-- Pre-test marker -->
+                  <div id="bar-marker-pre" class="absolute top-0 bottom-0 w-1.5 bg-sky-400 z-20 transition-all duration-300" style="left: 20%;"></div>
+                  <!-- Active Post-test fill -->
+                  <div id="bar-fill-post" class="h-full bg-gradient-to-r from-sky-500/40 to-emerald-500/70 transition-all duration-300" style="width: 20%;"></div>
+                </div>
+                <p id="sim-clinical-verdict" class="text-xs text-slate-200 leading-relaxed pt-1"></p>
+              </div>
+            </div>
+
+            <!-- Interactive SVG Fagan Nomogram -->
+            <div class="glass-card-subtle rounded-2xl p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-white uppercase tracking-wider">3. Nomograma de Fagan Interativo (NEJM, 1975)</h3>
+                  <p class="text-xs text-slate-400">Linha verde = resultado positivo (LR+); Linha tracejada âmbar = resultado negativo (LR-)</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="inline-flex items-center gap-1.5 text-emerald-300"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> Positivo (LR+)</span>
+                  <span class="inline-flex items-center gap-1.5 text-amber-300"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span> Negativo (LR-)</span>
+                </div>
+              </div>
+
+              <div class="bg-slate-950/90 rounded-xl border border-slate-800 p-2 sm:p-4 flex justify-center">
+                <svg id="fagan-svg" viewBox="0 0 600 340" class="w-full max-w-xl h-auto select-none" aria-label="Nomograma de Fagan Interativo">
+                  <!-- Populated dynamically by renderFaganNomogram() -->
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row of Simulator: 100-Patient Natural Frequency Matrix + Continuous Bayes Curve -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+          <!-- 100-Patient Natural Frequency Grid -->
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">4. Frequências Naturais (Em 1.000 Pacientes Avaliados)</h3>
+                <p class="text-xs text-slate-400">Árvores de frequências naturais reduzem o erro médico na interpretação bayesiana (Binder et al., 2021)</p>
+              </div>
+            </div>
+
+            <!-- 100-dot visual grid (each dot = 1% / 10 patients) -->
+            <div id="patient-grid-container" class="grid grid-cols-10 gap-1.5 p-3 bg-slate-950 rounded-xl border border-slate-800 max-w-md mx-auto">
+              <!-- 100 dots rendered via JS -->
+            </div>
+
+            <!-- Legend & Counts out of 1,000 patients -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+              <div class="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40">
+                <div class="flex items-center justify-center gap-1.5 text-emerald-300 font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Verdadeiro +
+                </div>
+                <div id="freq-tp" class="text-base font-bold font-mono-num text-white mt-0.5">4</div>
+                <div class="text-[10px] text-slate-400">Doentes com sinal</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-rose-950/50 border border-rose-500/40">
+                <div class="flex items-center justify-center gap-1.5 text-rose-300 font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Falso + (Alarme)
+                </div>
+                <div id="freq-fp" class="text-base font-bold font-mono-num text-white mt-0.5">16</div>
+                <div class="text-[10px] text-slate-400">Saudáveis c/ sinal</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-950/50 border border-amber-500/40">
+                <div class="flex items-center justify-center gap-1.5 text-amber-300 font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Falso - (Perdido)
+                </div>
+                <div id="freq-fn" class="text-base font-bold font-mono-num text-white mt-0.5">196</div>
+                <div class="text-[10px] text-slate-400">Doentes sem sinal</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700">
+                <div class="flex items-center justify-center gap-1.5 text-slate-300 font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span> Verdadeiro -
+                </div>
+                <div id="freq-tn" class="text-base font-bold font-mono-num text-white mt-0.5">784</div>
+                <div class="text-[10px] text-slate-400">Saudáveis s/ sinal</div>
+              </div>
+            </div>
+
+            <!-- Step-by-step formula box (Gonzaga et al. 2024) -->
+            <div id="formula-step-box" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono-num text-slate-300 space-y-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Chart.js Continuous Bayesian Curve -->
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">5. Curva de Bayes: Pré-Teste vs. Pós-Teste</h3>
+              <p class="text-xs text-slate-400">Quanto mais próxima da linha diagonal tracejada (LR = 1,0), mais inútil é o sinal clínico.</p>
+            </div>
+            <div class="relative h-72 w-full bg-slate-950/80 rounded-xl p-3 border border-slate-800">
+              <canvas id="bayesCurveChart"></canvas>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Repare na curvatura: quando a probabilidade pré-teste está muito próxima de 0% (rastreio sem indicação) ou de 100%, até exames com boa acurácia sofrem distorções dramáticas no Valor Preditivo.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 3: GALERIA DA SEMIOLOGIA ROMANTIZADA
+         ========================================== -->
+    <section id="section-galeria" class="space-y-6 hidden">
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Evidência vs. Dogma Histórico</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Catálogo da Semiologia Romantizada &amp; Exames Clínicos</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Dados extraídos de <em>Romanticised Semiology</em> (de Alencar, da Silva &amp; Borin, <em>BMJ EBM</em> 2025), <em>JAMA Rational Clinical Examination</em> e estudos do seu notebook. Clique em qualquer card para simular seu efeito no Nomograma de Fagan.
+            </p>
+          </div>
+
+          <!-- Search and Category Filter -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="filterGallery('all')" id="gal-filter-all" class="gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950">
+              Todos (12)
+            </button>
+            <button type="button" onclick="filterGallery('useless')" id="gal-filter-useless" class="gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white">
+              LR ≈ 1,0 / Paradoxais
+            </button>
+            <button type="button" onclick="filterGallery('romantic')" id="gal-filter-romantic" class="gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white">
+              Tradição Supervalorizada
+            </button>
+            <button type="button" onclick="filterGallery('context')" id="gal-filter-context" class="gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white">
+              Dependentes do Contexto
+            </button>
+          </div>
+        </div>
+
+        <!-- Gallery Cards Grid -->
+        <div id="gallery-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically by renderGallery() -->
+        </div>
+
+        <!-- Interobserver Variability Highlight (S3/S4 Heart Sounds from Romanticised Semiology) -->
+        <div class="glass-card-subtle rounded-2xl p-5 border-l-4 border-l-rose-500 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="ear" class="w-4 h-4 text-rose-400"></i>
+              <span>O Ponto Cego da Semiologia: Concordância Interobservador (Estatística Kappa)</span>
+            </h3>
+            <span class="text-xs font-mono-num text-slate-400">Lok et al., Chest 1998; Iversen et al., Am Heart J 2006</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Para que uma Razão de Verossimilhança funcione, dois médicos diferentes examinando o mesmo paciente precisam concordar se o sinal está presente ou ausente. No entanto, conforme destacado em <em>Romanticised Semiology</em> (de Alencar et al., 2025), a ausculta de terceira e quarta bulhas cardíacas (galope <strong>B3 / S3</strong> e <strong>B4 / S4</strong>) apresenta valores de concordância <strong>Kappa de apenas 0,05 (B3) e 0,18 (B4)</strong> — estatisticamente quase indistinguíveis de jogar uma moeda. Nem estetoscópios avançados nem treinamento adicional eliminaram essa variabilidade.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 4: CASOS CLÍNICOS & OVERDIAGNOSIS
+         ========================================== -->
+    <section id="section-casos" class="space-y-6 hidden">
+      <div class="glass-card rounded-2xl p-6 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Raciocínio Clínico Sequencial</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Jornadas Diagnósticas Interativas: Como os Sinais Modificam (ou Não) a Conduta</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Escolha um dos 4 cenários reais extraídos dos artigos do seu notebook e adicione achados passo a passo para ver o deslocamento da probabilidade entre o <strong>Limiar de Exame</strong> e o <strong>Limiar de Tratamento</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Case Selector Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button type="button" id="case-btn-0" onclick="selectClinicalCase(0)" class="case-select-btn p-3.5 rounded-xl border text-left transition-all bg-sky-500/15 border-sky-500/40 text-white">
+            <div class="text-[11px] font-semibold text-sky-300">Caso 1 • Gonzaga et al. (2024)</div>
+            <div class="text-sm font-bold mt-0.5">O Dilema do FAN no Lúpus (LES)</div>
+            <div class="text-[11px] text-slate-400 mt-1">Rastreio (0,05%) vs. Suspeita Clínica (30%)</div>
+          </button>
+
+          <button type="button" id="case-btn-1" onclick="selectClinicalCase(1)" class="case-select-btn p-3.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="text-[11px] font-semibold text-amber-300">Caso 2 • de Alencar (2025) / Nakao</div>
+            <div class="text-sm font-bold mt-0.5">Suspeita de Meningite no PS</div>
+            <div class="text-[11px] text-slate-400 mt-1">Por que Brudzinski e Kernig negativos não excluem nada</div>
+          </button>
+
+          <button type="button" id="case-btn-2" onclick="selectClinicalCase(2)" class="case-select-btn p-3.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="text-[11px] font-semibold text-rose-300">Caso 3 • Roy (2007) / Stolz (2017)</div>
+            <div class="text-sm font-bold mt-0.5">Choque &amp; A Ilusão da Tríade de Beck</div>
+            <div class="text-[11px] text-slate-400 mt-1">Viés de representatividade no tamponamento cardíaco</div>
+          </button>
+
+          <button type="button" id="case-btn-3" onclick="selectClinicalCase(3)" class="case-select-btn p-3.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="text-[11px] font-semibold text-emerald-300">Caso 4 • Vaughn (2024) / Leeflang</div>
+            <div class="text-sm font-bold mt-0.5">Bacteriúria &amp; Diagnostic Stewardship</div>
+            <div class="text-[11px] text-slate-400 mt-1">Viés de ação e variação da acurácia com a prevalência</div>
+          </button>
+        </div>
+
+        <!-- Active Case Interactive Workspace -->
+        <div id="active-case-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Populated dynamically by renderClinicalCase() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 5: EVIDÊNCIAS & FONTES DO NOTEBOOK
+         ========================================== -->
+    <section id="section-referencias" class="space-y-6 hidden">
+      <div class="glass-card rounded-2xl p-6 space-y-6">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Fundamentação Científica</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Artigos Base do Notebook &amp; Literatura de Referência</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Todos os números, probabilidades, sensibilidades, especificidades e razões de verossimilhança desta aplicação são baseados diretamente nas publicações abaixo.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono-num text-amber-300">BMJ Evidence-Based Medicine • 2025</div>
+            <h3 class="text-base font-bold text-white">Romanticised semiology</h3>
+            <p class="text-xs text-slate-300">
+              <strong>Autores:</strong> José Nunes de Alencar, Pedro Henrique Brandão da Silva, Vitor Borin (Instituto Dante Pazzanese, UFF, HC-FMUSP). <span class="font-mono-num">doi:10.1136/bmjebm-2025-113664</span>
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Critica a transmissão acrítica de sinais históricos (Sinal de Cullen, Tríade de Beck, Sinal de Rovsing, Sinal de Brudzinski), demonstra matematicamente por que <span class="font-mono-num">Se + Sp = 100%</span> implica <span class="font-mono-num">LR+ = LR- = 1,0</span> (utilidade nula) e analisa vieses cognitivos (representatividade, ancoragem, disponibilidade) e baixa concordância interobservador (<span class="font-mono-num">κ = 0,05</span> para B3; <span class="font-mono-num">κ = 0,18</span> para B4).
+            </p>
+          </div>
+
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono-num text-sky-300">Journal of Evidence-Based Healthcare • 2024;6:e5903</div>
+            <h3 class="text-base font-bold text-white">When math legitimizes knowledge: a step by step approach to Bayes’ rule in diagnostic reasoning</h3>
+            <p class="text-xs text-slate-300">
+              <strong>Autores:</strong> Yung Bruno de Mello Gonzaga, André Demambre Bacchi, Vitor Borin Pardo de Souza (INCA, UFR, UNESP).
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Demonstra passo a passo a derivação da Regra de Bayes para VPP e VPN, diferenciando probabilidade direta/dedutiva (<span class="font-mono-num">P(T+|D+)</span>) de probabilidade reversa/indutiva (<span class="font-mono-num">P(D+|T+)</span>). Ilustra com o teste FAN (título 1:160, Se 96%, Sp 86%) no Lúpus Eritematoso Sistêmico: em rastreio assintomático (prevalência 0,05%), o VPP é de apenas 0,3% (99,7% falso-positivo), enquanto em paciente com suspeita clínica (pré-teste 30%), o VPP salta para 74,6% e o VPN para 98%.
+            </p>
+          </div>
+
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono-num text-emerald-300">Journal of Hospital Medicine • 2024</div>
+            <h3 class="text-base font-bold text-white">Diagnostic stewardship: Improving use of diagnostic tests for better quality and value in hospital medicine</h3>
+            <p class="text-xs text-slate-300">
+              <strong>Autores:</strong> Valerie M. Vaughn, Daniel J. Morgan (University of Utah, University of Maryland). <span class="font-mono-num">doi:10.1002/jhm.13321</span>
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Explica como mais de 14 bilhões de testes anuais nos EUA geram cascatas diagnósticas e <em>overdiagnosis</em> quando solicitados em populações de baixa probabilidade pré-teste. Destaca o <strong>viés de ação</strong> (<em>action bias</em>) diante de falsos-positivos e mostra como intervenções pré-analíticas de <em>diagnostic stewardship</em> reduziram quase 100% do tratamento antibiótico inadequado para bacteriúria assintomática em 46 hospitais.
+            </p>
+          </div>
+
+          <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono-num text-indigo-300">Journal of Clinical Epidemiology • 2009;62:5–12</div>
+            <h3 class="text-base font-bold text-white">Diagnostic test accuracy may vary with prevalence: implications for evidence-based diagnosis</h3>
+            <p class="text-xs text-slate-300">
+              <strong>Autores:</strong> Mariska M.G. Leeflang, Patrick M.M. Bossuyt, Les Irwig (University of Amsterdam, University of Sydney).
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Desmistifica a crença de que Sensibilidade e Especificidade são propriedades fixas e imutáveis: mecanismos clínicos (espectro de pacientes, filtro de referência, expectativa do leitor) e artefatuais (viés de verificação, padrão-ouro imperfeito) fazem a acurácia variar conforme a prevalência (ex.: fita reagente de urina com Se 56%/Sp 78% na prevalência de 7% vs. Se 92%/Sp 42% na prevalência de 50%, Lachs et al., 1992).
+            </p>
+          </div>
+        </div>
+
+        <!-- Additional References List -->
+        <div class="glass-card-subtle rounded-2xl p-5 space-y-2.5 text-xs text-slate-300">
+          <h3 class="text-sm font-bold text-white">Referências Clássicas Complementares Utilizadas nos Simuladores</h3>
+          <ul class="space-y-1.5 list-disc list-inside text-slate-300">
+            <li><strong>Nakao JH, Jafri FN, Shah K, Newman DH.</strong> <em>Jolt accentuation of headache and other clinical signs: poor predictors of meningitis in adults.</em> Am J Emerg Med. 2014;32(1):24–8. (Coorte prospectiva n=230: Brudzinski Se 2%, Sp 98%; Kernig Se 2%, Sp 97%; Rigidez de nuca Se 13%, Sp 80%; Jolt accentuation Se 21%, Sp 82%).</li>
+            <li><strong>Roy CL, Minor MA, Brookhart MA, Choudhry NK.</strong> <em>Does this patient with a pericardial effusion have cardiac tamponade?</em> JAMA. 2007;297(16):1810–8. (Sensibilidades no tamponamento: hipotensão 26%, bulhas abafadas 28%, pressão venosa jugular elevada 76%).</li>
+            <li><strong>Stolz L, Valenzuela J, Situ-LaCasse E, et al.</strong> <em>Clinical and historical features of emergency department patients with pericardial effusions.</em> World J Emerg Med. 2017;8(1):29–33. (Tríade de Beck completa: sensibilidade 0% [IC 95% 0–19%] em 153 pacientes; qualquer 1 achado da tríade: sensibilidade 50% para tamponamento).</li>
+            <li><strong>McGee S.</strong> <em>Simplifying likelihood ratios.</em> J Gen Intern Med. 2002;17(8):646–9. (Regra de bolso linear para probabilidade pré-teste entre 10% e 90%: LR 2 → +15%, LR 5 → +30%, LR 10 → +45%; LR 0,5 → -15%, LR 0,2 → -30%, LR 0,1 → -45%).</li>
+            <li><strong>Wright WF.</strong> <em>Cullen Sign and Grey Turner Sign Revisited.</em> J Am Osteopath Assoc. 2016;116(6):398–401. (Sinal de Cullen presente em 0,06% de 6.063 casos de gravidez ectópica e 0,77% em série de pancreatite aguda).</li>
+            <li><strong>Trowbridge RL, Rutkowski NK, Shojania KG.</strong> <em>Does this patient have acute cholecystitis?</em> JAMA. 2003;289(1):80–6. (Sinal de Murphy: LR+ 2,8 [IC 95% 0,8–8,6], LR- 0,5 [IC 95% 0,2–1,0]).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/80 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div>
+        <strong>Nada é Patognomônico</strong> • Projeto Educativo de Raciocínio Clínico Probabilístico &amp; Medicina Baseada em Evidências
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="openGithubModal()" class="text-sky-400 hover:text-sky-300 font-medium underline">
+          Instruções para GitHub Pages
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       MODAL: COMO PUBLICAR NO GITHUB PAGES
+       ========================================== -->
+  <div id="github-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-2xl w-full p-6 space-y-4 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="github" class="w-5 h-5 text-sky-400"></i>
+          <h3 class="text-lg font-bold text-white">Pronto para o seu GitHub Pages</h3>
+        </div>
+        <button type="button" onclick="closeGithubModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p>
+          Este site foi construído em um <strong>único arquivo HTML autocontido</strong> (sem dependências de servidor ou banco de dados), ideal para hospedar gratuitamente no <strong>GitHub Pages</strong>:
+        </p>
+        <ol class="list-decimal list-inside space-y-2 text-slate-200 bg-slate-900/90 p-4 rounded-xl border border-slate-800">
+          <li>Baixe este arquivo HTML ou clique no botão <strong>"Copiar Código HTML Completo"</strong> abaixo.</li>
+          <li>No seu GitHub, crie um repositório público (por exemplo, <code class="text-sky-300 font-mono-num">raciocinio-bayesiano</code>) e salve este arquivo com o nome exato <code class="text-emerald-300 font-mono-num">index.html</code> na raiz do repositório.</li>
+          <li>Vá em <strong>Settings → Pages</strong> no seu repositório, selecione a branch <code class="text-sky-300 font-mono-num">main</code> (pasta <code class="text-sky-300 font-mono-num">/root</code>) e clique em <strong>Save</strong>.</li>
+          <li>Em cerca de 60 segundos, seu site interativo estará no ar em <code class="text-amber-300 font-mono-num">https://seu-usuario.github.io/raciocinio-bayesiano/</code>!</li>
+        </ol>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <span id="copy-html-feedback" class="text-xs font-medium text-emerald-400"></span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyFullHtmlSource()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition-colors">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copiar Código HTML Completo</span>
+          </button>
+          <button type="button" onclick="closeGithubModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       APPLICATION LOGIC & GROUNDED DATASETS
+       ========================================== -->
+  <script>
+    // 1. Tool-Grounded Dataset of Clinical Signs & Diagnostic Tests
+    const CLINICAL_SIGNS_DB = [
+      {
+        id: 'brudzinski',
+        name: 'Sinal de Brudzinski (Meningite em Adultos)',
+        condition: 'Meningite (Pleocitose no LCR)',
+        category: 'useless',
+        categoryLabel: 'Utilidade Nula (LR = 1,00)',
+        defaultPretest: 20.0,
+        se: 2.0,
+        sp: 98.0,
+        citation: 'de Alencar et al., BMJ EBM 2025; Nakao et al., Am J Emerg Med 2014 (n=230)',
+        historicalMyth: 'Ensinado desde 1909 como sinal clássico de irritação meníngea; muitos estudantes acreditam que sua especificidade de 98% confirma meningite.',
+        evidenceReality: 'Ocorre em apenas 2% dos pacientes com meningite e também em 2% dos pacientes sem meningite (Se 2% + Sp 98% = 100%). Como LR+ = 1,00 e LR- = 1,00, a probabilidade pós-teste permanece exatamente igual à pré-teste (20% → 20%).',
+        cognitiveBias: 'Ilusão da especificidade isolada: ignorar que a taxa de verdadeiro-positivo (2%) é idêntica à taxa de falso-positivo (2%).'
+      },
+      {
+        id: 'rigidez_nuca',
+        name: 'Rigidez de Nuca Isolada (Coorte de Emergência)',
+        condition: 'Meningite (Pleocitose no LCR)',
+        category: 'useless',
+        categoryLabel: 'Paradoxal na Coorte (Se + Sp < 100%)',
+        defaultPretest: 20.0,
+        se: 13.0,
+        sp: 80.0,
+        citation: 'Nakao et al., Am J Emerg Med 2014; de Alencar et al., BMJ EBM 2025',
+        historicalMyth: 'Considerada quase obrigatória antes de cogitar punção lombar na emergência.',
+        evidenceReality: 'Na coorte prospectiva de 230 adultos submetidos a punção lombar (Nakao et al., 2014), teve Sensibilidade de 13% e Especificidade de 80% (soma = 93% < 100%), gerando LR+ = 0,65 e LR- = 1,09. Nem sua presença confirma, nem sua ausência exclui meningite.',
+        cognitiveBias: 'Viés de disponibilidade: lembrar apenas dos casos graves e tardios com opistótono.'
+      },
+      {
+        id: 'kernig',
+        name: 'Sinal de Kernig (Meningite em Adultos)',
+        condition: 'Meningite (Pleocitose no LCR)',
+        category: 'useless',
+        categoryLabel: 'Sensibilidade Extremamente Baixa (2%)',
+        defaultPretest: 20.0,
+        se: 2.0,
+        sp: 97.0,
+        citation: 'Nakao et al., Am J Emerg Med 2014 (n=230)',
+        historicalMyth: 'Descrito em 1882; memorizado obrigatoriamente em todas as provas práticas de semiologia neurológica.',
+        evidenceReality: 'No estudo prospectivo de Nakao et al. (2014), apresentou 2% de sensibilidade e 97% de especificidade (LR+ = 0,67; LR- = 1,01). Mesmo em meta-análises mais amplas (Se ~20-30%, Sp ~85-95%), cerca de 70% a 98% das meningites não têm Sinal de Kernig.',
+        cognitiveBias: 'Falsa segurança: descartar punção lombar porque os sinais meníngeos clássicos estão ausentes.'
+      },
+      {
+        id: 'beck_hipotensao',
+        name: 'Hipotensão na Tríade de Beck (Tamponamento Cardíaco)',
+        condition: 'Tamponamento Cardíaco',
+        category: 'romantic',
+        categoryLabel: 'Baixa Sensibilidade (26%)',
+        defaultPretest: 25.0,
+        se: 26.0,
+        sp: 85.0,
+        citation: 'Roy et al., JAMA 2007; Stolz et al., World J Emerg Med 2017; de Alencar et al., 2025',
+        historicalMyth: 'Descrita por Claude Beck em 1935 (hipotensão, bulhas abafadas e estase jugular); frequentemente tratada como regra diagnóstica de tamponamento.',
+        evidenceReality: 'Na revisão sistemática do JAMA (Roy et al., 2007), a sensibilidade da hipotensão foi de apenas 26% e a de bulhas abafadas foi de 28%. No estudo de Stolz et al. (2017, n=153), a Tríade de Beck completa teve 0% de sensibilidade para derrame pericárdico.',
+        cognitiveBias: 'Viés de representatividade: confundir choque cardiogênico (que também cursa com hipotensão e estase jugular) com choque obstrutivo.'
+      },
+      {
+        id: 'beck_bulhas',
+        name: 'Bulhas Cardíacas Abafadas (Tríade de Beck)',
+        condition: 'Tamponamento Cardíaco',
+        category: 'romantic',
+        categoryLabel: 'Baixa Sensibilidade (28%) & Subjetivo',
+        defaultPretest: 25.0,
+        se: 28.0,
+        sp: 82.0,
+        citation: 'Roy et al., JAMA 2007; de Alencar et al., BMJ EBM 2025',
+        historicalMyth: 'Considerado um pilar clássico da ausculta no tamponamento pericárdico.',
+        evidenceReality: 'Sensibilidade de apenas 28% (IC 95%: 21–35%) na revisão sistemática do JAMA, além de sofrer forte interferência de obesidade, DPOC, qualidade do estetoscópio e variabilidade interobservador.',
+        cognitiveBias: 'Ancoragem em achado auscultatório altamente subjetivo.'
+      },
+      {
+        id: 'rovsing',
+        name: 'Sinal de Rovsing (Apendicite Aguda)',
+        condition: 'Apendicite Aguda',
+        category: 'romantic',
+        categoryLabel: 'Mudança Modesta (LR+ = 2,42)',
+        defaultPretest: 30.0,
+        se: 29.0,
+        sp: 88.0,
+        citation: 'de Alencar et al., BMJ EBM 2025; Am J Surg 2024;240(3):116123',
+        historicalMyth: 'Dor no quadrante inferior direito ao comprimir o quadrante inferior esquerdo, descrito por Niels Rovsing em 1907.',
+        evidenceReality: 'Com sensibilidade de 29% e especificidade de 88% (LR+ = 2,42; LR- = 0,81), está ausente em 71% das apendicites agudas confirmadas e, quando presente, eleva uma probabilidade pré-teste de 30% para apenas ~51%.',
+        cognitiveBias: 'Supervalorização de epônimos históricos em detrimento de escores estruturados e imagem.'
+      },
+      {
+        id: 'homans',
+        name: 'Sinal de Homans (Trombose Venosa Profunda)',
+        condition: 'Trombose Venosa Profunda (TVP)',
+        category: 'romantic',
+        categoryLabel: 'Quase Inútil (LR+ = 1,57)',
+        defaultPretest: 20.0,
+        se: 33.0,
+        sp: 79.0,
+        citation: 'Homan 1941; Revisão Clínica PMC5485383',
+        historicalMyth: 'Dor na panturrilha à dorsiflexão forçada do pé; durante décadas foi a principal manobra física ensinada para TVP.',
+        evidenceReality: 'Presente em apenas ~1/3 (33%) dos pacientes com TVP confirmada por flebografia e em 21% dos pacientes sem TVP (Sp 79%), resultando em LR+ = 1,57 e LR- = 0,85. Cisto de Baker roto, espasmo muscular e celulite geram falsos-positivos frequentes.',
+        cognitiveBias: 'Persistência pedagógica pela facilidade de demonstrar a manobra em enfermaria.'
+      },
+      {
+        id: 'cullen_grey_turner',
+        name: 'Sinais de Cullen e Grey Turner (Pancreatite / Ectópica)',
+        condition: 'Pancreatite Aguda Grave / Ectópica Rota',
+        category: 'romantic',
+        categoryLabel: 'Raríssimos (< 1% dos Casos)',
+        defaultPretest: 25.0,
+        se: 1.0,
+        sp: 99.0,
+        citation: 'de Alencar et al., BMJ EBM 2025; Wright, J Am Osteopath Assoc 2016;116:398–401',
+        historicalMyth: 'Descritos em 1918 (Cullen, em gravidez ectópica rota) e 1920 (Grey Turner); citados em todos os tratados como sinais clássicos de pancreatite necro-hemorrágica.',
+        evidenceReality: 'Em revisão coletiva de 6.063 casos de gravidez ectópica, o Sinal de Cullen ocorreu em apenas 4 pacientes (0,06%). Na série de pancreatite aguda (Jacobs et al.), Cullen ocorreu em 0,77% e Grey Turner em 0,96%, além de ocorrerem em abscesso hepático, linfoma e ruptura esplênica.',
+        cognitiveBias: 'Viés de disponibilidade e apelo estético/memorável de achados visuais raros.'
+      },
+      {
+        id: 'tinel_phalen',
+        name: 'Sinais de Tinel e Phalen Isolados (Túnel do Carpo)',
+        condition: 'Síndrome do Túnel do Carpo (STC)',
+        category: 'useless',
+        categoryLabel: 'Baixo Poder Discriminativo (LR+ ~ 1,3)',
+        defaultPretest: 35.0,
+        se: 50.0,
+        sp: 62.0,
+        citation: 'D’Arcy & McGee, JAMA Rational Clinical Examination 2000 (PMID 10865306)',
+        historicalMyth: 'Manobras de percussão (Tinel) e flexão do punho (Phalen) são tratadas como definidoras da Síndrome do Túnel do Carpo no exame físico.',
+        evidenceReality: 'A revisão sistemática do JAMA (12 estudos comparados à eletroneuromiografia) concluiu que os sinais tradicionais de Tinel e Phalen têm pouco ou nenhum valor diagnóstico isolado, enquanto o diagrama da mão de Katz e a hipoalgesia no território do mediano (LR+ = 3,1) são superiores.',
+        cognitiveBias: 'Persistência de manobras epônimas apesar de evidência sistemática contrária.'
+      },
+      {
+        id: 'murphy',
+        name: 'Sinal de Murphy (Colecistite Aguda)',
+        condition: 'Colecistite Aguda',
+        category: 'romantic',
+        categoryLabel: 'LR+ Modesto (2,8) com IC Amplo',
+        defaultPretest: 15.0,
+        se: 65.0,
+        sp: 77.0,
+        citation: 'JAMA Rational Clinical Examination (Trowbridge et al., 2003)',
+        historicalMyth: 'Frequentemente considerado suficiente à beira-leito para confirmar colecistite aguda.',
+        evidenceReality: 'Na revisão sistemática do JAMA Rational Clinical Examination, o Sinal de Murphy apresentou LR+ = 2,8 (IC 95%: 0,8 a 8,6 — cruzando o 1,0!) e LR- = 0,5 (IC 95%: 0,2 a 1,0). Ajuda a compor a suspeita, mas exige confirmação ultrassonográfica.',
+        cognitiveBias: 'Tratar um sinal de impacto moderado (LR+ ~2,8, +18% de probabilidade) como se fosse definitivo.'
+      },
+      {
+        id: 'fan_rastreio',
+        name: 'FAN 1:160 em Check-up Assintomático (Armadilha do Rastreio)',
+        condition: 'Lúpus Eritematoso Sistêmico (LES)',
+        category: 'context',
+        categoryLabel: '99,7% Falso-Positivo no Rastreio!',
+        defaultPretest: 0.05,
+        se: 96.0,
+        sp: 86.0,
+        citation: 'Gonzaga, Bacchi & Souza, J. Évid-Based Healthc. 2024;6:e5903; Leuchten et al., 2018',
+        historicalMyth: '"O FAN deu positivo 1:160 e tem 96% de sensibilidade, então a paciente provavelmente tem Lúpus."',
+        evidenceReality: 'Embora o FAN tenha excelente sensibilidade (96%) e boa especificidade (86%, LR+ = 6,86), a prevalência de LES na população geral é de 50/100.000 (0,05%). Pela Regra de Bayes, o VPP é de apenas 0,34% — ou seja, 99,66% dos resultados positivos são Falsos-Positivos!',
+        cognitiveBias: 'Negligência da taxa-base (Base-Rate Neglect) e confusão entre Sensibilidade P(T+|D+) e VPP P(D+|T+).'
+      },
+      {
+        id: 'expansao_toracica',
+        name: 'Assimetria na Expansão Torácica (LR+ = 44,1 | κ = 0,85) em Pré-Teste Baixa',
+        condition: 'Pneumonia / Derrame Pleural',
+        category: 'context',
+        categoryLabel: 'Altíssimo LR+ (44,1) e κ = 0,85',
+        defaultPretest: 0.1,
+        se: 4.3,
+        sp: 99.9,
+        citation: 'McGee, Evidence-Based Physical Diagnosis; Diehr et al., 1984 (n=1.819); Cleve Clin J Med 2017;84(12):943',
+        historicalMyth: 'Achar que um sinal com LR+ altíssima (44,1) e concordância interobservador excelente (Kappa = 0,85 — maior que o RX de tórax, κ = 0,38) fecha diagnóstico em qualquer pessoa.',
+        evidenceReality: 'Mesmo com LR+ = 44,1 e κ = 0,85, se o paciente tiver probabilidade pré-teste muito baixa (0,1%, sem sintomas respiratórios agudos), a probabilidade pós-teste sobe para apenas 4,2%! Ou seja, 95,8% ainda não terão pneumonia.',
+        cognitiveBias: 'Ignorar que LR+ multiplica a Odds Pré-Teste: quando a Odds inicial é minúscula (0,001), até multiplicar por 44 mantém a probabilidade baixa.'
+      },
+      {
+        id: 'refluxo_abdominojugular',
+        name: 'Refluxo Abdominojugular Positivo (LR+ = 8,0 | κ = 0,92) em Pré-Teste Baixa',
+        condition: 'Insuficiência Cardíaca (Pressão de Enchimento Elevada)',
+        category: 'context',
+        categoryLabel: 'Alto LR+ (8,0) e Kappa Quase Perfeito (0,92)',
+        defaultPretest: 0.5,
+        se: 72.0,
+        sp: 91.0,
+        citation: 'McGee, Evidence-Based Physical Diagnosis 5th ed. (2022); Harrison’s 22nd ed. (2025); Cleve Clin J Med 2017',
+        historicalMyth: 'Por ter concordância interobservador quase perfeita (κ = 0,92, muito superior a B3 com κ = 0,05) e LR+ = 8,0, muitos pensam que sua presença isolada confirma insuficiência cardíaca.',
+        evidenceReality: 'Se pesquisado em paciente de muito baixa probabilidade pré-teste (0,5%, ex.: check-up sem dispneia), a probabilidade pós-teste vai de 0,5% para apenas 3,9% (96,1% de falsos-positivos). Já em paciente com dispneia e pré-teste de 30%, salta para 77,4%!',
+        cognitiveBias: 'Confundir alta reprodutibilidade (κ = 0,92) e alto LR+ (8,0) com certeza diagnóstica independente do contexto.'
+      },
+      {
+        id: 'fan_clinico',
+        name: 'FAN 1:160 em Suspeita Clínica Fundamentada (Pré-Teste 30%)',
+        condition: 'Lúpus Eritematoso Sistêmico (LES)',
+        category: 'context',
+        categoryLabel: 'Alto Valor Contextual (VPP 74,6% / VPN 98%)',
+        defaultPretest: 30.0,
+        se: 96.0,
+        sp: 86.0,
+        citation: 'Gonzaga, Bacchi & Souza, J. Évid-Based Healthc. 2024;6:e5903',
+        historicalMyth: 'Mesmo exame do item anterior, mas agora precedido por anamnese e exame físico criteriosos.',
+        evidenceReality: 'Em mulher jovem com fadiga, artralgia e lesões cutâneas (probabilidade pré-teste estimada em 30%), o mesmo FAN positivo eleva a probabilidade pós-teste (VPP) para 74,6%, e um FAN negativo reduz a chance de LES para 2,0% (VPN = 98,0%).',
+        cognitiveBias: 'Demonstra a tese central de Gonzaga et al. (2024): o valor de um exame é diretamente proporcional à qualidade do raciocínio clínico que motivou sua solicitação.'
+      }
+    ];
+
+    // 2. Clinical Cases Database for Sequential Bayesian Reasoning (#casos)
+    const CLINICAL_CASES_DB = [
+      {
+        id: 'lupus_ana',
+        title: 'Caso 1: O Dilema do FAN no Lúpus — Rastreio vs. Suspeita Clínica',
+        source: 'Gonzaga YBM, Bacchi AD, Souza VBP. J. Évid-Based Healthc., 2024;6:e5903',
+        patientSummary: 'Compare dois cenários do mesmo exame laboratorial (FAN título 1:160, Sensibilidade 96%, Especificidade 86%, LR+ = 6,86, LR- = 0,047). Veja por que o raciocínio pré-teste define se o exame salva vidas ou fabrica "overdiagnosis".',
+        testThreshold: 15,
+        treatThreshold: 70,
+        initialPretest: 0.05,
+        scenarios: [
+          {
+            label: 'Cenário A: Rastreio Assintomático (Prevalência 0,05%)',
+            pretest: 0.05,
+            description: 'Paciente assintomática solicita "bateria completa de exames" em check-up. Prevalência de LES = 50 por 100.000 habitantes (0,05%).'
+          },
+          {
+            label: 'Cenário B: Mulher jovem c/ artralgia, fadiga e rash (Pré-teste 30%)',
+            pretest: 30.0,
+            description: 'Mulher jovem com história clínica estruturada de fadiga, artralgia inflamatória e lesões cutâneas. O clínico estima probabilidade pré-teste de 30%.'
+          }
+        ],
+        steps: [
+          {
+            id: 'step_ana_pos',
+            name: 'Resultado: FAN Reagente (Título ≥ 1:160)',
+            detail: 'Sensibilidade 96%, Especificidade 86% (Leuchten et al., 2018)',
+            lr: 6.857,
+            explanation: 'No Cenário A (pré-teste 0,05%), a probabilidade pós-teste sobe para apenas 0,34% (99,7% de chance de ser Falso-Positivo!). Já no Cenário B (pré-teste 30%), a probabilidade salta para 74,6%, justificando investigação confirmatória específica (anti-dsDNA, anti-Sm, complemento).'
+          },
+          {
+            id: 'step_ana_neg',
+            name: 'Alternativa: Resultado FAN Não-Reagente (-)',
+            detail: 'Razão de Verossimilhança Negativa (LR- = 0,047)',
+            lr: 0.0465,
+            explanation: 'No Cenário B (pré-teste 30%), um FAN negativo derruba a probabilidade de Lúpus de 30% para 2,0% (VPN = 98,0%), permitindo descartar LES com segurança e investigar outros diagnósticos.'
+          }
+        ]
+      },
+      {
+        id: 'meningitis_ed',
+        title: 'Caso 2: Suspeita de Meningite no Pronto-Socorro',
+        source: 'de Alencar et al., BMJ EBM 2025; Nakao et al., Am J Emerg Med 2014 (n=230)',
+        patientSummary: 'Paciente adulto chega ao departamento de emergência com cefaleia aguda e febre. Na coorte prospectiva de Nakao et al. (2014), 20% (47/230) dos pacientes submetidos à punção lombar apresentavam pleocitose no líquor. O que acontece quando você testa os famosos sinais meníngeos?',
+        testThreshold: 5,
+        treatThreshold: 60,
+        initialPretest: 20.0,
+        scenarios: [
+          {
+            label: 'Coorte de Emergência (Pré-teste = 20%)',
+            pretest: 20.0,
+            description: 'Prevalência real de pleocitose (≥ 5 células/campo) nos 230 adultos avaliados com punção lombar em 2 prontos-socorros acadêmicos.'
+          }
+        ],
+        steps: [
+          {
+            id: 'step_brudzinski_neg',
+            name: '1. Sinal de Brudzinski AUSENTE (-)',
+            detail: 'Se = 2%, Sp = 98% → LR- = (1 - 0,02) / 0,98 = 1,00',
+            lr: 1.00,
+            explanation: 'Impacto ZERO (20,0% → 20,0%). Como o Sinal de Brudzinski só aparece em 2% dos pacientes com meningite, sua ausência não reduz em absolutamente nada o risco.'
+          },
+          {
+            id: 'step_kernig_neg',
+            name: '2. Sinal de Kernig AUSENTE (-)',
+            detail: 'Se = 2%, Sp = 97% → LR- = 0,98 / 0,97 = 1,01',
+            lr: 1.01,
+            explanation: 'A probabilidade permanece em ~20,2%. Descartar meningite porque "Brudzinski e Kernig são negativos" é um erro grave induzido pela semiologia romantizada.'
+          },
+          {
+            id: 'step_jolt_neg',
+            name: '3. Jolt Accentuation of Headache AUSENTE (-)',
+            detail: 'Se = 21%, Sp = 82% → LR- = 0,79 / 0,82 = 0,96',
+            lr: 0.963,
+            explanation: 'Mesmo com a manobra de Jolt Accentuation negativa, a probabilidade continua em ~19,5% — muito acima do limiar para realizar a punção lombar!'
+          }
+        ]
+      },
+      {
+        id: 'tamponade_beck',
+        title: 'Caso 3: Choque na Emergência e a Ilusão da Tríade de Beck',
+        source: 'de Alencar et al., BMJ EBM 2025; Roy et al., JAMA 2007; Stolz et al., 2017',
+        patientSummary: 'Paciente chega em choque. A tradição ensina a procurar a Tríade de Beck (1935): hipotensão, bulhas abafadas e estase jugular. Mas veja o que ocorre quando testamos as evidências reais e a armadilha do choque cardiogênico:',
+        testThreshold: 10,
+        treatThreshold: 75,
+        initialPretest: 25.0,
+        scenarios: [
+          {
+            label: 'Suspeita de Tamponamento em Derrame Pericárdico (25%)',
+            pretest: 25.0,
+            description: 'Paciente no pronto-socorro com dispneia e instabilidade hemodinâmica.'
+          }
+        ],
+        steps: [
+          {
+            id: 'step_beck_absent',
+            name: '1. Ausência de Hipotensão e de Bulhas Abafadas',
+            detail: 'Sensibilidade da hipotensão = 26%; Sensibilidade de bulhas abafadas = 28% (Roy et al., JAMA 2007)',
+            lr: 0.85,
+            explanation: 'Mais de 70% dos pacientes com tamponamento cardíaco não apresentam hipotensão ou bulhas abafadas na apresentação inicial. No estudo de Stolz et al. (2017), a Tríade de Beck completa teve 0% de sensibilidade!'
+          },
+          {
+            id: 'step_jvd_present',
+            name: '2. Estase Jugular Presente (+)',
+            detail: 'Sensibilidade = 76% (IC 95%: 62–90%), mas também ocorre no choque cardiogênico e TEP',
+            lr: 1.9,
+            explanation: 'Eleva a suspeita, mas como de Alencar et al. (2025) alertam, no choque cardiogênico há estase jugular + hipotensão + ausculta difícil, induzindo viés de representatividade. O padrão-ouro imediato à beira-leito é o POCUS (ecocardiograma point-of-care), não a tríade histórica.'
+          }
+        ]
+      },
+      {
+        id: 'stewardship_uti',
+        title: 'Caso 4: Bacteriúria Assintomática, Viés de Ação e Efeito de Espectro',
+        source: 'Vaughn & Morgan, J Hosp Med 2024; Leeflang et al., J Clin Epidemiol 2009; Lachs et al., 1992',
+        patientSummary: 'Por que pedir exame de urina "de rotina" em pacientes internados sem sintomas urinários gera prescrição desnecessária de antibióticos? E como a prevalência altera a própria sensibilidade e especificidade da fita reagente (dipstick)?',
+        testThreshold: 15,
+        treatThreshold: 65,
+        initialPretest: 2.0,
+        scenarios: [
+          {
+            label: 'Subgrupo Sem Sintomas Típicos / Baixa Prevalência (2%)',
+            pretest: 2.0,
+            description: 'Paciente idoso hospitalizado sem disúria, febre ou dor lombar. No estudo de Lachs et al. (1992) citado por Leeflang et al. (2009), no grupo de baixa probabilidade pré-teste a fita reagente teve Se = 56% e Sp = 78% (LR+ = 2,55).'
+          },
+          {
+            label: 'Subgrupo Com Alta Suspeita Clínica (Prevalência 50%)',
+            pretest: 50.0,
+            description: 'Paciente com disúria aguda e polaciúria intensa. No grupo de alta probabilidade pré-teste (Lachs et al., 1992), a sensibilidade subiu para 92% e a especificidade caiu para 42% (efeito de espectro).'
+          }
+        ],
+        steps: [
+          {
+            id: 'step_dipstick_pos',
+            name: '1. Fita Reagente Urinária (Dipstick) Positiva (+)',
+            detail: 'No grupo de baixa suspeita (Lachs et al., 1992): Se 56%, Sp 78% → LR+ = 2,55',
+            lr: 2.55,
+            explanation: 'Com pré-teste de 2%, um dipstick positivo eleva a probabilidade de infecção clínica real para apenas ~5%! Porém, como explicam Vaughn & Morgan (2024), um resultado positivo dispara um poderoso "Viés de Ação" (Action Bias): é psicologicamente muito difícil ignorar o exame positivo, levando ao uso indevido de antibióticos.'
+          },
+          {
+            id: 'step_stewardship',
+            name: '2. Intervenção de Diagnostic Stewardship (Pré-Analítica)',
+            detail: 'Não solicitar urocultura/dipstick em assintomáticos (estudo em 46 hospitais, JAMA Intern Med)',
+            lr: 1.0,
+            explanation: 'Nos 46 hospitais analisados por Vaughn & Morgan (2024), quase 100% da redução no uso inadequado de antibióticos para bacteriúria assintomática veio de evitar a coleta do exame na fase pré-analítica!'
+          }
+        ]
+      }
+    ];
+
+    // 3. Global Application State
+    const state = {
+      audienceMode: 'intuitive', // 'intuitive' | 'clinical'
+      activeSection: 'mito',
+      reasoningPath: 'deductive', // 'deductive' | 'inductive'
+      trapSe: 2,
+      trapSp: 98,
+      simPresetId: 'brudzinski',
+      simOutcome: 'positive', // 'positive' | 'negative'
+      simPretest: 20.0,
+      simSe: 2.0,
+      simSp: 98.0,
+      galleryFilter: 'all',
+      activeCaseIndex: 0,
+      activeCaseScenarioIndex: 0,
+      activeCaseAppliedSteps: []
+    };
+
+    let bayesChartInstance = null;
+
+    // ==========================================
+    // MATHEMATICAL HELPERS (BAYES & ODDS)
+    // ==========================================
+    function calcLRPos(sePct, spPct) {
+      const se = sePct / 100;
+      const sp = spPct / 100;
+      const fpr = Math.max(0.0001, 1 - sp);
+      return se / fpr;
+    }
+
+    function calcLRNeg(sePct, spPct) {
+      const se = sePct / 100;
+      const sp = Math.max(0.0001, spPct / 100);
+      return (1 - se) / sp;
+    }
+
+    function calcPostTestProbFromLR(pretestPct, lr) {
+      const p = Math.min(0.9995, Math.max(0.0001, pretestPct / 100));
+      const preOdds = p / (1 - p);
+      const postOdds = preOdds * lr;
+      const postProb = postOdds / (1 + postOdds);
+      return postProb * 100;
+    }
+
+    function formatPct(val) {
+      if (val < 0.1) return val.toFixed(2) + '%';
+      if (val < 1 || val > 99) return val.toFixed(2) + '%';
+      return val.toFixed(1) + '%';
+    }
+
+    // ==========================================
+    // AUDIENCE MODE & NAVIGATION
+    // ==========================================
+    function setAudienceMode(mode) {
+      state.audienceMode = mode;
+      const btnIntuitive = document.getElementById('btn-mode-intuitive');
+      const btnClinical = document.getElementById('btn-mode-clinical');
+      const badge = document.getElementById('audience-badge');
+      const desc = document.getElementById('audience-description');
+
+      if (mode === 'intuitive') {
+        btnIntuitive.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-sky-500 text-slate-950 shadow';
+        btnClinical.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white';
+        badge.textContent = 'Modo Intuitivo (Geral & Estudantes)';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300';
+        desc.textContent = 'Explicações diretas sem jargão pesado, usando exemplos visuais de 1.000 pessoas para mostrar por que nenhum sinal ou exame fecha diagnóstico sozinho.';
+      } else {
+        btnClinical.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-indigo-500 text-white shadow';
+        btnIntuitive.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white';
+        badge.textContent = 'Modo Clínico & Epidemiológico (Médicos)';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300';
+        desc.textContent = 'Exibição completa de Odds Pré/Pós-Teste, intervalos de confiança (IC 95%), estatística Kappa interobservador, efeito de espectro (Leeflang et al.) e Diagnostic Stewardship.';
+      }
+
+      selectReasoningPath(state.reasoningPath);
+      updateTrapDemo();
+      updateSimulatorUI();
+      renderGallery();
+      renderClinicalCase();
+    }
+
+    function switchSection(sectionId) {
+      state.activeSection = sectionId;
+      const sections = ['mito', 'simulador', 'galeria', 'casos', 'referencias'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const btn = document.getElementById('tab-btn-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          btn.className = 'tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        } else {
+          el.classList.add('hidden');
+          btn.className = 'tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900';
+        }
+      });
+
+      if (sectionId === 'simulador') {
+        updateSimulatorUI();
+      } else if (sectionId === 'galeria') {
+        renderGallery();
+      } else if (sectionId === 'casos') {
+        renderClinicalCase();
+      }
+    }
+
+    // ==========================================
+    // SECTION 1 INTERACTIVITY: DEDUCTIVE VS INDUCTIVE & TRAP DEMO
+    // ==========================================
+    function selectReasoningPath(path) {
+      state.reasoningPath = path;
+      const btnDed = document.getElementById('btn-path-deductive');
+      const btnInd = document.getElementById('btn-path-inductive');
+      const detail = document.getElementById('reasoning-path-detail');
+
+      if (path === 'deductive') {
+        btnDed.className = 'p-3.5 rounded-xl border text-left transition-all bg-sky-500/15 border-sky-500/40 text-white';
+        btnInd.className = 'p-3.5 rounded-xl border text-left transition-all bg-slate-900/70 border-slate-700/70 text-slate-300 hover:border-slate-600';
+        detail.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-semibold text-sky-300">
+            <span>Direção da Pesquisa (Causas → Efeitos)</span>
+            <span class="font-mono-num">Sensibilidade = P(T+ | D+)</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            ${state.audienceMode === 'intuitive'
+              ? 'Imagine que você já sabe que 100 pessoas têm Lúpus e faz o exame FAN nelas: <strong>96 dão positivo</strong> (Sensibilidade de 96%). É um raciocínio fácil, mas no consultório você <em>não sabe</em> de antemão quem tem a doença!'
+              : 'No estudo de validação diagnóstica, parte-se de indivíduos sabidamente doentes pelo padrão-ouro (<span class="font-mono-num">D+</span>) para medir a proporção de testes positivos (<span class="font-mono-num">P(T+|D+)</span>). É uma probabilidade direta (dedutiva), que não responde à dúvida clínica real diante de um paciente com status desconhecido.'}
+          </p>
+          <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-xs font-mono-num text-slate-300">
+            Pergunta respondida: "Se o paciente já tem a doença, qual a chance do sinal estar presente?"
+          </div>
+        `;
+      } else {
+        btnInd.className = 'p-3.5 rounded-xl border text-left transition-all bg-emerald-500/15 border-emerald-500/40 text-white';
+        btnDed.className = 'p-3.5 rounded-xl border text-left transition-all bg-slate-900/70 border-slate-700/70 text-slate-300 hover:border-slate-600';
+        detail.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-semibold text-emerald-300">
+            <span>Direção da Clínica Real (Efeitos → Causas)</span>
+            <span class="font-mono-num">VPP = P(D+ | T+)</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            ${state.audienceMode === 'intuitive'
+              ? 'Na vida real, o paciente chega com o exame positivo e pergunta: <strong>"Doutor, eu tenho a doença?"</strong>. Se a doença é rara (5 em 10.000 pessoas) e o exame erra em 14% dos saudáveis, para cada 1 doente verdadeiro haverá <strong>291 alarmes falsos</strong>! Sua chance real de estar doente é de apenas <strong>0,34%</strong>.'
+              : 'Na prática clínica, raciocinamos no sentido inverso (indutivo / probabilidade reversa): dado o efeito observado (<span class="font-mono-num">T+</span>), qual a probabilidade da causa (<span class="font-mono-num">D+</span>)? Pela Regra de Bayes: <span class="font-mono-num">P(D+|T+) = [P(D+) × Se] / [P(D+) × Se + (1 - P(D+)) × (1 - Sp)]</span>.'}
+          </p>
+          <div class="p-2.5 rounded-lg bg-slate-950/80 border border-emerald-500/30 text-xs font-mono-num text-emerald-300">
+            Pergunta respondida: "Dado que o sinal/teste veio positivo neste paciente, qual a probabilidade dele realmente ter a doença?"
+          </div>
+        `;
+      }
+    }
+
+    function setTrapPreset(se, sp) {
+      document.getElementById('trap-se-slider').value = se;
+      document.getElementById('trap-sp-slider').value = sp;
+      updateTrapDemo();
+    }
+
+    function updateTrapDemo() {
+      const se = parseFloat(document.getElementById('trap-se-slider').value);
+      const sp = parseFloat(document.getElementById('trap-sp-slider').value);
+      state.trapSe = se;
+      state.trapSp = sp;
+
+      document.getElementById('trap-se-val').textContent = se + '%';
+      document.getElementById('trap-sp-val').textContent = sp + '%';
+
+      const sum = se + sp;
+      const lrPos = calcLRPos(se, sp);
+      const lrNeg = calcLRNeg(se, sp);
+      const fpr = 100 - sp;
+
+      const sumEl = document.getElementById('trap-sum-readout');
+      const lrPosEl = document.getElementById('trap-lrpos-readout');
+      const lrNegEl = document.getElementById('trap-lrneg-readout');
+      const boxEl = document.getElementById('trap-result-box');
+      const textEl = document.getElementById('trap-explanation-text');
+
+      sumEl.textContent = sum + '%';
+      lrPosEl.textContent = lrPos.toFixed(2);
+      lrNegEl.textContent = lrNeg.toFixed(2);
+
+      if (Math.abs(sum - 100) <= 1) {
+        boxEl.className = 'glass-card-subtle rounded-xl p-4 space-y-2 border border-amber-500/50';
+        sumEl.className = 'text-base font-bold font-mono-num text-amber-300';
+        textEl.innerHTML = `<strong class="text-amber-300">Sinal 100% Inútil (LR+ = 1,00):</strong> O sinal aparece em <strong>${se}% dos doentes</strong>, mas também aparece em <strong>${fpr}% dos indivíduos saudáveis</strong> (100% - ${sp}%). Como a frequência é idêntica nos dois grupos, encontrar esse sinal não muda a probabilidade da doença nem em 0,1%!`;
+      } else if (sum < 100) {
+        boxEl.className = 'glass-card-subtle rounded-xl p-4 space-y-2 border border-rose-500/50';
+        sumEl.className = 'text-base font-bold font-mono-num text-rose-400';
+        textEl.innerHTML = `<strong class="text-rose-300">Efeito Paradoxal (Se + Sp = ${sum}% &lt; 100%):</strong> O sinal ocorre mais em pessoas <em>sem</em> a doença (${fpr}% de falsos-positivos) do que em quem <em>tem</em> a doença (${se}% de sensibilidade)! Como <span class="font-mono-num">LR+ = ${lrPos.toFixed(2)} &lt; 1,0</span>, a presença do sinal paradoxalmente <strong>reduz</strong> a probabilidade da doença (de Alencar et al., 2025).`;
+      } else {
+        boxEl.className = 'glass-card-subtle rounded-xl p-4 space-y-2 border border-emerald-500/50';
+        sumEl.className = 'text-base font-bold font-mono-num text-emerald-400';
+        textEl.innerHTML = `<strong class="text-emerald-300">Sinal Informativo (Se + Sp = ${sum}% &gt; 100%):</strong> O sinal ocorre em <strong>${se}% dos doentes</strong> contra apenas <strong>${fpr}% dos saudáveis</strong>, gerando <span class="font-mono-num">LR+ = ${lrPos.toFixed(2)}</span> (multiplica a chance da doença quando presente) e <span class="font-mono-num">LR- = ${lrNeg.toFixed(2)}</span> (reduz a chance quando ausente).`;
+      }
+    }
+
+    function applyMcGeePreset(targetLR, se, sp) {
+      state.simPresetId = 'custom';
+      state.simSe = se;
+      state.simSp = sp;
+      state.simPretest = 30.0;
+      state.simOutcome = targetLR < 1.0 ? 'negative' : 'positive';
+      document.getElementById('sim-preset-select').value = 'custom';
+      document.getElementById('sim-pretest-slider').value = state.simPretest;
+      document.getElementById('sim-se-slider').value = state.simSe;
+      document.getElementById('sim-sp-slider').value = state.simSp;
+      switchSection('simulador');
+    }
+
+    // ==========================================
+    // SECTION 2 INTERACTIVITY: BAYESIAN SIMULATOR & FAGAN NOMOGRAM
+    // ==========================================
+    function populatePresetDropdown() {
+      const sel = document.getElementById('sim-preset-select');
+      let html = '';
+      CLINICAL_SIGNS_DB.forEach(item => {
+        html += `<option value="${item.id}">${item.name} [Se ${item.se}%, Sp ${item.sp}%]</option>`;
+      });
+      html += `<option value="custom">⚙️ Personalizado (Ajuste Livre nos Sliders)</option>`;
+      sel.innerHTML = html;
+      sel.value = state.simPresetId;
+    }
+
+    function handlePresetSelect(presetId) {
+      state.simPresetId = presetId;
+      const found = CLINICAL_SIGNS_DB.find(item => item.id === presetId);
+      if (found) {
+        state.simPretest = found.defaultPretest;
+        state.simSe = found.se;
+        state.simSp = found.sp;
+        document.getElementById('sim-pretest-slider').value = state.simPretest;
+        document.getElementById('sim-se-slider').value = state.simSe;
+        document.getElementById('sim-sp-slider').value = state.simSp;
+      }
+      updateSimulatorUI();
+    }
+
+    function setSimTestOutcome(outcome) {
+      state.simOutcome = outcome;
+      const btnPos = document.getElementById('btn-sim-pos');
+      const btnNeg = document.getElementById('btn-sim-neg');
+      if (outcome === 'positive') {
+        btnPos.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500 text-slate-950';
+        btnNeg.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white';
+      } else {
+        btnNeg.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-slate-950';
+        btnPos.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white';
+      }
+      updateSimulatorUI();
+    }
+
+    function setQuickPretest(val) {
+      state.simPretest = val;
+      document.getElementById('sim-pretest-slider').value = val;
+      updateSimulatorUI();
+    }
+
+    function onSimSliderChange() {
+      state.simPretest = parseFloat(document.getElementById('sim-pretest-slider').value);
+      state.simSe = parseFloat(document.getElementById('sim-se-slider').value);
+      state.simSp = parseFloat(document.getElementById('sim-sp-slider').value);
+      state.simPresetId = 'custom';
+      document.getElementById('sim-preset-select').value = 'custom';
+      updateSimulatorUI();
+    }
+
+    function updateSimulatorUI() {
+      const pre = state.simPretest;
+      const se = state.simSe;
+      const sp = state.simSp;
+      const fpr = 100 - sp;
+
+      const lrPos = calcLRPos(se, sp);
+      const lrNeg = calcLRNeg(se, sp);
+      const postPos = calcPostTestProbFromLR(pre, lrPos);
+      const postNeg = calcPostTestProbFromLR(pre, lrNeg);
+      const npv = 100 - postNeg;
+
+      // Update Banner
+      const preset = CLINICAL_SIGNS_DB.find(x => x.id === state.simPresetId);
+      const titleEl = document.getElementById('sim-sign-title');
+      const badgeEl = document.getElementById('sim-sign-badge');
+      const noteEl = document.getElementById('sim-sign-note');
+      const citeEl = document.getElementById('sim-sign-citation');
+
+      if (preset) {
+        titleEl.textContent = preset.name;
+        badgeEl.textContent = preset.categoryLabel;
+        badgeEl.className = preset.category === 'useless'
+          ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30'
+          : (preset.category === 'romantic'
+              ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30'
+              : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30');
+        noteEl.textContent = preset.evidenceReality;
+        citeEl.textContent = preset.citation;
+      } else {
+        titleEl.textContent = 'Simulação Personalizada';
+        badgeEl.textContent = `Se ${se.toFixed(1)}% | Sp ${sp.toFixed(1)}%`;
+        badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+        noteEl.textContent = 'Ajuste livremente a Probabilidade Pré-Teste, Sensibilidade e Especificidade para testar qualquer manobra semiológica ou exame complementar.';
+        citeEl.textContent = 'Cálculo exato via Teorema de Bayes';
+      }
+
+      // Readouts
+      document.getElementById('sim-pretest-readout').textContent = formatPct(pre);
+      document.getElementById('sim-se-readout').textContent = se.toFixed(1) + '%';
+      document.getElementById('sim-sp-readout').textContent = sp.toFixed(1) + '%';
+      document.getElementById('sim-fpr-readout').textContent = fpr.toFixed(1) + '%';
+
+      document.getElementById('sim-lrpos-val').textContent = lrPos.toFixed(2);
+      document.getElementById('sim-lrneg-val').textContent = lrNeg.toFixed(2);
+
+      // Utility chip
+      const chipEl = document.getElementById('sim-lr-utility-chip');
+      if (Math.abs(lrPos - 1.0) < 0.15 && Math.abs(lrNeg - 1.0) < 0.15) {
+        chipEl.textContent = 'Sinal Inútil (LR ≈ 1,0)';
+        chipEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300';
+      } else if (lrPos >= 5 || lrNeg <= 0.2) {
+        chipEl.textContent = 'Alta Utilidade Diagnóstica';
+        chipEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
+      } else {
+        chipEl.textContent = 'Modificação Modesta';
+        chipEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300';
+      }
+
+      // Odds pipeline text
+      const activeLR = state.simOutcome === 'positive' ? lrPos : lrNeg;
+      const activePost = state.simOutcome === 'positive' ? postPos : postNeg;
+      const preOdds = (pre / 100) / (1 - (pre / 100));
+      const postOdds = preOdds * activeLR;
+      document.getElementById('sim-odds-pipeline').innerHTML = `
+        <div><strong>Equação via Odds (${state.simOutcome === 'positive' ? 'Sinal Presente' : 'Sinal Ausente'}):</strong></div>
+        <div>Odds Pré = ${pre.toFixed(2)}% / ${(100 - pre).toFixed(2)}% = <span class="text-sky-300">${preOdds.toFixed(4)}</span></div>
+        <div>Odds Pós = ${preOdds.toFixed(4)} × LR (${activeLR.toFixed(2)}) = <span class="text-emerald-300">${postOdds.toFixed(4)}</span></div>
+        <div>Prob. Pós-Teste = Odds Pós / (1 + Odds Pós) = <strong class="text-white">${formatPct(activePost)}</strong></div>
+      `;
+
+      // KPIs & Delta
+      document.getElementById('sim-kpi-pre').textContent = formatPct(pre);
+      document.getElementById('sim-kpi-post-pos').textContent = formatPct(postPos);
+      document.getElementById('sim-kpi-fp-prob').textContent = `Chance de Falso-Positivo: ${formatPct(100 - postPos)}`;
+      document.getElementById('sim-kpi-post-neg').textContent = formatPct(postNeg);
+      document.getElementById('sim-kpi-npv').textContent = `VPN (Certeza de ausência): ${formatPct(npv)}`;
+
+      const delta = activePost - pre;
+      const deltaSign = delta >= 0 ? '+' : '';
+      const deltaBadge = document.getElementById('sim-shift-delta-badge');
+      deltaBadge.textContent = `Deslocamento (${state.simOutcome === 'positive' ? 'Positivo' : 'Negativo'}): ${deltaSign}${delta.toFixed(1)} pontos percentuais`;
+      deltaBadge.className = Math.abs(delta) < 2
+        ? 'px-2.5 py-1 rounded-full text-xs font-mono-num font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30'
+        : (delta > 0
+            ? 'px-2.5 py-1 rounded-full text-xs font-mono-num font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+            : 'px-2.5 py-1 rounded-full text-xs font-mono-num font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30');
+
+      // Thermometer bar
+      document.getElementById('bar-marker-pre').style.left = Math.min(99, Math.max(1, pre)) + '%';
+      const barFill = document.getElementById('bar-fill-post');
+      barFill.style.width = Math.min(100, Math.max(1, activePost)) + '%';
+      barFill.className = state.simOutcome === 'positive'
+        ? 'h-full bg-gradient-to-r from-sky-500/40 to-emerald-500/80 transition-all duration-300'
+        : 'h-full bg-gradient-to-r from-sky-500/40 to-amber-500/80 transition-all duration-300';
+
+      // Clinical verdict text
+      const verdictEl = document.getElementById('sim-clinical-verdict');
+      if (Math.abs(delta) < 1.5) {
+        verdictEl.innerHTML = `<strong class="text-amber-300">Interpretação:</strong> Com ${state.simOutcome === 'positive' ? 'o sinal presente' : 'o sinal ausente'}, a probabilidade vai de <strong>${formatPct(pre)}</strong> para <strong>${formatPct(activePost)}</strong>. Na prática, esse achado não move a agulha diagnóstica — confiar nele isoladamente é cair na armadilha da semiologia romantizada.`;
+      } else if (state.simOutcome === 'positive' && postPos < 25) {
+        verdictEl.innerHTML = `<strong class="text-rose-300">Alerta de Falso-Positivo:</strong> Mesmo com o resultado <strong>POSITIVO</strong>, a probabilidade real da doença é de apenas <strong>${formatPct(postPos)}</strong> (há <strong>${formatPct(100 - postPos)}</strong> de chance de ser um alarme falso devido à baixa probabilidade pré-teste!).`;
+      } else {
+        verdictEl.innerHTML = `<strong class="text-emerald-300">Interpretação:</strong> O resultado ${state.simOutcome === 'positive' ? 'positivo' : 'negativo'} desloca a probabilidade de <strong>${formatPct(pre)}</strong> para <strong>${formatPct(activePost)}</strong> (${deltaSign}${delta.toFixed(1)}%), demonstrando como a evidência interage com a probabilidade pré-teste.`;
+      }
+
+      // Render Fagan Nomogram SVG, 100-Patient Matrix, and Chart.js Curve
+      renderFaganNomogram(pre, lrPos, lrNeg, postPos, postNeg);
+      renderNaturalFrequencyGrid(pre, se, sp, postPos, npv);
+      renderBayesCurveChart(pre, lrPos, lrNeg, postPos, postNeg);
+    }
+
+    // SVG Fagan Nomogram Renderer
+    function renderFaganNomogram(prePct, lrPos, lrNeg, postPosPct, postNegPct) {
+      const svg = document.getElementById('fagan-svg');
+      if (!svg) return;
+
+      const topY = 35;
+      const botY = 305;
+      const height = botY - topY;
+      const xPre = 110;
+      const xLR = 300;
+      const xPost = 490;
+
+      // Log-odds mapping helper: pre-test scale goes top=0.1% to bottom=99%
+      // Post-test scale is inverted (top=99% to bottom=0.1%) so a straight line through the center LR axis works geometrically!
+      const minLogOdds = Math.log10(0.001 / 0.999); // -2.9996
+      const maxLogOdds = Math.log10(0.99 / 0.01);   // +1.9956
+
+      function probToYPre(pPct) {
+        const p = Math.min(0.99, Math.max(0.001, pPct / 100));
+        const lo = Math.log10(p / (1 - p));
+        const norm = (lo - minLogOdds) / (maxLogOdds - minLogOdds);
+        return topY + norm * height;
+      }
+
+      function probToYPost(pPct) {
+        const p = Math.min(0.99, Math.max(0.001, pPct / 100));
+        const lo = Math.log10(p / (1 - p));
+        const norm = (lo - minLogOdds) / (maxLogOdds - minLogOdds);
+        return botY - norm * height;
+      }
+
+      // Exact geometric intersection at midpoint xLR = (xPre + xPost)/2:
+      // yLR = (yPre + yPost) / 2
+      function lrToY(lrVal) {
+        const clampedLR = Math.min(100, Math.max(0.01, lrVal));
+        const logLR = Math.log10(clampedLR);
+        // Since yPre(lo_pre) + yPost(lo_post) = topY + botY - height * (lo_post - lo_pre)/(maxLogOdds - minLogOdds)
+        const midY = (topY + botY) / 2;
+        const scale = height / (2 * (maxLogOdds - minLogOdds));
+        return midY - logLR * scale;
+      }
+
+      const probTicks = [0.1, 0.5, 1, 2, 5, 10, 20, 30, 50, 70, 80, 90, 95, 99];
+      const lrTicks = [0.01, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+
+      let axesHtml = `
+        <!-- Background Grid -->
+        <rect x="20" y="10" width="560" height="320" rx="12" fill="#020617" stroke="#1e293b" stroke-width="1"/>
+        <!-- Column Headers -->
+        <text x="${xPre}" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">Pré-Teste (%)</text>
+        <text x="${xLR}" y="24" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold">Razão Verossimilhança (LR)</text>
+        <text x="${xPost}" y="24" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">Pós-Teste (%)</text>
+
+        <!-- Vertical Axes -->
+        <line x1="${xPre}" y1="${topY}" x2="${xPre}" y2="${botY}" stroke="#475569" stroke-width="2"/>
+        <line x1="${xLR}" y1="${lrToY(100)}" x2="${xLR}" y2="${lrToY(0.01)}" stroke="#475569" stroke-width="2"/>
+        <line x1="${xPost}" y1="${topY}" x2="${xPost}" y2="${botY}" stroke="#475569" stroke-width="2"/>
+      `;
+
+      probTicks.forEach(pt => {
+        const y1 = probToYPre(pt);
+        const y2 = probToYPost(pt);
+        axesHtml += `
+          <line x1="${xPre - 5}" y1="${y1}" x2="${xPre}" y2="${y1}" stroke="#64748b" stroke-width="1.2"/>
+          <text x="${xPre - 9}" y="${y1 + 3.5}" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="monospace">${pt}%</text>
+          <line x1="${xPost}" y1="${y2}" x2="${xPost + 5}" y2="${y2}" stroke="#64748b" stroke-width="1.2"/>
+          <text x="${xPost + 9}" y="${y2 + 3.5}" text-anchor="start" fill="#94a3b8" font-size="9.5" font-family="monospace">${pt}%</text>
+        `;
+      });
+
+      lrTicks.forEach(lt => {
+        const yL = lrToY(lt);
+        if (yL >= topY - 5 && yL <= botY + 5) {
+          const isNeutral = lt === 1;
+          axesHtml += `
+            <line x1="${xLR - 5}" y1="${yL}" x2="${xLR + 5}" y2="${yL}" stroke="${isNeutral ? '#f59e0b' : '#64748b'}" stroke-width="${isNeutral ? '2' : '1.2'}"/>
+            <text x="${xLR + 9}" y="${yL + 3.5}" text-anchor="start" fill="${isNeutral ? '#fbbf24' : '#94a3b8'}" font-size="9.5" font-weight="${isNeutral ? 'bold' : 'normal'}" font-family="monospace">${lt}</text>
+          `;
+        }
+      });
+
+      // Active projection lines
+      const yPreVal = probToYPre(prePct);
+      const yPostPosVal = probToYPost(postPosPct);
+      const yPostNegVal = probToYPost(postNegPct);
+      const yLRPosVal = (yPreVal + yPostPosVal) / 2;
+      const yLRNegVal = (yPreVal + yPostNegVal) / 2;
+
+      const posOpacity = state.simOutcome === 'positive' ? '1.0' : '0.45';
+      const negOpacity = state.simOutcome === 'negative' ? '1.0' : '0.45';
+
+      axesHtml += `
+        <!-- Negative Projection Line (Amber Dashed) -->
+        <line x1="${xPre}" y1="${yPreVal}" x2="${xPost}" y2="${yPostNegVal}" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5,4" opacity="${negOpacity}"/>
+        <circle cx="${xLR}" cy="${yLRNegVal}" r="4.5" fill="#f59e0b" opacity="${negOpacity}"/>
+        <circle cx="${xPost}" cy="${yPostNegVal}" r="5.5" fill="#f59e0b" stroke="#020617" stroke-width="1.5" opacity="${negOpacity}"/>
+
+        <!-- Positive Projection Line (Emerald Solid) -->
+        <line x1="${xPre}" y1="${yPreVal}" x2="${xPost}" y2="${yPostPosVal}" stroke="#10b981" stroke-width="2.8" opacity="${posOpacity}"/>
+        <circle cx="${xLR}" cy="${yLRPosVal}" r="5" fill="#10b981" stroke="#020617" stroke-width="1.5" opacity="${posOpacity}"/>
+        <circle cx="${xPost}" cy="${yPostPosVal}" r="6" fill="#10b981" stroke="#020617" stroke-width="1.5" opacity="${posOpacity}"/>
+
+        <!-- Pre-test Origin Point -->
+        <circle cx="${xPre}" cy="${yPreVal}" r="6.5" fill="#38bdf8" stroke="#020617" stroke-width="2"/>
+
+        <!-- Callout Pills -->
+        <rect x="${xPre - 68}" y="${Math.min(295, Math.max(30, yPreVal - 10))}" width="58" height="19" rx="5" fill="#0ea5e9"/>
+        <text x="${xPre - 39}" y="${Math.min(295, Math.max(30, yPreVal - 10)) + 13}" text-anchor="middle" fill="#020617" font-size="10" font-weight="bold" font-family="monospace">${formatPct(prePct)}</text>
+
+        <rect x="${xPost + 12}" y="${Math.min(295, Math.max(30, yPostPosVal - 10))}" width="62" height="19" rx="5" fill="#10b981" opacity="${posOpacity}"/>
+        <text x="${xPost + 43}" y="${Math.min(295, Math.max(30, yPostPosVal - 10)) + 13}" text-anchor="middle" fill="#020617" font-size="10" font-weight="bold" font-family="monospace" opacity="${posOpacity}">${formatPct(postPosPct)}</text>
+      `;
+
+      svg.innerHTML = axesHtml;
+    }
+
+    // 100-Dot Natural Frequency Grid & 1,000-Patient Breakdown
+    function renderNaturalFrequencyGrid(prePct, sePct, spPct, ppvPct, npvPct) {
+      const total = 1000;
+      const diseased = Math.round(total * (prePct / 100));
+      const healthy = total - diseased;
+
+      const tp = Math.round(diseased * (sePct / 100));
+      const fn = diseased - tp;
+      const tn = Math.round(healthy * (spPct / 100));
+      const fp = healthy - tn;
+
+      document.getElementById('freq-tp').textContent = tp;
+      document.getElementById('freq-fp').textContent = fp;
+      document.getElementById('freq-fn').textContent = fn;
+      document.getElementById('freq-tn').textContent = tn;
+
+      // Render 100 dots (each dot represents 1% = 10 patients, ensuring at least 1 dot shows when count > 0)
+      const tpDots = tp > 0 ? Math.max(1, Math.round(tp / 10)) : 0;
+      const fpDots = fp > 0 ? Math.max(1, Math.round(fp / 10)) : 0;
+      const fnDots = fn > 0 ? Math.max(1, Math.round(fn / 10)) : 0;
+      const usedDots = tpDots + fpDots + fnDots;
+      const tnDots = Math.max(0, 100 - usedDots);
+
+      const gridContainer = document.getElementById('patient-grid-container');
+      let dotsHtml = '';
+      for (let i = 0; i < 100; i++) {
+        let colorClass = 'bg-slate-700';
+        let label = 'Verdadeiro-Negativo (Saudável sem sinal)';
+        if (i < tpDots) {
+          colorClass = 'bg-emerald-400 shadow-sm shadow-emerald-400/50';
+          label = 'Verdadeiro-Positivo (Doente com sinal)';
+        } else if (i < tpDots + fpDots) {
+          colorClass = 'bg-rose-500 shadow-sm shadow-rose-500/50';
+          label = 'Falso-Positivo (Saudável com sinal positivo!)';
+        } else if (i < tpDots + fpDots + fnDots) {
+          colorClass = 'bg-amber-400';
+          label = 'Falso-Negativo (Doente sem o sinal)';
+        }
+        dotsHtml += `<div class="patient-dot w-full aspect-square rounded-full ${colorClass}" title="${label}"></div>`;
+      }
+      gridContainer.innerHTML = dotsHtml;
+
+      // Step-by-step Bayesian equation from Gonzaga et al. (2024)
+      const formulaBox = document.getElementById('formula-step-box');
+      formulaBox.innerHTML = `
+        <div class="text-sky-300 font-bold">Passo a Passo pela Regra de Bayes (Gonzaga et al., 2024):</div>
+        <div>• Total de Positivos em 1.000 pacientes = VP (${tp}) + FP (${fp}) = <strong>${tp + fp} positivos</strong></div>
+        <div>• <strong>VPP = P(D+|T+)</strong> = VP / (VP + FP) = ${tp} / (${tp} + ${fp}) ≈ <strong class="text-emerald-300">${formatPct(ppvPct)}</strong></div>
+        <div>• <strong>VPN = P(D-|T-)</strong> = VN / (VN + FN) = ${tn} / (${tn} + ${fn}) ≈ <strong class="text-amber-300">${formatPct(npvPct)}</strong></div>
+      `;
+    }
+
+    // Chart.js Continuous Bayesian Curve
+    function renderBayesCurveChart(activePre, lrPos, lrNeg, activePostPos, activePostNeg) {
+      const ctx = document.getElementById('bayesCurveChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      const xLabels = [];
+      const yPosSeries = [];
+      const yNegSeries = [];
+      const yDiagonal = [];
+
+      for (let p = 0; p <= 100; p += 5) {
+        xLabels.push(p + '%');
+        yDiagonal.push(p);
+        if (p === 0) {
+          yPosSeries.push(0);
+          yNegSeries.push(0);
+        } else if (p === 100) {
+          yPosSeries.push(100);
+          yNegSeries.push(100);
+        } else {
+          yPosSeries.push(parseFloat(calcPostTestProbFromLR(p, lrPos).toFixed(1)));
+          yNegSeries.push(parseFloat(calcPostTestProbFromLR(p, lrNeg).toFixed(1)));
+        }
+      }
+
+      if (bayesChartInstance) {
+        bayesChartInstance.data.labels = xLabels;
+        bayesChartInstance.data.datasets[0].data = yPosSeries;
+        bayesChartInstance.data.datasets[0].label = `Sinal Presente (LR+ = ${lrPos.toFixed(2)})`;
+        bayesChartInstance.data.datasets[1].data = yNegSeries;
+        bayesChartInstance.data.datasets[1].label = `Sinal Ausente (LR- = ${lrNeg.toFixed(2)})`;
+        bayesChartInstance.update();
+        return;
+      }
+
+      bayesChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: xLabels,
+          datasets: [
+            {
+              label: `Sinal Presente (LR+ = ${lrPos.toFixed(2)})`,
+              data: yPosSeries,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.25,
+              pointRadius: 2
+            },
+            {
+              label: `Sinal Ausente (LR- = ${lrNeg.toFixed(2)})`,
+              data: yNegSeries,
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.08)',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              tension: 0.25,
+              pointRadius: 2
+            },
+            {
+              label: 'Linha de Inutilidade (LR = 1,00)',
+              data: yDiagonal,
+              borderColor: '#64748b',
+              borderWidth: 1.5,
+              borderDash: [3, 3],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#cbd5e1', font: { size: 11 } }
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Probabilidade Pré-Teste (%)', color: '#94a3b8', font: { size: 11 } },
+              ticks: { color: '#94a3b8', font: { size: 10 } },
+              grid: { color: 'rgba(51, 65, 85, 0.3)' }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              title: { display: true, text: 'Probabilidade Pós-Teste (%)', color: '#94a3b8', font: { size: 11 } },
+              ticks: { color: '#94a3b8', font: { size: 10 } },
+              grid: { color: 'rgba(51, 65, 85, 0.3)' }
+            }
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // SECTION 3 INTERACTIVITY: GALLERY OF ROMANTICISED SEMIOLOGY
+    // ==========================================
+    function filterGallery(category) {
+      state.galleryFilter = category;
+      const cats = ['all', 'useless', 'romantic', 'context'];
+      cats.forEach(c => {
+        const btn = document.getElementById('gal-filter-' + c);
+        if (c === category) {
+          btn.className = 'gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950';
+        } else {
+          btn.className = 'gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white';
+        }
+      });
+      renderGallery();
+    }
+
+    function simulateFromGallery(signId) {
+      state.simPresetId = signId;
+      document.getElementById('sim-preset-select').value = signId;
+      handlePresetSelect(signId);
+      switchSection('simulador');
+    }
+
+    function renderGallery() {
+      const container = document.getElementById('gallery-cards-grid');
+      if (!container) return;
+
+      const filtered = state.galleryFilter === 'all'
+        ? CLINICAL_SIGNS_DB
+        : CLINICAL_SIGNS_DB.filter(item => item.category === state.galleryFilter);
+
+      let html = '';
+      filtered.forEach(item => {
+        const lrPos = calcLRPos(item.se, item.sp);
+        const lrNeg = calcLRNeg(item.se, item.sp);
+        const postPos = calcPostTestProbFromLR(item.defaultPretest, lrPos);
+        const delta = postPos - item.defaultPretest;
+        const deltaSign = delta >= 0 ? '+' : '';
+
+        const badgeColor = item.category === 'useless'
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+          : (item.category === 'romantic'
+              ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+              : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30');
+
+        html += `
+          <div class="glass-card-subtle rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-sky-500/40 transition-all">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">${item.condition}</span>
+                  <h3 class="text-base font-bold text-white mt-0.5">${item.name}</h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${badgeColor}">
+                  ${item.categoryLabel}
+                </span>
+              </div>
+
+              <!-- Metric Pills -->
+              <div class="grid grid-cols-4 gap-2 text-center bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80">
+                <div>
+                  <div class="text-[10px] text-slate-400">Sensibilidade</div>
+                  <div class="text-sm font-bold font-mono-num text-sky-300">${item.se}%</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-400">Especificidade</div>
+                  <div class="text-sm font-bold font-mono-num text-indigo-300">${item.sp}%</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-400">LR+</div>
+                  <div class="text-sm font-bold font-mono-num text-emerald-400">${lrPos.toFixed(2)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-400">LR-</div>
+                  <div class="text-sm font-bold font-mono-num text-amber-400">${lrNeg.toFixed(2)}</div>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs leading-relaxed">
+                <div class="p-2.5 rounded-lg bg-slate-900/70 border-l-2 border-l-amber-400 text-slate-300">
+                  <strong class="text-amber-300">O Mito Romantizado:</strong> ${item.historicalMyth}
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-900/70 border-l-2 border-l-sky-400 text-slate-200">
+                  <strong class="text-sky-300">A Realidade Matemática:</strong> ${item.evidenceReality}
+                </div>
+                ${state.audienceMode === 'clinical' ? `
+                <div class="p-2 rounded-lg bg-indigo-950/30 border border-indigo-500/20 text-indigo-200 text-[11px]">
+                  <strong>Viés Cognitivo Associado:</strong> ${item.cognitiveBias}
+                </div>` : ''}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono-num text-slate-400 truncate" title="${item.citation}">
+                ${item.citation}
+              </span>
+              <button type="button" onclick="simulateFromGallery('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-500/30 transition-colors shrink-0">
+                Simular no Fagan (${formatPct(item.defaultPretest)} → ${formatPct(postPos)}) →
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // ==========================================
+    // SECTION 4 INTERACTIVITY: SEQUENTIAL CLINICAL CASES
+    // ==========================================
+    function selectClinicalCase(index) {
+      state.activeCaseIndex = index;
+      state.activeCaseScenarioIndex = 0;
+      state.activeCaseAppliedSteps = [];
+
+      for (let i = 0; i < CLINICAL_CASES_DB.length; i++) {
+        const btn = document.getElementById('case-btn-' + i);
+        if (i === index) {
+          btn.className = 'case-select-btn p-3.5 rounded-xl border text-left transition-all bg-sky-500/15 border-sky-500/40 text-white';
+        } else {
+          btn.className = 'case-select-btn p-3.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700';
+        }
+      }
+
+      renderClinicalCase();
+    }
+
+    function selectCaseScenario(scenarioIdx) {
+      state.activeCaseScenarioIndex = scenarioIdx;
+      state.activeCaseAppliedSteps = [];
+      renderClinicalCase();
+    }
+
+    function toggleCaseStep(stepId) {
+      const idx = state.activeCaseAppliedSteps.indexOf(stepId);
+      if (idx >= 0) {
+        state.activeCaseAppliedSteps.splice(idx, 1);
+      } else {
+        // For Case 1 (ANA positive vs negative), make them mutually exclusive
+        if (state.activeCaseIndex === 0) {
+          state.activeCaseAppliedSteps = [stepId];
+        } else {
+          state.activeCaseAppliedSteps.push(stepId);
+        }
+      }
+      renderClinicalCase();
+    }
+
+    function resetCaseSteps() {
+      state.activeCaseAppliedSteps = [];
+      renderClinicalCase();
+    }
+
+    function renderClinicalCase() {
+      const workspace = document.getElementById('active-case-workspace');
+      if (!workspace) return;
+
+      const c = CLINICAL_CASES_DB[state.activeCaseIndex];
+      const scenario = c.scenarios[state.activeCaseScenarioIndex] || c.scenarios[0];
+
+      // Compute sequential Bayesian probability
+      let currentProb = scenario.pretest;
+      let combinedLR = 1.0;
+
+      c.steps.forEach(st => {
+        if (state.activeCaseAppliedSteps.includes(st.id)) {
+          combinedLR *= st.lr;
+          currentProb = calcPostTestProbFromLR(currentProb, st.lr);
+        }
+      });
+
+      // Scenario selector buttons
+      let scenarioBtnsHtml = '';
+      if (c.scenarios.length > 1) {
+        scenarioBtnsHtml = `<div class="space-y-1.5">
+          <div class="text-xs font-semibold text-slate-300">Escolha o Contexto Pré-Teste (Prevalência / Suspeita):</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${c.scenarios.map((sc, sIdx) => `
+              <button type="button" onclick="selectCaseScenario(${sIdx})" class="p-3 rounded-xl border text-left text-xs transition-all ${sIdx === state.activeCaseScenarioIndex ? 'bg-sky-500/20 border-sky-400 text-white font-semibold' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'}">
+                <div>${sc.label}</div>
+                <div class="text-[11px] text-slate-400 font-normal mt-0.5">${sc.description}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>`;
+      } else {
+        scenarioBtnsHtml = `<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300">
+          <strong class="text-sky-300">${scenario.label}:</strong> ${scenario.description}
+        </div>`;
+      }
+
+      // Steps checklist
+      const stepsHtml = c.steps.map(st => {
+        const isApplied = state.activeCaseAppliedSteps.includes(st.id);
+        return `
+          <div class="p-4 rounded-xl border transition-all ${isApplied ? 'bg-emerald-950/30 border-emerald-500/50' : 'bg-slate-900/80 border-slate-800'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">${st.name}</div>
+                <div class="text-xs font-mono-num text-slate-400">${st.detail}</div>
+              </div>
+              <button type="button" onclick="toggleCaseStep('${st.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 ${isApplied ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700'}">
+                ${isApplied ? '✓ Aplicado (Remover)' : '+ Aplicar Achado'}
+              </button>
+            </div>
+            ${isApplied ? `<p class="text-xs text-emerald-200 bg-slate-950/80 p-3 rounded-lg border border-emerald-500/30 leading-relaxed">${st.explanation}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Decision zone interpretation
+      let zoneLabel = 'Zona Intermediária (Continuar Investigando)';
+      let zoneColor = 'text-amber-300 bg-amber-500/15 border-amber-500/30';
+      if (currentProb < c.testThreshold) {
+        zoneLabel = 'Abaixo do Limiar de Exame/Ação (Não Tratar / Descartado)';
+        zoneColor = 'text-sky-300 bg-sky-500/15 border-sky-500/30';
+      } else if (currentProb >= c.treatThreshold) {
+        zoneLabel = 'Acima do Limiar de Confirmação/Tratamento';
+        zoneColor = 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30';
+      }
+
+      workspace.innerHTML = `
+        <div class="lg:col-span-7 glass-card-subtle rounded-2xl p-5 space-y-4">
+          <div class="space-y-1">
+            <div class="text-xs font-mono-num text-sky-400">${c.source}</div>
+            <h3 class="text-lg font-bold text-white">${c.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${c.patientSummary}</p>
+          </div>
+
+          ${scenarioBtnsHtml}
+
+          <div class="space-y-2.5 pt-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Clique para Adicionar/Remover Sinais ou Exames:</span>
+              <button type="button" onclick="resetCaseSteps()" class="text-xs text-slate-400 hover:text-white underline">Resetar passos</button>
+            </div>
+            ${stepsHtml}
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-card-subtle rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-white">Painel de Decisão de Pauker &amp; Kassirer</h4>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${zoneColor}">${zoneLabel}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Pré-Teste Inicial</div>
+              <div class="text-lg font-extrabold font-mono-num text-sky-400 mt-0.5">${formatPct(scenario.pretest)}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div class="text-[11px] text-slate-400">LR Combinada</div>
+              <div class="text-lg font-extrabold font-mono-num text-indigo-300 mt-0.5">${combinedLR.toFixed(2)}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/30">
+              <div class="text-[11px] text-emerald-300">Pós-Teste Atual</div>
+              <div class="text-lg font-extrabold font-mono-num text-emerald-400 mt-0.5">${formatPct(currentProb)}</div>
+            </div>
+          </div>
+
+          <!-- Threshold Gauge -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono-num">
+              <span>0%</span>
+              <span>Limiar Teste (${c.testThreshold}%)</span>
+              <span>Limiar Conduta (${c.treatThreshold}%)</span>
+              <span>100%</span>
+            </div>
+            <div class="relative h-8 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+              <div class="absolute inset-y-0 left-0 bg-sky-950/50 border-r border-sky-500/50" style="width: ${c.testThreshold}%;"></div>
+              <div class="absolute inset-y-0 right-0 bg-emerald-950/50 border-l border-emerald-500/50" style="width: ${100 - c.treatThreshold}%;"></div>
+              <div class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: ${Math.min(100, Math.max(1, currentProb))}%;"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2 text-xs text-slate-300 leading-relaxed">
+            <div class="font-bold text-white">Lição Clínica do Caso:</div>
+            <p>
+              ${state.activeCaseAppliedSteps.length === 0
+                ? 'Clique em <strong>"+ Aplicar Achado"</strong> ao lado para observar como a probabilidade se comporta após adicionar o sinal físico ou resultado laboratorial.'
+                : `Com os achados selecionados (LR combinada = <span class="font-mono-num text-sky-300">${combinedLR.toFixed(2)}</span>), a probabilidade foi de <strong>${formatPct(scenario.pretest)}</strong> para <strong>${formatPct(currentProb)}</strong>.`}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // GITHUB PAGES EXPORT MODAL & CLIPBOARD
+    // ==========================================
+    function openGithubModal() {
+      const modal = document.getElementById('github-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGithubModal() {
+      const modal = document.getElementById('github-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('copy-html-feedback').textContent = '';
+    }
+
+    function copyFullHtmlSource() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const feedback = document.getElementById('copy-html-feedback');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullHtml).then(() => {
+          feedback.textContent = '✓ Código HTML copiado! Cole em um arquivo index.html no seu GitHub.';
+        }).catch(() => {
+          fallbackCopyText(fullHtml, feedback);
+        });
+      } else {
+        fallbackCopyText(fullHtml, feedback);
+      }
+    }
+
+    function fallbackCopyText(text, feedbackEl) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        feedbackEl.textContent = '✓ Código HTML copiado! Cole em um arquivo index.html no seu GitHub.';
+      } catch (e) {
+        feedbackEl.textContent = 'Não foi possível copiar automaticamente.';
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==========================================
+    // ELITE SIGNS (HIGH LR+ & HIGH KAPPA vs LOW PRE-TEST)
+    // ==========================================
+    const ELITE_SIGNS = [
+      {
+        id: 'expansao_toracica',
+        name: 'Expansão Torácica Assimétrica (Pneumonia)',
+        lrPos: 44.1,
+        kappa: 0.85,
+        se: 4.3,
+        sp: 99.9,
+        citation: 'Diehr et al., 1984 (n=1.819); McGee; Cleve Clin J Med 2017;84:943'
+      },
+      {
+        id: 'refluxo_abdominojugular',
+        name: 'Teste do Refluxo Abdominojugular (Insuficiência Cardíaca)',
+        lrPos: 8.0,
+        kappa: 0.92,
+        se: 72.0,
+        sp: 91.0,
+        citation: 'McGee, Evidence-Based Physical Diagnosis 5th ed. (2022); Harrison 22nd ed. (2025)'
+      }
+    ];
+
+    let activeEliteIndex = 0;
+    let activeElitePretest = 0.1;
+
+    function selectEliteSign(idx) {
+      activeEliteIndex = idx;
+      const b0 = document.getElementById('btn-elite-sign-0');
+      const b1 = document.getElementById('btn-elite-sign-1');
+      if (idx === 0) {
+        b0.className = 'p-4 rounded-xl border text-left transition-all bg-emerald-500/15 border-emerald-400 text-white';
+        b1.className = 'p-4 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-600';
+      } else {
+        b1.className = 'p-4 rounded-xl border text-left transition-all bg-sky-500/15 border-sky-400 text-white';
+        b0.className = 'p-4 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-600';
+      }
+      updateEliteCardUI();
+    }
+
+    function setElitePretest(preVal) {
+      activeElitePretest = preVal;
+      const vals = [0.1, 0.5, 2, 30];
+      vals.forEach(v => {
+        const btn = document.getElementById('btn-elite-pre-' + v);
+        if (!btn) return;
+        if (Math.abs(v - preVal) < 0.01) {
+          btn.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950';
+        } else {
+          btn.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white';
+        }
+      });
+      updateEliteCardUI();
+    }
+
+    function updateEliteCardUI() {
+      const sign = ELITE_SIGNS[activeEliteIndex];
+      const post = calcPostTestProbFromLR(activeElitePretest, sign.lrPos);
+      const fpRate = 100 - post;
+
+      document.getElementById('elite-pretest-label').textContent = `Pré-Teste: ${formatPct(activeElitePretest)}`;
+      document.getElementById('elite-result-header').textContent = `${sign.name} (LR+ = ${sign.lrPos} | κ = ${sign.kappa})`;
+      document.getElementById('elite-post-readout').textContent = formatPct(post);
+      document.getElementById('elite-fp-readout').textContent = formatPct(fpRate);
+
+      const verdictEl = document.getElementById('elite-verdict-text');
+      if (activeElitePretest <= 2.0) {
+        verdictEl.innerHTML = `<strong class="text-amber-300">Por que não fecha o diagnóstico?</strong> Mesmo com um sinal altamente reprodutível (<span class="font-mono-num">κ = ${sign.kappa}</span>) e <span class="font-mono-num">LR+ = ${sign.lrPos}</span>, partir de uma pré-teste de <strong>${formatPct(activeElitePretest)}</strong> leva a uma probabilidade pós-teste de apenas <strong>${formatPct(post)}</strong>. Ainda há <strong>${formatPct(fpRate)}</strong> de chance do paciente <em>não</em> ter a doença!`;
+      } else {
+        verdictEl.innerHTML = `<strong class="text-emerald-300">O Poder do Contexto Clínico:</strong> Quando o mesmo sinal (<span class="font-mono-num">LR+ = ${sign.lrPos}</span>, <span class="font-mono-num">κ = ${sign.kappa}</span>) é pesquisado em um paciente com história clínica compatível (pré-teste de <strong>${formatPct(activeElitePretest)}</strong>), a probabilidade pós-teste salta para <strong>${formatPct(post)}</strong>!`;
+      }
+    }
+
+    function openEliteInSimulator() {
+      const sign = ELITE_SIGNS[activeEliteIndex];
+      state.simPresetId = sign.id;
+      state.simPretest = activeElitePretest;
+      state.simSe = sign.se;
+      state.simSp = sign.sp;
+      state.simOutcome = 'positive';
+      document.getElementById('sim-preset-select').value = sign.id;
+      document.getElementById('sim-pretest-slider').value = state.simPretest;
+      document.getElementById('sim-se-slider').value = state.simSe;
+      document.getElementById('sim-sp-slider').value = state.simSp;
+      switchSection('simulador');
+    }
+
+    // ==========================================
+    // AUTOMATED GUIDED LECTURE / WALKTHROUGH ENGINE
+    // ==========================================
+    const WALKTHROUGH_STEPS = [
+      {
+        stepNum: 1,
+        shortLabel: '1. O Mito',
+        title: 'Passo 1: Por que nada é patognomônico na Medicina?',
+        narration: 'Bem-vindo à aula guiada! Na medicina tradicional, aprendemos a decorar sinais físicos como se fossem "patognomônicos" (sinal presente = doença garantida). Porém, o diagnóstico médico nunca é binário: ele é um processo contínuo de atualização de probabilidades governado pela Regra de Bayes.',
+        takeaway: 'Conceito-chave: Todo sinal, sintoma ou exame apenas modifica uma probabilidade pré-teste em uma probabilidade pós-teste.',
+        actionDesc: 'Abriu a Seção 1 (O Mito do Patognomônico) e destacou os 3 pilares da Medicina Baseada em Evidências.',
+        runAction: () => {
+          switchSection('mito');
+          highlightElement('section-mito');
+        }
+      },
+      {
+        stepNum: 2,
+        shortLabel: '2. Prob. Reversa',
+        title: 'Passo 2: A Confusão entre Sensibilidade e Valor Preditivo',
+        narration: 'Por que tantos médicos superestimam exames positivos? Como explicam Gonzaga, Bacchi & Souza (2024), confundimos o caminho dedutivo — a chance de quem já tem a doença apresentar o sinal, P(T+|D+) — com o caminho indutivo reverso — a chance de quem tem o sinal realmente estar doente, P(D+|T+).',
+        takeaway: 'Conceito-chave: Sensibilidade de 96% NÃO significa 96% de chance de estar doente quando o exame dá positivo!',
+        actionDesc: 'Alternou automaticamente o comparador para "Caminho Indutivo (Probabilidade Reversa)".',
+        runAction: () => {
+          switchSection('mito');
+          selectReasoningPath('inductive');
+          highlightElement('reasoning-path-detail');
+        }
+      },
+      {
+        stepNum: 3,
+        shortLabel: '3. Soma 100%',
+        title: 'Passo 3: A Armadilha da "Alta Especificidade" (Se + Sp = 100%)',
+        narration: 'Em "Romanticised Semiology" (de Alencar, da Silva & Borin, BMJ EBM 2025), vemos o exemplo clássico do Sinal de Brudzinski na meningite: ele tem 98% de especificidade, o que parece ótimo. Mas sua sensibilidade é de apenas 2%! Isso significa que ele ocorre em 2% dos doentes e em 2% dos saudáveis (LR+ = 1,00).',
+        takeaway: 'Conceito-chave: Sempre que Sensibilidade + Especificidade = 100%, a Razão de Verossimilhança é 1,00 e o sinal tem utilidade diagnóstica ZERO.',
+        actionDesc: 'Ajustou os sliders para o Sinal de Brudzinski (Se 2% + Sp 98% = 100% → LR+ = 1,00).',
+        runAction: () => {
+          switchSection('mito');
+          setTrapPreset(2, 98);
+          highlightElement('trap-result-box');
+        }
+      },
+      {
+        stepNum: 4,
+        shortLabel: '4. Sinal Paradoxal',
+        title: 'Passo 4: Quando a Presença do Sinal Diminui a Chance da Doença!',
+        narration: 'Pior ainda: quando Sensibilidade + Especificidade somam menos de 100% (como a Rigidez de Nuca isolada na coorte de emergência de Nakao et al., com Se 13% e Sp 80%, soma = 93%), a LR+ cai abaixo de 1,0 (0,65). O sinal ocorre proporcionalmente mais em quem NÃO tem meningite do que em quem tem!',
+        takeaway: 'Conceito-chave: Sinais não validados da semiologia romantizada podem ser neutros (LR = 1) ou até enganosos.',
+        actionDesc: 'Ajustou os sliders para Rigidez de Nuca (Se 13%, Sp 80% → Soma 93% → LR+ = 0,65).',
+        runAction: () => {
+          switchSection('mito');
+          setTrapPreset(13, 80);
+          highlightElement('trap-result-box');
+        }
+      },
+      {
+        stepNum: 5,
+        shortLabel: '5. Alto LR+ e Kappa',
+        title: 'Passo 5: E um Sinal Excelente (Altíssimo LR+ e Alto Kappa) em Pré-Teste Baixa?',
+        narration: 'Mas e se usarmos os melhores sinais do exame físico, como a Expansão Torácica Assimétrica (LR+ = 44,1 e concordância Kappa = 0,85) ou o Refluxo Abdominojugular (LR+ = 8,0 e Kappa = 0,92)? Veja no painel: se a probabilidade pré-teste for muito baixa (0,1%), mesmo um LR+ de 44,1 gera uma probabilidade pós-teste de apenas 4,2% (95,8% de falsos-positivos)!',
+        takeaway: 'Conceito-chave: Nenhum exame ou sinal físico — por maiores que sejam seu LR+ e seu Kappa — supera uma probabilidade pré-teste muito baixa.',
+        actionDesc: 'Selecionou Expansão Torácica Assimétrica (LR+ = 44,1, κ = 0,85) com Pré-Teste de 0,1% → Pós-Teste = 4,23%.',
+        runAction: () => {
+          switchSection('mito');
+          selectEliteSign(0);
+          setElitePretest(0.1);
+          highlightElement('high-lr-kappa-card');
+        }
+      },
+      {
+        stepNum: 6,
+        shortLabel: '6. Nomograma Fagan',
+        title: 'Passo 6: Visualizando no Nomograma de Fagan e em 1.000 Pacientes',
+        narration: 'Agora entramos no Laboratório Bayesiano! Carregamos o Refluxo Abdominojugular positivo (LR+ = 8,0, κ = 0,92) em um cenário de rastreio sem suspeita clínica (pré-teste 0,5%). Observe no Nomograma de Fagan e na matriz de 1.000 pacientes: a linha verde sobe de 0,5% para apenas 3,9% — para cada 4 doentes verdadeiros, há 90 falsos-positivos!',
+        takeaway: 'Conceito-chave: A árvore de frequências naturais mostra visualmente por que os falsos-positivos dominam quando a prevalência é baixa.',
+        actionDesc: 'Abriu o Simulador Bayesiano com Refluxo Abdominojugular (LR+ 8,0, κ = 0,92) e Pré-Teste de 0,5%.',
+        runAction: () => {
+          state.simPresetId = 'refluxo_abdominojugular';
+          document.getElementById('sim-preset-select').value = 'refluxo_abdominojugular';
+          handlePresetSelect('refluxo_abdominojugular');
+          switchSection('simulador');
+          highlightElement('fagan-svg');
+        }
+      },
+      {
+        stepNum: 7,
+        shortLabel: '7. Catálogo (14 Sinais)',
+        title: 'Passo 7: Explorando a Galeria da Semiologia Romantizada',
+        narration: 'Nesta galeria reunimos 14 sinais e testes fundamentados na literatura: desde epônimos históricos supervalorizados (Sinal de Cullen present em <1% dos casos, Tríade de Beck com 0% de sensibilidade completa, Sinal de Homans com LR+ 1,57 e Sinal de Rovsing com LR+ 2,42) até sinais de alta precisão que dependem do contexto.',
+        takeaway: 'Conceito-chave: Substituir o dogma histórico pelas Razões de Verossimilhança e pelo Kappa interobservador protege o paciente.',
+        actionDesc: 'Abriu a Seção 3 (Catálogo de 14 Sinais Clínicos) exibindo métricas reais e vieses cognitivos.',
+        runAction: () => {
+          switchSection('galeria');
+          filterGallery('all');
+          highlightElement('gallery-cards-grid');
+        }
+      },
+      {
+        stepNum: 8,
+        shortLabel: '8. Casos & Overdiagnosis',
+        title: 'Passo 8: A Lição Final — Raciocínio Clínico e Diagnostic Stewardship',
+        narration: 'Por fim, veja nos Casos Clínicos o exemplo do FAN (Se 96%, Sp 86%) no Lúpus (Gonzaga et al., 2024): pedido como rastreio (pré-teste 0,05%), um FAN positivo tem 99,7% de chance de ser Falso-Positivo! Já em uma paciente com quadro clínico compatível (pré-teste 30%), o mesmo FAN positivo eleva a probabilidade para 74,6%. O valor do exame nasce da qualidade do raciocínio pré-teste!',
+        takeaway: 'Aula concluída! Agora você pode interagir livremente com qualquer simulador ou publicar o site no seu GitHub Pages.',
+        actionDesc: 'Abriu a Seção 4 (Casos Clínicos) no Caso 1 (Dilema do FAN no Lúpus) e aplicou o resultado positivo.',
+        runAction: () => {
+          switchSection('casos');
+          selectClinicalCase(0);
+          selectCaseScenario(1);
+          toggleCaseStep('step_ana_pos');
+          highlightElement('active-case-workspace');
+        }
+      }
+    ];
+
+    let wtActive = false;
+    let wtPaused = false;
+    let wtCurrentStepIdx = 0;
+    let wtIntervalMs = 14000;
+    let wtTimerId = null;
+
+    function clearWalkthroughHighlights() {
+      document.querySelectorAll('.walkthrough-highlight').forEach(el => {
+        el.classList.remove('walkthrough-highlight');
+      });
+    }
+
+    function highlightElement(elId) {
+      clearWalkthroughHighlights();
+      const el = document.getElementById(elId);
+      if (el) {
+        el.classList.add('walkthrough-highlight');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderWalkthroughStepDots() {
+      const container = document.getElementById('wt-step-dots');
+      if (!container) return;
+      container.innerHTML = WALKTHROUGH_STEPS.map((st, idx) => {
+        const isCurrent = idx === wtCurrentStepIdx;
+        const isDone = idx < wtCurrentStepIdx;
+        const cls = isCurrent
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-400 text-slate-950 shrink-0'
+          : (isDone
+              ? 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0'
+              : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-white shrink-0');
+        return `<button type="button" onclick="goToWalkthroughStep(${idx})" class="${cls}">${st.shortLabel}</button>`;
+      }).join('');
+    }
+
+    function applyWalkthroughStep(idx) {
+      wtCurrentStepIdx = idx;
+      const step = WALKTHROUGH_STEPS[idx];
+      document.getElementById('wt-step-badge').textContent = `AULA ${step.stepNum} / ${WALKTHROUGH_STEPS.length}`;
+      document.getElementById('wt-step-title').textContent = step.title;
+      document.getElementById('wt-step-narration').textContent = step.narration;
+      document.getElementById('wt-step-takeaway').textContent = step.takeaway;
+      document.getElementById('wt-step-action-desc').textContent = step.actionDesc;
+
+      const pct = ((idx + 1) / WALKTHROUGH_STEPS.length) * 100;
+      document.getElementById('wt-progress-fill').style.width = pct + '%';
+
+      renderWalkthroughStepDots();
+      step.runAction();
+    }
+
+    function scheduleNextWalkthroughTick() {
+      if (wtTimerId) {
+        clearInterval(wtTimerId);
+        wtTimerId = null;
+      }
+      if (!wtActive || wtPaused) return;
+
+      wtTimerId = setInterval(() => {
+        if (wtCurrentStepIdx < WALKTHROUGH_STEPS.length - 1) {
+          applyWalkthroughStep(wtCurrentStepIdx + 1);
+        } else {
+          // Completed all 8 steps -> pause on step 8 so the user can read the conclusion
+          wtPaused = true;
+          updateWalkthroughPauseUI();
+          clearInterval(wtTimerId);
+          wtTimerId = null;
+        }
+      }, wtIntervalMs);
+    }
+
+    function startWalkthrough() {
+      wtActive = true;
+      wtPaused = false;
+      const player = document.getElementById('walkthrough-player');
+      player.classList.remove('hidden');
+      updateWalkthroughPauseUI();
+      applyWalkthroughStep(0);
+      scheduleNextWalkthroughTick();
+    }
+
+    function stopWalkthrough() {
+      wtActive = false;
+      wtPaused = false;
+      if (wtTimerId) {
+        clearInterval(wtTimerId);
+        wtTimerId = null;
+      }
+      clearWalkthroughHighlights();
+      document.getElementById('walkthrough-player').classList.add('hidden');
+    }
+
+    function togglePauseWalkthrough() {
+      wtPaused = !wtPaused;
+      updateWalkthroughPauseUI();
+      if (wtPaused) {
+        if (wtTimerId) {
+          clearInterval(wtTimerId);
+          wtTimerId = null;
+        }
+      } else {
+        if (wtCurrentStepIdx >= WALKTHROUGH_STEPS.length - 1) {
+          applyWalkthroughStep(0);
+        }
+        scheduleNextWalkthroughTick();
+      }
+    }
+
+    function updateWalkthroughPauseUI() {
+      const btn = document.getElementById('wt-pause-btn');
+      const dot = document.getElementById('wt-live-dot');
+      const lbl = document.getElementById('wt-status-label');
+      if (wtPaused) {
+        btn.textContent = '▶ Continuar Aula';
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+        lbl.textContent = wtCurrentStepIdx >= WALKTHROUGH_STEPS.length - 1 ? 'Aula Concluída (8/8)' : 'Aula Pausada (Modo Manual)';
+      } else {
+        btn.textContent = '⏸ Pausar';
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block';
+        lbl.textContent = 'Modo Aula Automática em Execução';
+      }
+    }
+
+    function nextWalkthroughStep() {
+      const nextIdx = (wtCurrentStepIdx + 1) % WALKTHROUGH_STEPS.length;
+      applyWalkthroughStep(nextIdx);
+      scheduleNextWalkthroughTick();
+    }
+
+    function prevWalkthroughStep() {
+      const prevIdx = (wtCurrentStepIdx - 1 + WALKTHROUGH_STEPS.length) % WALKTHROUGH_STEPS.length;
+      applyWalkthroughStep(prevIdx);
+      scheduleNextWalkthroughTick();
+    }
+
+    function goToWalkthroughStep(idx) {
+      applyWalkthroughStep(idx);
+      scheduleNextWalkthroughTick();
+    }
+
+    function changeWalkthroughSpeed(msStr) {
+      wtIntervalMs = parseInt(msStr, 10) || 14000;
+      scheduleNextWalkthroughTick();
+    }
+
+    // ==========================================
+    // INITIALIZATION ON LOAD
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+      populatePresetDropdown();
+      selectReasoningPath('deductive');
+      updateTrapDemo();
+      updateSimulatorUI();
+      renderGallery();
+      renderClinicalCase();
+      updateEliteCardUI();
+    });
+  </script>
+</body>
+</html>
