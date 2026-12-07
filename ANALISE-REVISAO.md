@@ -72,14 +72,55 @@ Testado num navegador real (Playwright/Chromium). Os testes cobrem simulador, pr
   - Roediger & Karpicke 2006 (efeito de testagem, [doi:10.1111/j.1467-9280.2006.01693.x](https://doi.org/10.1111/j.1467-9280.2006.01693.x)).
   - Ressalva: são estudos de laboratório com materiais diferentes. O benefício neste site é uma expectativa razoável, não algo medido.
 
-**Ainda pendente (não feito)**
-- Trocar o Tailwind Play CDN por CSS compilado e adicionar SRI aos CDNs.
-- Reorganizar a Seção 2 em passos (hoje são 5 painéis simultâneos).
-- Navegação das abas por setas do teclado e revisão de contraste dos textos pequenos.
-- Separar o código em arquivos e criar testes unitários das funções matemáticas.
-- Medir se a Seção 0 de fato ajuda (por exemplo, comparando acertos nos exercícios antes e depois com alguns alunos).
+**Terceira rodada (técnica e acessibilidade, 07/12/2026)**
+- **Código separado em arquivos:** `css/app.css`, `css/tailwind.css` (compilado), `js/data.js`, `js/bayes.js` (funções puras) e `js/app.js`. O site continua sem etapa de build no GitHub Pages.
+- **Testes automáticos** (`npm test`, 13 testes com `node:test`):
+  - LRs, odds e pós-teste, com valores calculados à mão.
+  - Os números citados na página (27%, 89%, 74,6%, 54,1%, 70,4%, 22,2%…).
+  - Contagens inteiras e somas das tabelas.
+  - Colinearidade do nomograma de Fagan.
+  - Consistência dos dados: LRs dos casos iguais aos derivados de Se/Sp, uma resposta certa por questão.
+  - Conferido que os testes pegam erros: com a fórmula do LR− sabotada, 2 testes falham.
+- **Tailwind compilado (v3.4.17)** no lugar do Play CDN:
+  - Todas as 405 classes usadas pelo site em execução, em vários estados, têm regra no CSS compilado.
+  - As capturas de tela das 6 abas ficaram idênticas pixel a pixel à versão anterior, exceto um gráfico animado e um cenário sorteado, que variam até entre duas cargas da versão antiga.
+  - A ordem `app.css` → `tailwind.css` reproduz a cascata do Play CDN. Na ordem inversa, a borda azul do banner sumia.
+- **SRI** em Chart.js e Lucide:
+  - Os hashes conferem com os pacotes oficiais do npm.
+  - Troquei `chart.umd.min.js` (gerado pelo jsDelivr, que avisa para não usar SRI nesse tipo de arquivo) por `chart.umd.js` (arquivo real do pacote).
+  - Controle negativo: com um hash adulterado, o navegador bloqueia o script.
+- **Seção 2 em passos:**
+  - Modo "Passo a passo" (padrão): parâmetros fixos à esquerda e uma visualização por vez (Impacto, Fagan, Pessoas, Curva).
+  - Modo "Ver tudo": o layout antigo. A escolha fica salva no navegador.
+  - A aula guiada mostra os painéis de que precisa.
+- **Acessibilidade:**
+  - Abas navegáveis por teclado (←/→/Home/End, *roving tabindex*).
+  - Auditoria com axe-core 4.10 nas 6 abas e em 15 estados de interação, em desktop e celular: **0 violações**.
+  - Para chegar lá: contraste (`slate-500` → `slate-400`, razão 4,18 → ~7; botão "Modo Clínico" 4,46 → `indigo-600`), rótulos nos sliders da armadilha, `h1` em cada aba, hierarquia de títulos corrigida e texto mínimo de 11px.
+- **Tom (item 11 da seção 4):** "A Prova Definitiva", "Inútil (Ruído)", "mais inútil é o sinal" e "Quase Inútil" trocados por linguagem calibrada.
+
+**Itens da seção 4 (didática): situação**
+- Feitos:
+  - 1: Seção 0.
+  - 2: Tabela 2×2.
+  - 3: Chute antes de ver.
+  - 5: Uma ideia por tela, na Seção 0 e na Seção 2.
+  - 7: Terminologia.
+  - 8: Aula guiada manual.
+  - 10: Limites do modelo, num quadro do simulador.
+  - 11: Tom.
+- Parciais:
+  - 4: Existe um glossário, mas não há explicação ao passar o mouse ou tocar em cada termo pelo site.
+  - 9: Há 9 exercícios, só nas Seções 0 e 2; faltam nas Seções 1, 3 e 4.
+- Não feito:
+  - 6: Barras de IC ao lado de cada Se/Sp; os ICs aparecem só em texto, em 2 sinais.
+
+**Ainda pendente**
+- Os itens parciais e não feitos da seção 4, listados acima.
+- Medir se a Seção 0 de fato ajuda, por exemplo comparando acertos nos exercícios antes e depois com alguns alunos.
+- O axe-core detecta só parte dos problemas de acessibilidade. Um teste com leitor de tela real (NVDA ou VoiceOver) ainda não foi feito.
 - **Ainda não verificados ❓:**
-  - Sp de Murphy.
+  - Especificidade do sinal de Murphy.
   - Citação de Rovsing (marcada no site como não verificada).
   - Números de Wright 2016 (Cullen).
   - Números internos de Gonzaga.

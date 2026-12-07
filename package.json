@@ -1,0 +1,12 @@
+{
+  "name": "raciocinio-bayesiano",
+  "private": true,
+  "description": "Site educativo de raciocínio bayesiano (página estática; o CSS compilado fica versionado em css/tailwind.css)",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:css": "tailwindcss -c tailwind.config.js -i css/tailwind.src.css -o css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}
