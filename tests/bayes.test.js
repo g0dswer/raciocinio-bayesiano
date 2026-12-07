@@ -166,7 +166,7 @@ test('Wilson interval (95%)', () => {
   const b = B.wilsonCI(0, 10);
   close(b[0], 0, 1e-9); close(b[1], 27.75, 0.01);
   // Sempre contém a proporção observada e fica dentro de 0–100
-  for (const [x, n] of [[6, 47], [179, 183], [183, 183], [0, 183]]) {
+  for (const [x, n] of [[6, 47], [178, 182], [182, 182], [0, 182]]) {
     const [lo, hi] = B.wilsonCI(x, n);
     assert.ok(lo >= 0 && hi <= 100 && lo <= 100 * x / n && hi >= 100 * x / n);
   }
@@ -181,9 +181,9 @@ test('confidence-interval data is consistent with each sign', () => {
     if (ci.kind === 'none') { assert.ok(ci.reason && ci.reason.length > 10); continue; }
     assert.ok(ci.source);
     if (ci.kind === 'counts') {
-      // reconstructed counts must round back to the percentages shown on the card
-      assert.equal(Math.round(100 * ci.se[0] / ci.se[1]), s.se, `${s.id} Se`);
-      assert.equal(Math.round(100 * ci.sp[0] / ci.sp[1]), s.sp, `${s.id} Sp`);
+      // Se/Sp on the card must be the exact proportions of the counts (Nakao 2014, Table 2)
+      close(100 * ci.se[0] / ci.se[1], s.se, 0.01, `${s.id} Se`);
+      close(100 * ci.sp[0] / ci.sp[1], s.sp, 0.01, `${s.id} Sp`);
     } else {
       // reported intervals must contain the point estimate used on the card
       if (ci.se) assert.ok(ci.se[0] <= s.se && s.se <= ci.se[1], `${s.id} Se outside CI`);
@@ -224,4 +224,15 @@ test('glossary patterns compile and each term is found in its own name', () => {
     const re = new RegExp('(?<![\\p{L}\\p{N}])(?:' + g.patterns.join('|') + ')(?![\\p{L}\\p{N}])', 'iu');
     assert.ok(re.test(g.term), `${g.id} pattern does not match "${g.term}"`);
   }
+});
+
+test('Nakao 2014: exact counts reproduce the LRs printed in the paper (Table 3)', () => {
+  const sign = id => D.CLINICAL_SIGNS_DB.find(s => s.id === id);
+  // Table 3 prints LR+ 0.8 (Kernig), 1.0 (Brudzinski), 0.6 (nuchal rigidity)
+  assert.equal(B.calcLRPos(sign('kernig').se, sign('kernig').sp).toFixed(1), '0.8');
+  assert.equal(B.calcLRPos(sign('brudzinski').se, sign('brudzinski').sp).toFixed(1), '1.0');
+  assert.equal(B.calcLRPos(sign('rigidez_nuca').se, sign('rigidez_nuca').sp).toFixed(1), '0.6');
+  // case 2: the three negative findings in sequence, from 20%
+  const c = D.CLINICAL_CASES_DB.find(x => x.id === 'meningitis_ed');
+  close(B.sequentialPostTest(20, c.steps.map(s => s.lr)), 19.57, 0.01);
 });

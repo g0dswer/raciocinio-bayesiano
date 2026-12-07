@@ -10,11 +10,11 @@ const CLINICAL_SIGNS_DB = [
     category: 'useless',
     categoryLabel: 'Sem Utilidade Demonstrada (LR ≈ 1)',
     defaultPretest: 20.0,
-    se: 2.0,
-    sp: 98.0,
-    citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com meningite)',
+    se: 2.13, // 1/47 (Tabela 2 de Nakao et al.)
+    sp: 97.80, // 178/182
+    citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com pleocitose)',
     historicalMyth: 'Descrito em 1909 como sinal clássico de irritação meníngea; muitos estudantes acreditam que sua especificidade de 98% "confirma" meningite.',
-    evidenceReality: 'Em 230 adultos lúcidos puncionados no pronto-socorro, o sinal apareceu em ~2% de quem tinha meningite e em ~2% de quem não tinha (Se 2% + Sp 98% = 100%, então LR+ ≈ LR− ≈ 1,0). Mas 2% de 47 doentes é cerca de 1 paciente: o IC 95% da sensibilidade vai de ~0,4% a ~11%, e o do LR+ de ~0,1 a ~8,5. A conclusão honesta é que não há evidência de que o sinal ajude e que, com certeza, sua ausência não exclui meningite.',
+    evidenceReality: 'Em 229 adultos lúcidos puncionados no pronto-socorro, o sinal apareceu em 1 de 47 com pleocitose (2,1%) e em 4 de 182 sem pleocitose (2,2%): praticamente a mesma proporção, então LR+ ≈ LR− ≈ 1,0. Mas com 1 paciente o IC 95% da sensibilidade vai de ~0,4% a ~11%, e o do LR+ de ~0,1 a ~8,5. A conclusão honesta é que não há evidência de que o sinal ajude e que, com certeza, sua ausência não exclui meningite.',
     cognitiveBias: 'Ilusão da especificidade isolada: ignorar que a proporção de positivos entre os doentes (2%) é a mesma que entre quem não tem a doença (2%).'
   },
   {
@@ -24,11 +24,11 @@ const CLINICAL_SIGNS_DB = [
     category: 'useless',
     categoryLabel: 'Não Ajudou Nesta Coorte (IC inclui 1)',
     defaultPretest: 20.0,
-    se: 13.0,
-    sp: 80.0,
-    citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com meningite)',
+    se: 12.77, // 6/47 (Tabela 2 de Nakao et al.)
+    sp: 79.67, // 145/182
+    citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com pleocitose)',
     historicalMyth: 'Considerada quase obrigatória antes de cogitar punção lombar na emergência.',
-    evidenceReality: 'Na coorte de Nakao et al. (2014): Se 13% e Sp 80% (soma 93%), ou seja, LR+ ≈ 0,65 e LR− ≈ 1,09. Atenção: 13% são ~6 de 47 pacientes, e o IC 95% do LR+ vai de ~0,3 a ~1,4, incluindo o 1. Isso NÃO prova que o sinal "diminui" a chance de meningite; mostra que, nessa população (adultos lúcidos no PS), ele não ajudou. Em quadros graves de meningite bacteriana o sinal é mais frequente (efeito de espectro).',
+    evidenceReality: 'Na coorte de Nakao et al. (2014), a rigidez apareceu em 6 de 47 com pleocitose (Se 13%) e em 37 de 182 sem pleocitose (Sp 80%), ou seja, LR+ ≈ 0,63 e LR− ≈ 1,09. Atenção: são só 6 pacientes, e o IC 95% do LR+ vai de ~0,3 a ~1,4, incluindo o 1. Isso NÃO prova que o sinal "diminui" a chance de meningite; mostra que, nessa população (adultos lúcidos no PS), ele não ajudou. Em quadros graves de meningite bacteriana o sinal é mais frequente (efeito de espectro).',
     cognitiveBias: 'Viés de disponibilidade: lembrar apenas dos casos graves e tardios com opistótono.'
   },
   {
@@ -38,11 +38,11 @@ const CLINICAL_SIGNS_DB = [
     category: 'useless',
     categoryLabel: 'Sensibilidade Muito Baixa (~2%)',
     defaultPretest: 20.0,
-    se: 2.0,
-    sp: 97.0,
-    citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com meningite)',
+    se: 2.13, // 1/47 (Tabela 2 de Nakao et al.)
+    sp: 97.25, // 177/182
+    citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com pleocitose)',
     historicalMyth: 'Descrito por Kernig no fim do século XIX; memorizado obrigatoriamente em todas as provas práticas de semiologia neurológica.',
-    evidenceReality: 'No estudo prospectivo de Nakao et al. (2014): Se 2% (~1 de 47 pacientes) e Sp 97%, ou seja, LR+ ≈ 0,67 e LR− ≈ 1,01, com intervalos de confiança muito largos. O ponto mais importante é que quase todos os pacientes com meningite NÃO tinham o sinal: sua ausência não reduz a suspeita.',
+    evidenceReality: 'No estudo prospectivo de Nakao et al. (2014), o sinal apareceu em 1 de 47 com pleocitose (Se 2%) e em 5 de 182 sem pleocitose (Sp 97%), ou seja, LR+ ≈ 0,77 (IC 95% ~0,1 a ~6,5) e LR− ≈ 1,01. O ponto mais importante é que quase todos os pacientes com meningite NÃO tinham o sinal: sua ausência não reduz a suspeita.',
     cognitiveBias: 'Falsa segurança: descartar punção lombar porque os sinais meníngeos clássicos estão ausentes.'
   },
   {
@@ -256,7 +256,7 @@ const CLINICAL_CASES_DB = [
     patientSummary: 'Paciente adulto, lúcido, chega ao pronto-socorro com cefaleia e febre. Na coorte prospectiva de Nakao et al. (2014), 20% (47/230) dos adultos submetidos à punção lombar tinham pleocitose no líquor. O que acontece quando você pesquisa os famosos sinais meníngeos?',
     testThreshold: 5,
     treatThreshold: 60,
-    caveat: '⚠️ Multiplicar LRs em sequência só é válido se os achados forem independentes entre si. Brudzinski, Kernig e jolt medem a mesma coisa (irritação meníngea), então essa multiplicação é uma simplificação. Aqui o efeito é desprezível porque todos os LRs estão perto de 1, mas com sinais mais fortes o erro pode ser grande. Além disso, os LRs vêm de estimativas com intervalos de confiança largos (~1 paciente em 47 com Brudzinski/Kernig).',
+    caveat: '⚠️ Multiplicar LRs em sequência só é válido se os achados forem independentes entre si. Brudzinski, Kernig e jolt medem a mesma coisa (irritação meníngea), então essa multiplicação é uma simplificação. Aqui o efeito é desprezível porque todos os LRs estão perto de 1, mas com sinais mais fortes o erro pode ser grande. Além disso, os LRs vêm de estimativas com intervalos de confiança largos (1 paciente em 47 com Brudzinski/Kernig).',
     scenarios: [
       {
         label: 'Coorte de Emergência (Pré-teste = 20%)',
@@ -268,23 +268,23 @@ const CLINICAL_CASES_DB = [
       {
         id: 'step_brudzinski_neg',
         name: '1. Sinal de Brudzinski AUSENTE (−)',
-        detail: 'Se = 2%, Sp = 98% → LR− = (1 − 0,02) / 0,98 = 1,00',
-        lr: 1.00,
+        detail: 'Se = 1/47 (2,1%), Sp = 178/182 (97,8%) → LR− = 0,979 / 0,978 ≈ 1,00',
+        lr: 1.0007,
         explanation: 'Impacto praticamente nulo (20% → 20%). Como o sinal só apareceu em ~2% dos pacientes com meningite, sua ausência não reduz o risco.'
       },
       {
         id: 'step_kernig_neg',
         name: '2. Sinal de Kernig AUSENTE (−)',
-        detail: 'Se = 2%, Sp = 97% → LR− = 0,98 / 0,97 ≈ 1,01',
-        lr: 1.01,
+        detail: 'Se = 1/47 (2,1%), Sp = 177/182 (97,3%) → LR− = 0,979 / 0,973 ≈ 1,01',
+        lr: 1.0064,
         explanation: 'A probabilidade permanece em ~20%. Descartar meningite porque "Brudzinski e Kernig são negativos" é um erro induzido pela semiologia romantizada.'
       },
       {
         id: 'step_jolt_neg',
         name: '3. Jolt Accentuation of Headache AUSENTE (−)',
-        detail: 'Se = 21%, Sp = 82% → LR− = 0,79 / 0,82 ≈ 0,96',
-        lr: 0.963,
-        explanation: 'Mesmo com a manobra de jolt negativa, a probabilidade continua em ~19,5%, muito acima de um limiar razoável para realizar a punção lombar.'
+        detail: 'Se = 9/43 (20,9%), Sp = 126/154 (81,8%) → LR− = 0,791 / 0,818 ≈ 0,97 (avaliado só nos 197 com cefaleia)',
+        lr: 0.9664,
+        explanation: 'Mesmo com a manobra de jolt negativa, a probabilidade continua em ~19,6%, muito acima de um limiar razoável para realizar a punção lombar.'
       }
     ]
   },
@@ -492,11 +492,11 @@ const QUIZ_ADVANCED = [
 //                     rounded percentages in the abstract, so they are approximate)
 //   kind 'reported' → the interval is copied from the source
 //   kind 'none'     → no interval available; `reason` says why
-const NAKAO_NOTE = 'Contagens reconstruídas a partir dos percentuais arredondados do resumo (47 com pleocitose, 183 sem); IC de Wilson calculado aqui, portanto aproximado.';
+const NAKAO_NOTE = 'Contagens exatas da Tabela 2 do artigo (sinais anotados em 229 pacientes: 47 com pleocitose, 182 sem); IC de Wilson calculado aqui. Atenção: os IC de sensibilidade da Tabela 3 do artigo são mais estreitos porque parecem ter sido calculados com o n total (229), e não com os 47 doentes.';
 const SIGN_CI = {
-  brudzinski: { kind: 'counts', se: [1, 47], sp: [179, 183], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
-  kernig: { kind: 'counts', se: [1, 47], sp: [178, 183], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
-  rigidez_nuca: { kind: 'counts', se: [6, 47], sp: [146, 183], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
+  brudzinski: { kind: 'counts', se: [1, 47], sp: [178, 182], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
+  kernig: { kind: 'counts', se: [1, 47], sp: [177, 182], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
+  rigidez_nuca: { kind: 'counts', se: [6, 47], sp: [145, 182], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
   fan_rastreio: { kind: 'reported', se: [94.1, 97.1], sp: [80.4, 90.5], source: 'Leuchten et al., 2018 (meta-regressão, título 1:160)', note: 'IC 95% reportados no resumo da meta-regressão.' },
   fan_clinico: { kind: 'reported', se: [94.1, 97.1], sp: [80.4, 90.5], source: 'Leuchten et al., 2018 (meta-regressão, título 1:160)', note: 'IC 95% reportados no resumo da meta-regressão.' },
   murphy: { kind: 'reported', lrPos: [0.8, 8.6], source: 'Trowbridge et al., 2003', note: 'A revisão reporta o IC do LR+ combinado, não de Se/Sp. O intervalo inclui 1: o sinal pode não mudar nada.' },
