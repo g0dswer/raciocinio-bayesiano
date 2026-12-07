@@ -14,7 +14,6 @@ https://g0dswer.github.io/raciocinio-bayesiano/
 | `js/bayes.js` | Funções matemáticas puras (LR, odds, pós-teste, contagens, intervalo de Wilson, escalas do nomograma de Fagan), sem acesso à página. |
 | `js/app.js` | Interface: renderização, eventos, aula guiada, explicações dos termos do glossário. |
 | `tests/bayes.test.js` | Testes automáticos da matemática e da consistência dos dados. |
-| `ANALISE-REVISAO.md` | Revisão crítica do conteúdo, com fontes e status das correções. |
 
 Chart.js e Lucide vêm de CDN com versão fixa e verificação de integridade (SRI).
 
