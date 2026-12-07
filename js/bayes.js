@@ -114,11 +114,24 @@ function faganScales(topY, botY, pMin = 0.0001, pMax = 0.999) {
   };
 }
 
+// Wilson score interval for a proportion x/n, in percent (z = 1.96 → 95%).
+// Preferred over the simple ±1.96·SE interval because it stays inside 0–100% and behaves
+// well with small counts (e.g. 1 of 47), which is exactly the situation in small cohorts.
+function wilsonCI(x, n, z = 1.96) {
+  if (!(n > 0) || x < 0 || x > n) return null;
+  const p = x / n;
+  const z2 = z * z;
+  const denom = 1 + z2 / n;
+  const center = (p + z2 / (2 * n)) / denom;
+  const half = (z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))) / denom;
+  return [Math.max(0, center - half) * 100, Math.min(1, center + half) * 100];
+}
+
 // Allow `require()` from the Node test suite; ignored by the browser.
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     calcLRPos, calcLRNeg, calcPostTestProbFromLR, fmt, formatPct, formatInt,
     pretestToSlider, sliderToPretest, naturalFrequencyCounts, dotSplit, table2x2Counts,
-    ppvFrom, sequentialPostTest, faganScales
+    ppvFrom, sequentialPostTest, faganScales, wilsonCI
   };
 }

@@ -601,6 +601,65 @@ function simulateFromGallery(signId) {
   switchSection('simulador');
 }
 
+// ==========================================
+// CONFIDENCE-INTERVAL BARS (gallery)
+// ==========================================
+// Percent scale (Se/Sp): 0–100% linear. LR scale: log10 from 0.1 to 100, with a reference line at 1.
+const LR_BAR_MIN = 0.1, LR_BAR_MAX = 100;
+function lrToBarPct(lr) {
+  const v = Math.min(LR_BAR_MAX, Math.max(LR_BAR_MIN, lr));
+  return (Math.log10(v) - Math.log10(LR_BAR_MIN)) / (Math.log10(LR_BAR_MAX) - Math.log10(LR_BAR_MIN)) * 100;
+}
+
+function ciBarHTML(label, est, lo, hi, opts) {
+  const isLR = opts.scale === 'lr';
+  const pos = (v) => isLR ? lrToBarPct(v) : Math.min(100, Math.max(0, v));
+  const fmtV = (v) => isLR ? fmt(v, v < 10 ? 1 : 0) : fmt(v, v < 10 && v % 1 ? 1 : 0) + '%';
+  const left = pos(lo), right = pos(hi), dot = pos(est);
+  const aria = `${label}: estimativa ${fmtV(est)}, intervalo de confiança de 95% de ${fmtV(lo)} a ${fmtV(hi)}` +
+    (isLR && lo < 1 && hi > 1 ? '. O intervalo inclui 1' : '');
+  return `
+    <div class="ci-row" role="img" aria-label="${aria}">
+      <div class="flex justify-between text-[11px] text-slate-400"><span>${label}</span><span class="font-mono-num">${fmtV(lo)} – ${fmtV(hi)}</span></div>
+      <div class="relative h-2.5 rounded-full bg-slate-800 mt-1">
+        ${isLR ? `<div class="absolute top-[-3px] bottom-[-3px] w-px bg-slate-400" style="left:${lrToBarPct(1)}%" title="LR = 1 (não muda nada)"></div>` : ''}
+        <div class="absolute top-0 bottom-0 rounded-full ${opts.barClass}" style="left:${left}%;width:${Math.max(1, right - left)}%"></div>
+        <div class="absolute top-1/2 w-2.5 h-2.5 -mt-[5px] -ml-[5px] rounded-full border-2 border-slate-950 ${opts.dotClass}" style="left:${dot}%"></div>
+      </div>
+      ${isLR ? '<div class="flex justify-between text-[11px] text-slate-400 font-mono-num mt-0.5"><span>0,1</span><span>1</span><span>10</span><span>100</span></div>' : ''}
+    </div>`;
+}
+
+function signCIBlock(item, lrPos) {
+  const ci = typeof SIGN_CI !== 'undefined' ? SIGN_CI[item.id] : null;
+  if (!ci) return '';
+  if (ci.kind === 'none') {
+    return `
+      <div class="p-2 rounded-lg bg-slate-950/60 border border-dashed border-slate-700 text-[11px] text-slate-400">
+        <strong class="text-slate-300">Intervalo de confiança: não disponível.</strong> ${ci.reason}
+      </div>`;
+  }
+  const rows = [];
+  const range = (key) => {
+    const v = ci[key];
+    if (!v) return null;
+    return ci.kind === 'counts' ? wilsonCI(v[0], v[1]) : v;
+  };
+  const se = range('se'), sp = range('sp');
+  if (se) rows.push(ciBarHTML('Sensibilidade', item.se, se[0], se[1], { barClass: 'bg-sky-500/40', dotClass: 'bg-sky-300' }));
+  if (sp) rows.push(ciBarHTML('Especificidade', item.sp, sp[0], sp[1], { barClass: 'bg-indigo-500/40', dotClass: 'bg-indigo-300' }));
+  if (ci.lrPos) rows.push(ciBarHTML('LR+ (escala log)', lrPos, ci.lrPos[0], ci.lrPos[1], { scale: 'lr', barClass: 'bg-emerald-500/40', dotClass: 'bg-emerald-300' }));
+  const countsText = ci.kind === 'counts'
+    ? ` Contagens usadas: Se ${ci.se[0]}/${ci.se[1]}; Sp ${ci.sp[0]}/${ci.sp[1]}.`
+    : '';
+  return `
+    <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 space-y-2">
+      <div class="text-[11px] font-semibold text-slate-300">Intervalo de confiança de 95% <span class="font-normal text-slate-400">(${ci.source})</span></div>
+      ${rows.join('')}
+      <p class="text-[11px] text-slate-400 leading-snug">Quanto mais larga a barra, menos certeza temos do valor. ${ci.note}${countsText}</p>
+    </div>`;
+}
+
 function renderGallery() {
   const container = document.getElementById('gallery-cards-grid');
   if (!container) return;
@@ -626,7 +685,7 @@ function renderGallery() {
     html += `
       <div class="glass-card-subtle rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-sky-500/40 transition-all">
         <div class="space-y-3">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">${item.condition}</span>
               <h2 class="text-base font-bold text-white mt-0.5">${item.name}</h2>
@@ -655,6 +714,8 @@ function renderGallery() {
               <div class="text-sm font-bold font-mono-num text-amber-400">${fmt(lrNeg, 2)}</div>
             </div>
           </div>
+
+          ${signCIBlock(item, lrPos)}
 
           <div class="space-y-2 text-xs leading-relaxed">
             <div class="p-2.5 rounded-lg bg-slate-900/70 border-l-2 border-l-amber-400 text-slate-300">
@@ -1625,7 +1686,7 @@ const quizState = {};
 
 function renderQuiz(containerId, scoreId, questions) {
   if (!quizState[containerId]) {
-    quizState[containerId] = { answers: questions.map(() => ({ first: null, chosen: null })) };
+    quizState[containerId] = { questions, answers: questions.map(() => ({ first: null, chosen: null })) };
   }
   const qs = quizState[containerId];
   const container = document.getElementById(containerId);
@@ -1661,20 +1722,184 @@ function renderQuiz(containerId, scoreId, questions) {
 }
 
 function answerQuiz(containerId, scoreId, qi, oi) {
-  const questions = containerId === 'quiz-basic' ? QUIZ_BASIC : QUIZ_ADVANCED;
+  const questions = quizState[containerId].questions;
   const ans = quizState[containerId].answers[qi];
   ans.chosen = oi;
   if (ans.first === null) ans.first = !!questions[qi].options[oi].ok;
   renderQuiz(containerId, scoreId, questions);
 }
 
+// ==========================================
+// GLOSSARY: card in Section 0 + hover/focus/tap explanations across the site
+// ==========================================
+function renderGlossaryCard() {
+  const dl = document.getElementById('glossary-list');
+  if (!dl) return;
+  dl.innerHTML = GLOSSARY.map(g => `
+    <div class="glass-card-subtle rounded-xl p-3" id="gloss-${g.id}"><dt class="font-bold ${g.color}">${g.term}</dt><dd class="text-slate-300 mt-1">${g.def}</dd></div>`).join('');
+}
+
+// One alternation of every pattern, longest first, so "probabilidade pré-teste" wins over "pré-teste".
+// Whole-word matching with Unicode lookarounds (\b does not understand accented letters).
+const GLOSS_MATCHERS = (() => {
+  const list = [];
+  GLOSSARY.forEach(g => g.patterns.forEach(src => list.push({ id: g.id, src, upper: src === src.toUpperCase() })));
+  list.sort((a, b) => b.src.length - a.src.length);
+  return list;
+})();
+const GLOSS_REGEX = new RegExp(
+  '(?<![\\p{L}\\p{N}])(?:' + GLOSS_MATCHERS.map(m => `(${m.src})`).join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+const GLOSS_BY_ID = Object.fromEntries(GLOSSARY.map(g => [g.id, g]));
+const GLOSS_TEXT_PARENTS = 'p, li, dd';
+const GLOSS_SKIP = 'button, a, label, select, option, textarea, svg, h1, h2, h3, h4, dt, code, .font-mono-num, .gloss-term, #glossary-card, [data-no-gloss], #term-tooltip';
+
+// Find the first glossary match in `text` whose term is not already used in this section.
+function findGlossMatch(text, used) {
+  GLOSS_REGEX.lastIndex = 0;
+  let m;
+  while ((m = GLOSS_REGEX.exec(text)) !== null) {
+    const idx = m.slice(1).findIndex(g => g !== undefined);
+    const matcher = GLOSS_MATCHERS[idx];
+    // all-uppercase patterns (VPP, IC, LR) only count when written in uppercase
+    if (matcher.upper && m[0] !== m[0].toUpperCase()) continue;
+    if (!used.has(matcher.id)) return { index: m.index, text: m[0], id: matcher.id };
+  }
+  return null;
+}
+
+// Wrap the first occurrence of each term per section (tab). Safe to call repeatedly:
+// terms already wrapped in a section are counted as used.
+function annotateGlossaryTerms(root) {
+  const sections = root ? [root] : document.querySelectorAll('section[id^="section-"]');
+  sections.forEach(section => {
+    const used = new Set([...section.querySelectorAll('.gloss-term')].map(el => el.dataset.term));
+    const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if (!parent.closest(GLOSS_TEXT_PARENTS) || parent.closest(GLOSS_SKIP)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      let current = node;
+      let match;
+      while (current && (match = findGlossMatch(current.nodeValue, used))) {
+        const after = current.splitText(match.index);
+        const rest = after.splitText(match.text.length);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gloss-term';
+        btn.dataset.term = match.id;
+        btn.setAttribute('aria-describedby', 'term-tooltip');
+        btn.textContent = match.text;
+        after.replaceWith(btn);
+        used.add(match.id);
+        current = rest;
+      }
+    });
+  });
+}
+
+const termTip = { el: null, anchor: null, pinned: false, hideTimer: null };
+
+function showTermTooltip(anchor, pinned) {
+  const tip = termTip.el;
+  const g = GLOSS_BY_ID[anchor.dataset.term];
+  if (!tip || !g) return;
+  clearTimeout(termTip.hideTimer);
+  if (termTip.anchor && termTip.anchor !== anchor) termTip.anchor.removeAttribute('aria-expanded');
+  termTip.anchor = anchor;
+  termTip.pinned = !!pinned;
+  anchor.setAttribute('aria-expanded', 'true');
+  tip.innerHTML = `<strong>${g.term}</strong>${g.short}<span class="tip-more">Definição completa no Glossário (Seção 0).</span>`;
+  tip.hidden = false;
+  // Position below the term, or above when there is no room; keep inside the viewport.
+  const r = anchor.getBoundingClientRect();
+  const t = tip.getBoundingClientRect();
+  const margin = 8;
+  let top = r.bottom + 6;
+  if (top + t.height > window.innerHeight - margin) top = Math.max(margin, r.top - t.height - 6);
+  let left = r.left + r.width / 2 - t.width / 2;
+  left = Math.min(window.innerWidth - t.width - margin, Math.max(margin, left));
+  tip.style.top = `${top}px`;
+  tip.style.left = `${left}px`;
+}
+
+function hideTermTooltip() {
+  if (!termTip.el) return;
+  termTip.el.hidden = true;
+  if (termTip.anchor) termTip.anchor.removeAttribute('aria-expanded');
+  termTip.anchor = null;
+  termTip.pinned = false;
+}
+
+function scheduleHideTermTooltip() {
+  if (termTip.pinned) return;
+  clearTimeout(termTip.hideTimer);
+  termTip.hideTimer = setTimeout(hideTermTooltip, 150);
+}
+
+function initGlossaryTooltips() {
+  termTip.el = document.getElementById('term-tooltip');
+  if (!termTip.el) return;
+  const main = document.querySelector('main') || document.body;
+  const termFrom = (e) => e.target.closest && e.target.closest('.gloss-term');
+
+  main.addEventListener('mouseover', e => { const t = termFrom(e); if (t && !termTip.pinned) showTermTooltip(t, false); });
+  main.addEventListener('mouseout', e => { if (termFrom(e)) scheduleHideTermTooltip(); });
+  main.addEventListener('focusin', e => { const t = termFrom(e); if (t) showTermTooltip(t, false); });
+  main.addEventListener('focusout', e => { if (termFrom(e)) { termTip.pinned = false; scheduleHideTermTooltip(); } });
+  // Tap/click pins the tooltip open (touch screens have no hover); a second tap closes it.
+  main.addEventListener('click', e => {
+    const t = termFrom(e);
+    if (!t) return;
+    e.preventDefault();
+    if (termTip.anchor === t && termTip.pinned) hideTermTooltip();
+    else showTermTooltip(t, true);
+  });
+  // The tooltip itself can be hovered (WCAG 1.4.13: hoverable, dismissable, persistent).
+  termTip.el.addEventListener('mouseenter', () => clearTimeout(termTip.hideTimer));
+  termTip.el.addEventListener('mouseleave', scheduleHideTermTooltip);
+  document.addEventListener('click', e => { if (termTip.pinned && !termFrom(e) && !termTip.el.contains(e.target)) hideTermTooltip(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !termTip.el.hidden) hideTermTooltip(); });
+  window.addEventListener('scroll', () => { if (!termTip.el.hidden) hideTermTooltip(); }, { passive: true });
+  window.addEventListener('resize', hideTermTooltip);
+
+  annotateGlossaryTerms();
+  // Cards, cases and feedback are re-rendered with innerHTML; annotate the new text afterwards.
+  // Only the sections that changed are re-scanned, at most once per animation frame.
+  const dirty = new Set();
+  const observer = new MutationObserver(records => {
+    const before = dirty.size;
+    records.forEach(r => {
+      const sec = r.target.closest && r.target.closest('section[id^="section-"]');
+      if (sec) dirty.add(sec);
+    });
+    if (before > 0 || dirty.size === 0) return; // a frame is already scheduled, or nothing relevant
+    requestAnimationFrame(() => {
+      observer.disconnect();
+      dirty.forEach(sec => annotateGlossaryTerms(sec));
+      dirty.clear();
+      observer.observe(main, { childList: true, subtree: true });
+    });
+  });
+  observer.observe(main, { childList: true, subtree: true });
+}
+
 function initSectionZero() {
+  renderGlossaryCard();
   renderStory();
   applyTable2x2Preset('cao');
   setChallengeFormat('freq');
   newChallengeRound();
   renderQuiz('quiz-basic', 'quiz-basic-score', QUIZ_BASIC);
   renderQuiz('quiz-adv', 'quiz-adv-score', QUIZ_ADVANCED);
+  renderQuiz('quiz-mito', 'quiz-mito-score', QUIZ_MITO);
+  renderQuiz('quiz-galeria', 'quiz-galeria-score', QUIZ_GALERIA);
+  renderQuiz('quiz-casos', 'quiz-casos-score', QUIZ_CASOS);
 }
 
 // ==========================================
@@ -1792,5 +2017,6 @@ window.addEventListener('DOMContentLoaded', () => {
   initSectionZero();
   applySimView();
   initTabKeyboard();
+  initGlossaryTooltips();
   switchSection(state.activeSection); // sets aria-selected and the roving tabindex
 });

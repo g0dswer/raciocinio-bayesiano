@@ -157,3 +157,71 @@ test('data integrity', () => {
     q.options.forEach(o => assert.ok(o.fb && o.fb.length > 10, q.q));
   }
 });
+
+test('Wilson interval (95%)', () => {
+  // 1 de 47 (Brudzinski/Kernig em Nakao 2014): ≈ 0,38–11,1%
+  const a = B.wilsonCI(1, 47);
+  close(a[0], 0.377, 0.01); close(a[1], 11.11, 0.01);
+  // 0 de 10: limite inferior 0, superior ≈ 27,8% (valor de tabela)
+  const b = B.wilsonCI(0, 10);
+  close(b[0], 0, 1e-9); close(b[1], 27.75, 0.01);
+  // Sempre contém a proporção observada e fica dentro de 0–100
+  for (const [x, n] of [[6, 47], [179, 183], [183, 183], [0, 183]]) {
+    const [lo, hi] = B.wilsonCI(x, n);
+    assert.ok(lo >= 0 && hi <= 100 && lo <= 100 * x / n && hi >= 100 * x / n);
+  }
+  assert.equal(B.wilsonCI(5, 0), null);
+});
+
+test('confidence-interval data is consistent with each sign', () => {
+  for (const s of D.CLINICAL_SIGNS_DB) {
+    const ci = D.SIGN_CI[s.id];
+    assert.ok(ci, `missing SIGN_CI for ${s.id}`);
+    assert.ok(['counts', 'reported', 'none'].includes(ci.kind));
+    if (ci.kind === 'none') { assert.ok(ci.reason && ci.reason.length > 10); continue; }
+    assert.ok(ci.source);
+    if (ci.kind === 'counts') {
+      // reconstructed counts must round back to the percentages shown on the card
+      assert.equal(Math.round(100 * ci.se[0] / ci.se[1]), s.se, `${s.id} Se`);
+      assert.equal(Math.round(100 * ci.sp[0] / ci.sp[1]), s.sp, `${s.id} Sp`);
+    } else {
+      // reported intervals must contain the point estimate used on the card
+      if (ci.se) assert.ok(ci.se[0] <= s.se && s.se <= ci.se[1], `${s.id} Se outside CI`);
+      if (ci.sp) assert.ok(ci.sp[0] <= s.sp && s.sp <= ci.sp[1], `${s.id} Sp outside CI`);
+      if (ci.lrPos) { const lr = B.calcLRPos(s.se, s.sp); assert.ok(ci.lrPos[0] <= lr && lr <= ci.lrPos[1]); }
+    }
+  }
+});
+
+test('numbers used in the Section 1, 3 and 4 exercises', () => {
+  close(B.calcLRPos(30, 70), 1);                                   // Se 30 / Sp 70 → LR+ 1
+  close(B.calcPostTestProbFromLR(40, 5), 76.92, 0.01);             // McGee: ≈ 70 pela regra, 77 exato
+  close(B.calcPostTestProbFromLR(0.1, 44), 4.22, 0.01);            // expansão torácica: ≈ 4%
+  close(B.calcLRNeg(1, 99.9), 0.991, 0.001);                       // Cullen ausente: LR− ≈ 0,99
+  close(B.calcPostTestProbFromLR(15, 0.8), 12.37, 0.01);           // Murphy, limite inferior do IC
+  close(B.calcPostTestProbFromLR(15, 8.6), 60.28, 0.01);           // Murphy, limite superior do IC
+  close(B.calcLRNeg(33, 79), 0.848, 0.001);                        // Homans negativo
+  close(B.calcPostTestProbFromLR(0.05, B.calcLRPos(96, 86)), 0.342, 0.001); // FAN no check-up ≈ 0,3%
+  const fan = B.naturalFrequencyCounts(0.05, 96, 86);
+  assert.equal(fan.tp, 48); assert.equal(fan.fp, 13993);            // "~48 e ~14.000"
+  close(100 * fan.fp / (fan.fp + fan.tp), 99.66, 0.01);            // glossário: ~99,7% dos positivos
+  close(B.calcPostTestProbFromLR(30, 0.03), 1.27, 0.01);           // pulso paradoxal ≤ 10 mmHg
+  close(B.calcPostTestProbFromLR(30, 0.24), 9.33, 0.01);           // ... com o limite superior do IC
+  for (const quiz of [D.QUIZ_MITO, D.QUIZ_GALERIA, D.QUIZ_CASOS]) {
+    assert.equal(quiz.length, 5);
+    for (const q of quiz) {
+      assert.equal(q.options.filter(o => o.ok).length, 1, q.q);
+      assert.ok(q.options.every(o => o.fb && o.fb.length > 20), q.q);
+    }
+  }
+});
+
+test('glossary patterns compile and each term is found in its own name', () => {
+  const ids = new Set();
+  for (const g of D.GLOSSARY) {
+    assert.ok(!ids.has(g.id)); ids.add(g.id);
+    assert.ok(g.short && g.def && g.patterns.length);
+    const re = new RegExp('(?<![\\p{L}\\p{N}])(?:' + g.patterns.join('|') + ')(?![\\p{L}\\p{N}])', 'iu');
+    assert.ok(re.test(g.term), `${g.id} pattern does not match "${g.term}"`);
+  }
+});

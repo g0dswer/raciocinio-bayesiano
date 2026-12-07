@@ -483,6 +483,244 @@ const QUIZ_ADVANCED = [
     ]
   }
 ];
+// ==========================================
+// CONFIDENCE INTERVALS (95%) PER SIGN
+// ==========================================
+// Only where we have a verified source or a known denominator. Otherwise `kind: 'none'` and a
+// reason, so the page says explicitly that there is no interval instead of hiding the gap.
+//   kind 'counts'   → we compute a Wilson interval from x/n (counts back-calculated from the
+//                     rounded percentages in the abstract, so they are approximate)
+//   kind 'reported' → the interval is copied from the source
+//   kind 'none'     → no interval available; `reason` says why
+const NAKAO_NOTE = 'Contagens reconstruídas a partir dos percentuais arredondados do resumo (47 com pleocitose, 183 sem); IC de Wilson calculado aqui, portanto aproximado.';
+const SIGN_CI = {
+  brudzinski: { kind: 'counts', se: [1, 47], sp: [179, 183], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
+  kernig: { kind: 'counts', se: [1, 47], sp: [178, 183], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
+  rigidez_nuca: { kind: 'counts', se: [6, 47], sp: [146, 183], source: 'Nakao et al., 2014', note: NAKAO_NOTE },
+  fan_rastreio: { kind: 'reported', se: [94.1, 97.1], sp: [80.4, 90.5], source: 'Leuchten et al., 2018 (meta-regressão, título 1:160)', note: 'IC 95% reportados no resumo da meta-regressão.' },
+  fan_clinico: { kind: 'reported', se: [94.1, 97.1], sp: [80.4, 90.5], source: 'Leuchten et al., 2018 (meta-regressão, título 1:160)', note: 'IC 95% reportados no resumo da meta-regressão.' },
+  murphy: { kind: 'reported', lrPos: [0.8, 8.6], source: 'Trowbridge et al., 2003', note: 'A revisão reporta o IC do LR+ combinado, não de Se/Sp. O intervalo inclui 1: o sinal pode não mudar nada.' },
+  beck_hipotensao: { kind: 'none', reason: 'A revisão de Roy et al. (2007) não reporta IC para este achado, e a especificidade aqui é uma suposição didática.' },
+  beck_bulhas: { kind: 'none', reason: 'A revisão de Roy et al. (2007) não reporta IC para este achado, e a especificidade aqui é uma suposição didática.' },
+  rovsing: { kind: 'none', reason: 'Fonte original não verificada; não sabemos o tamanho da amostra.' },
+  homans: { kind: 'none', reason: 'Não verificamos os denominadores das fontes (carta que resume estudos antigos); sem eles não dá para calcular o IC.' },
+  cullen_grey_turner: { kind: 'none', reason: 'Não há estudo com grupo de comparação; a especificidade é uma suposição didática.' },
+  tinel_phalen: { kind: 'none', reason: 'Se/Sp ilustrativos, escolhidos para reproduzir a conclusão da revisão.' },
+  expansao_toracica: { kind: 'none', reason: 'Não verificamos os denominadores do estudo original; a especificidade foi ajustada para evitar divisão por zero.' },
+  refluxo_abdominojugular: { kind: 'none', reason: 'Se/Sp escolhidos para reproduzir os LRs publicados; a fonte secundária não traz IC.' }
+};
+// ==========================================
+// GLOSSARY (single source for the Section 0 card and the hover/tap explanations)
+// ==========================================
+// `def` is the card text (may contain simple HTML); `short` is the plain-text tooltip.
+// `patterns` are regular-expression sources matched case-insensitively as whole words; an
+// all-uppercase pattern (e.g. VPP) only matches in uppercase, so ordinary words are not caught.
+const GLOSSARY = [
+  { id: 'pretest', term: 'Probabilidade pré-teste', color: 'text-sky-300',
+    patterns: ['probabilidades? pré-teste', 'pré-teste'],
+    short: 'Quão provável é a doença antes do exame, considerando quem é o paciente e o que ele sente.',
+    def: 'Quão provável é a doença <em>antes</em> do exame, considerando quem é o paciente e o que ele sente. Num check-up, Lúpus é raríssimo (~5 em 10.000); numa jovem com artrite e manchas na pele, bem mais provável.' },
+  { id: 'se', term: 'Sensibilidade (Se)', color: 'text-emerald-300',
+    patterns: ['sensibilidades?'],
+    short: 'De 100 pessoas que TÊM a doença, quantas o exame acerta (dá positivo).',
+    def: 'De 100 pessoas <strong>que têm</strong> a doença, quantas o exame acerta (dá positivo)? FAN: 96 de 100. Exame muito sensível raramente "deixa passar" um doente.' },
+  { id: 'sp', term: 'Especificidade (Sp)', color: 'text-indigo-300',
+    patterns: ['especificidades?'],
+    short: 'De 100 pessoas que NÃO têm a doença, quantas o exame acerta (dá negativo). As outras são falsos-positivos.',
+    def: 'De 100 pessoas <strong>que não têm</strong> a doença (não quer dizer "saudáveis"), quantas o exame acerta (dá negativo)? FAN: 86 de 100. As outras 14 são <em>falsos-positivos</em>.' },
+  { id: 'vpp', term: 'Valor preditivo positivo (VPP)', color: 'text-emerald-300',
+    patterns: ['valor(?:es)? preditivos? positivos?', 'VPP'],
+    short: '"Deu positivo, qual a chance de eu ter?" Depende muito da probabilidade pré-teste.',
+    def: 'A pergunta do paciente: "deu positivo, então qual a chance de eu ter?". Depende muito da probabilidade pré-teste. FAN no check-up: ~0,3%. Na suspeita clínica forte: ~75%.' },
+  { id: 'odds', term: 'Odds (chance a favor : contra)', color: 'text-amber-300',
+    patterns: ['odds'],
+    short: 'Probabilidade escrita como nas apostas: 20% = "1 para 4". Com odds, Bayes vira uma multiplicação.',
+    def: 'Outra forma de escrever probabilidade, como nas apostas: 20% = "1 para 4" (20 ÷ 80 = 0,25). É útil porque com odds a regra de Bayes vira uma multiplicação simples.' },
+  { id: 'lr', term: 'Razão de verossimilhança (LR)', color: 'text-white',
+    patterns: ['razão de verossimilhança', 'razões de verossimilhança', 'LRs?'],
+    short: 'Quantas vezes o achado é mais comum em quem tem a doença do que em quem não tem. Odds depois = odds antes × LR. LR = 1 não muda nada.',
+    def: 'Quantas vezes o achado é mais comum em quem tem a doença do que em quem não tem. LR+ = Se ÷ (1 − Sp). <strong>Odds depois = odds antes × LR.</strong> LR = 1: não muda nada. LR &gt; 10 ou &lt; 0,1: muda muito.' },
+  { id: 'kappa', term: 'Kappa (κ)', color: 'text-rose-300',
+    patterns: ['kappa'],
+    short: 'Quanto dois examinadores concordam além do acaso. 0 = como jogar moeda; 1 = concordância perfeita.',
+    def: 'Quanto dois examinadores concordam além do que concordariam por sorte. 0 = como jogar moeda; 1 = concordância perfeita. Um sinal em que os médicos não concordam não pode ser confiável.' },
+  { id: 'ic', term: 'Intervalo de confiança (IC 95%)', color: 'text-sky-300',
+    patterns: ['intervalos? de confiança', 'IC'],
+    short: 'A faixa de valores compatíveis com os dados. Estudos pequenos dão faixas largas.',
+    def: 'A faixa de valores compatíveis com os dados. Se um estudo viu o sinal em 1 de 47 doentes, a sensibilidade "2%" pode ser de 0,4% a 11%. Estudos pequenos dão faixas largas.' },
+  { id: 'spectrum', term: 'Efeito de espectro', color: 'text-amber-300',
+    patterns: ['efeito de espectro', 'viés de espectro'],
+    short: 'O mesmo exame pode ter Se e Sp diferentes em pacientes mais ou menos graves, ou em outro local.',
+    def: 'O mesmo exame pode ter Se e Sp diferentes em pacientes mais ou menos graves, ou em outro local (PS vs. ambulatório). Por isso, números de um estudo nem sempre valem para o seu paciente.' },
+  { id: 'posttest', term: 'Probabilidade pós-teste', color: 'text-emerald-300',
+    patterns: ['probabilidades? pós-teste', 'pós-teste'],
+    short: 'A probabilidade da doença depois de conhecer o resultado: pré-teste combinada com a razão de verossimilhança.',
+    def: 'A probabilidade da doença <em>depois</em> de conhecer o resultado do exame ou do sinal: a pré-teste combinada com a razão de verossimilhança. FAN positivo num check-up: de ~0,05% para ~0,3%.' },
+  { id: 'vpn', term: 'Valor preditivo negativo (VPN)', color: 'text-indigo-300',
+    patterns: ['valor(?:es)? preditivos? negativos?', 'VPN'],
+    short: '"Deu negativo, qual a chance de eu realmente não ter?" Também depende da probabilidade pré-teste.',
+    def: 'A pergunta inversa: "deu negativo, qual a chance de eu realmente não ter?". Também depende da probabilidade pré-teste: quanto mais rara a doença, mais alto o VPN, mesmo com um exame fraco.' },
+  { id: 'fp', term: 'Falso-positivo', color: 'text-rose-300',
+    patterns: ['falsos?[- ]positivos?'],
+    short: 'Resultado positivo em quem não tem a doença. Quando a doença é rara, são a maioria dos positivos.',
+    def: 'Resultado positivo em quem <strong>não</strong> tem a doença. Com especificidade de 86%, 14 de cada 100 pessoas sem Lúpus têm FAN positivo. Num check-up, elas são a imensa maioria dos positivos (~99,7%).' },
+  { id: 'prevalence', term: 'Prevalência (taxa-base)', color: 'text-sky-300',
+    patterns: ['prevalências?', 'taxas?[- ]base', 'taxas? de base'],
+    short: 'Quantas pessoas de um grupo têm a doença. É o ponto de partida da probabilidade pré-teste.',
+    def: 'Quantas pessoas de um grupo têm a doença num dado momento. É o ponto de partida da probabilidade pré-teste: o mesmo exame significa coisas diferentes num check-up e num ambulatório especializado.' },
+  { id: 'patho', term: 'Patognomônico', color: 'text-amber-300',
+    patterns: ['patognomônic[oa]s?'],
+    short: 'Sinal que, sozinho, garantiria o diagnóstico. Quase nenhum achado tem especificidade de 100%.',
+    def: 'Diz-se de um sinal que, sozinho, garantiria o diagnóstico (só apareceria nessa doença). Na prática, quase nenhum achado tem especificidade de 100%, por isso este site trata a palavra com desconfiança.' }
+];
+// ==========================================
+// EXERCISES FOR SECTIONS 1, 3 AND 4 (same format as QUIZ_BASIC: one `ok` option, feedback for each)
+// The numbers are checked in tests/bayes.test.js.
+// ==========================================
+const QUIZ_MITO = [
+  {
+    q: 'Um livro diz: "90% dos pacientes com apendicite têm dor na fossa ilíaca direita". Esse número é...',
+    options: [
+      { t: 'A chance de ter apendicite em quem tem dor na fossa ilíaca direita.', fb: 'Essa é a pergunta reversa, P(doença | sinal), o valor preditivo positivo. O livro respondeu outra pergunta: P(sinal | doença). Muita gente com essa dor não tem apendicite.' },
+      { t: 'A sensibilidade da dor para apendicite.', ok: true, fb: 'Isso. Parte de quem TEM a doença e pergunta quantos têm o sinal: P(sinal | doença). Sozinho, não diz a chance de doença em quem tem o sinal.' },
+      { t: 'A especificidade da dor para apendicite.', fb: 'A especificidade olha para quem NÃO tem apendicite (quantos não têm a dor). O livro falou de quem tem a doença.' },
+      { t: 'A prova de que a dor é patognomônica de apendicite.', fb: 'Patognomônico exigiria que o sinal quase nunca aparecesse em quem não tem a doença. O número fala só de quem tem.' }
+    ]
+  },
+  {
+    q: 'Um sinal aparece em 30% de quem tem a doença e em 30% de quem não tem (Se 30%, Sp 70%). Quanto ele muda a probabilidade da doença quando está presente?',
+    options: [
+      { t: 'Aumenta cerca de 30 pontos percentuais.', fb: 'A sensibilidade sozinha não diz quanto a probabilidade muda. O que importa é comparar doentes e não doentes: 30% contra 30%.' },
+      { t: 'Diminui, porque a sensibilidade é baixa.', fb: 'Sensibilidade baixa não faz um achado presente reduzir a probabilidade. Aqui ele é igualmente comum nos dois grupos.' },
+      { t: 'Depende da especificidade: 70% é razoável, então aumenta um pouco.', fb: 'Olhar Se e Sp separados engana. LR+ = Se ÷ (1 − Sp) = 0,30 ÷ 0,30 = 1.' },
+      { t: 'Não muda nada: LR+ = 0,30 ÷ 0,30 = 1.', ok: true, fb: 'Isso. Se o sinal é tão comum em doentes quanto em não doentes, ele não traz informação. É o caso do Brudzinski na coorte de Nakao (2% vs. 2%).' }
+    ]
+  },
+  {
+    q: 'Probabilidade pré-teste de 40% e um achado com LR+ = 5. Pela regra de bolso de McGee (LR 2/5/10 ≈ +15/+30/+45 pontos), a probabilidade pós-teste fica perto de...',
+    options: [
+      { t: '200% (40% × 5).', fb: 'Probabilidade não passa de 100%. O LR multiplica as odds, não a probabilidade.' },
+      { t: '70% (40% + 30 pontos).', ok: true, fb: 'Isso. A conta exata dá ≈ 77% (odds 0,67 × 5 = 3,33 → 3,33 ÷ 4,33). A regra de bolso erra alguns pontos, mas vale entre 10% e 90% de pré-teste.' },
+      { t: '45%, porque LR 5 é um achado fraco.', fb: 'LR 5 já é um achado de peso moderado: soma cerca de 30 pontos nessa faixa de pré-teste.' },
+      { t: '95%: LR > 1 confirma o diagnóstico.', fb: 'LR > 1 aumenta a probabilidade, mas não a leva a 100%. Só LRs muito altos, partindo de pré-testes razoáveis, chegam perto disso.' }
+    ]
+  },
+  {
+    q: 'A expansão torácica assimétrica tem LR+ ≈ 44 para pneumonia e ótima concordância entre médicos (κ = 0,85). Num paciente com probabilidade pré-teste de 0,1%, o sinal positivo leva a probabilidade para cerca de...',
+    options: [
+      { t: '≈ 4%.', ok: true, fb: 'Isso. Odds 1 : 999 × 44 ≈ 0,044 → ≈ 4,2%. Um LR enorme partindo de quase zero ainda dá uma probabilidade baixa. A regra de bolso de McGee não vale abaixo de 10%.' },
+      { t: '≈ 44%.', fb: 'Isso seria somar ou multiplicar a probabilidade diretamente. O LR multiplica as odds: 0,001 × 44 ≈ 0,044 → ≈ 4%.' },
+      { t: '≈ 99%, porque LR+ > 10 confirma.', fb: 'LR > 10 "muda muito", mas o ponto de partida importa. De 0,1%, muito vira ≈ 4%.' },
+      { t: 'Continua 0,1%: com pré-teste tão baixo, nenhum sinal muda nada.', fb: 'Muda, sim: de 0,1% para ≈ 4%, cerca de 40 vezes mais. Só não chega perto de confirmar.' }
+    ]
+  },
+  {
+    q: 'A ausculta de B4 teve κ = 0,05 entre examinadores (Lok et al., 1998). O que isso significa?',
+    options: [
+      { t: 'Que só 5% dos médicos concordaram.', fb: 'Kappa não é uma porcentagem de médicos. Mede a concordância que sobra depois de descontar a que aconteceria por sorte.' },
+      { t: 'Que a sensibilidade da B4 é de 5%.', fb: 'Kappa mede reprodutibilidade entre examinadores, não sensibilidade.' },
+      { t: 'Que a concordância foi pouco melhor que o acaso, então o sinal nem é reprodutível.', ok: true, fb: 'Isso. Antes de discutir LR, um sinal precisa ser visto do mesmo jeito por médicos diferentes. Com κ ≈ 0, um "positivo" diz mais sobre o examinador do que sobre o paciente.' },
+      { t: 'Que a concordância é boa, porque o kappa é positivo.', fb: 'Positivo, mas quase zero. Na escala mais usada (Landis & Koch), valores até 0,20 indicam concordância apenas leve.' }
+    ]
+  }
+];
+
+const QUIZ_GALERIA = [
+  {
+    q: 'Paciente com suspeita de pancreatite grave e SEM equimose periumbilical ou em flancos (sinais de Cullen e Grey Turner ausentes; Se ≈ 1%). O que concluir?',
+    options: [
+      { t: 'A pancreatite grave está praticamente excluída.', fb: 'Com sensibilidade de ~1%, 99 de cada 100 doentes também não têm o sinal. A ausência não exclui nada.' },
+      { t: 'A ausência quase não muda a probabilidade (LR− ≈ 0,99).', ok: true, fb: 'Isso. LR− = (1 − 0,01) ÷ Sp ≈ 0,99. Um sinal raríssimo pode pesar quando aparece, mas sua ausência não informa.' },
+      { t: 'A probabilidade cai pela metade.', fb: 'Para cair pela metade seria preciso LR− ≈ 0,5, o que exigiria uma sensibilidade muito maior.' },
+      { t: 'Depende só da especificidade, que é altíssima.', fb: 'A especificidade alta ajuda quando o sinal está PRESENTE. Para a ausência, o que manda é a sensibilidade baixa.' }
+    ]
+  },
+  {
+    q: 'O Sinal de Murphy teve LR+ 2,8 com IC 95% de 0,8 a 8,6 (Trowbridge et al., 2003). O que o intervalo incluir 1 quer dizer?',
+    options: [
+      { t: 'Que o sinal comprovadamente não muda nada (LR = 1).', fb: 'Incluir 1 não prova que o LR é 1. Os dados são compatíveis com "nada", com "pouco" e com "moderado". É incerteza, não prova de inutilidade.' },
+      { t: 'Que o LR verdadeiro é exatamente 2,8.', fb: '2,8 é a melhor estimativa, mas o intervalo mostra que o valor real pode ser bem diferente.' },
+      { t: 'Que os dados são compatíveis tanto com um sinal sem efeito quanto com um sinal moderadamente útil.', ok: true, fb: 'Isso. Com pré-teste de 15%, o pós-teste pode ficar entre ~12% e ~60%, uma faixa larga demais para decidir sem exame de imagem. Os autores concluem que nenhum achado isolado basta.' },
+      { t: 'Que intervalos largos indicam um sinal forte.', fb: 'É o contrário: intervalo largo significa estimativa imprecisa, em geral por poucos pacientes nos estudos.' }
+    ]
+  },
+  {
+    q: 'O Sinal de Homans (Se 33%, Sp 79%) é NEGATIVO num paciente com suspeita de trombose venosa profunda. O que fazer com essa informação?',
+    options: [
+      { t: 'Descartar TVP, já que o sinal clássico não apareceu.', fb: 'Dois em cada três pacientes com TVP também não têm o sinal (Se 33%). LR− ≈ 0,85: quase não muda.' },
+      { t: 'Considerar que a probabilidade quase não mudou e seguir a avaliação validada.', ok: true, fb: 'Isso. LR− = 0,67 ÷ 0,79 ≈ 0,85. A decisão deve vir da probabilidade clínica estruturada e de exames, não do Homans.' },
+      { t: 'Repetir a manobra até ficar positiva.', fb: 'Repetir a manobra não muda as propriedades do sinal.' },
+      { t: 'Aumentar a suspeita, porque Sp 79% é alta.', fb: 'Um sinal negativo não aumenta a probabilidade. E Sp 79% significa que ~1 em cada 5 pessoas sem TVP tem o sinal.' }
+    ]
+  },
+  {
+    q: 'Na revisão de D’Arcy & McGee (JAMA 2000) sobre túnel do carpo, qual achado distinguiu melhor quem tinha a doença na eletroneuromiografia?',
+    options: [
+      { t: 'Sinal de Tinel.', fb: 'A revisão classificou Tinel como de pouco ou nenhum valor diagnóstico.' },
+      { t: 'Sinal de Phalen.', fb: 'Phalen também ficou entre os achados de pouco ou nenhum valor.' },
+      { t: 'Tinel e Phalen juntos, que confirmam o diagnóstico.', fb: 'Juntar dois achados fracos (e correlacionados) não cria um achado forte.' },
+      { t: 'Hipoalgesia no território do nervo mediano (LR ≈ 3,1).', ok: true, fb: 'Isso: LR 3,1 (IC 95% 2,0–5,1). Mesmo assim é um efeito moderado, e os autores lembram que a própria eletroneuromiografia é um padrão-ouro imperfeito.' }
+    ]
+  },
+  {
+    q: 'Alguns cartões da galeria dizem que a especificidade é uma "suposição didática" e que não há intervalo de confiança disponível. Como usar esses números?',
+    options: [
+      { t: 'Como valores exatos para decidir sobre pacientes reais.', fb: 'Não. Eles foram escolhidos para ilustrar a conta quando o estudo não mediu aquele número.' },
+      { t: 'Para ilustrar o raciocínio, não para decisões clínicas.', ok: true, fb: 'Isso. O site separa o que foi medido do que foi suposto, e diz quando não há intervalo. Ver a lacuna faz parte de ler evidência.' },
+      { t: 'Ignorar o cartão inteiro, porque sem IC nada vale.', fb: 'A falta de um número não anula o resto. A sensibilidade medida, por exemplo, continua informativa.' },
+      { t: 'Considerar o valor verdadeiro, porque "didático" quer dizer "simplificado mas certo".', fb: 'Aqui "suposição didática" quer dizer que o número não vem de um estudo: foi escolhido para a conta ficar plausível.' }
+    ]
+  }
+];
+
+const QUIZ_CASOS = [
+  {
+    q: 'Num check-up, a prevalência de Lúpus é ≈ 0,05%. O FAN (Se 96%, Sp 86%) vem positivo. Qual a probabilidade aproximada de Lúpus?',
+    options: [
+      { t: '96%, a sensibilidade do exame.', fb: 'Essa é P(positivo | Lúpus). A pergunta é a reversa: P(Lúpus | positivo).' },
+      { t: '86%, a especificidade.', fb: 'A especificidade fala de quem não tem a doença e não responde à pergunta.' },
+      { t: '≈ 0,3%.', ok: true, fb: 'Isso. Em 100.000 pessoas: ~48 positivos verdadeiros e ~14.000 falsos-positivos. Por isso pedir FAN sem suspeita clínica é um problema de diagnostic stewardship.' },
+      { t: '≈ 14%.', fb: '14% é a taxa de falsos-positivos entre quem NÃO tem Lúpus, não a chance de ter Lúpus com o exame positivo.' }
+    ]
+  },
+  {
+    q: 'Em Lachs et al. (1992), a fita urinária teve sensibilidade de 56% nos pacientes de baixa suspeita clínica e de 92% nos de alta suspeita. O que isso ensina?',
+    options: [
+      { t: 'Que o estudo errou, porque a sensibilidade de um exame é sempre a mesma.', fb: 'Não é. Se e Sp podem variar conforme a gravidade e o tipo de paciente.' },
+      { t: 'Que Se e Sp dependem do espectro de pacientes (efeito de espectro).', ok: true, fb: 'Isso. Doentes com quadro mais florido são mais fáceis de detectar. Antes de usar um número de estudo, pergunte se os pacientes eram parecidos com o seu.' },
+      { t: 'Que a fita deve ser usada só em quem tem baixa suspeita.', fb: 'Lá a sensibilidade é menor. E em quem não tem sintomas o problema é outro: bacteriúria assintomática, que não deve ser tratada.' },
+      { t: 'Que basta trocar a fita por outra marca.', fb: 'O fenômeno não é da marca: acontece com muitos exames quando a população muda.' }
+    ]
+  },
+  {
+    q: 'Paciente sem sintomas urinários tem urocultura positiva. Pelo caso da Seção 4, qual a lição principal?',
+    options: [
+      { t: 'O exame deu um falso-positivo e deve ser repetido.', fb: 'Em geral a bactéria está mesmo lá: é bacteriúria assintomática real. O resultado não é falso; o que falta é a indicação para pedir.' },
+      { t: 'Deve-se tratar, porque a cultura é o padrão-ouro.', fb: 'Na maioria das situações, bacteriúria assintomática não deve ser tratada. Tratar expõe a efeitos adversos e resistência sem benefício.' },
+      { t: 'A urocultura é um exame ruim.', fb: 'O exame mede bem o que se propõe a medir. O problema está na pergunta clínica.' },
+      { t: 'O problema foi pedir o exame sem indicação clínica (diagnostic stewardship).', ok: true, fb: 'Isso. No estudo de Vaughn et al. (2023), o uso de antibiótico por bacteriúria assintomática caiu sobretudo porque se pediram menos uroculturas desnecessárias.' }
+    ]
+  },
+  {
+    q: 'Derrame pericárdico com probabilidade de tamponamento estimada em 30%. O pulso paradoxal é ≤ 10 mmHg (LR = 0,03; Roy et al., 2007). Qual a nova probabilidade?',
+    options: [
+      { t: '0%: tamponamento excluído.', fb: 'Probabilidades raramente chegam a zero. Cai muito, mas ainda sobra ≈ 1%.' },
+      { t: '≈ 27% (30% − 3 pontos).', fb: 'O LR não se subtrai da probabilidade. Ele multiplica as odds: 0,43 × 0,03 ≈ 0,013.' },
+      { t: '≈ 1,3%.', ok: true, fb: 'Isso. Odds 30 : 70 ≈ 0,43 × 0,03 ≈ 0,013 → ≈ 1,3%. Mas o IC do LR é largo (0,01–0,24) e vem de um único estudo. Com LR 0,24, o resultado seria ≈ 9%.' },
+      { t: '≈ 3%, porque LR 0,03 significa 3%.', fb: 'O LR não é uma probabilidade. Ele multiplica as odds.' }
+    ]
+  },
+  {
+    q: 'A probabilidade ficou ACIMA do limiar de teste e ABAIXO do limiar de tratamento (Pauker & Kassirer, 1980). O que o modelo sugere?',
+    options: [
+      { t: 'Tratar já.', fb: 'Abaixo do limiar de tratamento, tratar sem mais informação ainda não é a escolha com melhor balanço esperado de riscos e benefícios.' },
+      { t: 'Não fazer nada.', fb: 'Isso vale abaixo do limiar de teste. Aqui a dúvida ainda justifica investigar.' },
+      { t: 'Pedir mais testes: a informação ainda pode mudar a decisão.', ok: true, fb: 'Isso. Entre os dois limiares, um teste pode empurrar a probabilidade para um dos lados. Os limiares de cada doença dependem dos riscos e benefícios do teste e do tratamento.' },
+      { t: 'Repetir o mesmo exame até ele sair positivo.', fb: 'Repetir até dar o resultado desejado é viés de confirmação, não um teste novo.' }
+    ]
+  }
+];
+
 const T2_PRESETS = {
   cao: { prev: 2, se: 90, sp: 95, ctx: 'dog' },
   suspeitos: { prev: 30, se: 90, sp: 95, ctx: 'dog' },
@@ -498,6 +736,7 @@ const CH_SPS = [80, 90, 95, 99];
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     CLINICAL_SIGNS_DB, CLINICAL_CASES_DB, ELITE_SIGNS, QUIZ_BASIC, QUIZ_ADVANCED, T2_PRESETS,
-    STORY_COUNTS_ALL, STORY_COUNTS_SUSPECTS, CH_PREVS, CH_SES, CH_SPS
+    STORY_COUNTS_ALL, STORY_COUNTS_SUSPECTS, CH_PREVS, CH_SES, CH_SPS, SIGN_CI, GLOSSARY,
+    QUIZ_MITO, QUIZ_GALERIA, QUIZ_CASOS
   };
 }

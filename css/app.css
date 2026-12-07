@@ -57,3 +57,42 @@ input[type="range"]::-webkit-slider-thumb {
 }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Glossary terms: dotted underline; hover, focus or tap shows #term-tooltip */
+.gloss-term,
+.gloss-term-demo {
+  text-decoration: underline dotted rgba(56, 189, 248, 0.8);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.gloss-term {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: help;
+  display: inline;
+  text-align: inherit;
+}
+.gloss-term:hover { color: #e0f2fe; }
+.gloss-term:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.term-tooltip {
+  position: fixed;
+  z-index: 70;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+.term-tooltip strong { color: #7dd3fc; display: block; margin-bottom: 0.15rem; }
+.term-tooltip .tip-more { color: #94a3b8; display: block; margin-top: 0.3rem; font-size: 0.6875rem; }

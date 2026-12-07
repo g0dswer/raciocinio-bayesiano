@@ -100,23 +100,42 @@ Testado num navegador real (Playwright/Chromium). Os testes cobrem simulador, pr
 - **Tom (item 11 da seção 4):** "A Prova Definitiva", "Inútil (Ruído)", "mais inútil é o sinal" e "Quase Inútil" trocados por linguagem calibrada.
 
 **Itens da seção 4 (didática): situação**
-- Feitos:
+- Feitos (todos os 11):
   - 1: Seção 0.
   - 2: Tabela 2×2.
   - 3: Chute antes de ver.
+  - 4: Glossário com 14 termos (um único em `js/data.js`). Pelo site, a primeira ocorrência de cada termo por aba tem sublinhado pontilhado e mostra a definição curta ao passar o mouse, tocar ou chegar pelo teclado; Esc fecha (ver rodada 7).
   - 5: Uma ideia por tela, na Seção 0 e na Seção 2.
+  - 6: Barras de IC 95% nos cartões da galeria, só onde há fonte verificada ou denominador conhecido; nos demais, o cartão diz que não há IC e por quê (ver rodada 7).
   - 7: Terminologia.
   - 8: Aula guiada manual.
+  - 9: 24 exercícios com correção por alternativa: 4 na Seção 0, 5 nas Seções 1, 2, 3 e 4.
   - 10: Limites do modelo, num quadro do simulador.
   - 11: Tom.
-- Parciais:
-  - 4: Existe um glossário, mas não há explicação ao passar o mouse ou tocar em cada termo pelo site.
-  - 9: Há 9 exercícios, só nas Seções 0 e 2; faltam nas Seções 1, 3 e 4.
-- Não feito:
-  - 6: Barras de IC ao lado de cada Se/Sp; os ICs aparecem só em texto, em 2 sinais.
+
+### Rodada 7: itens 4, 6 e 9 da seção 4
+
+- **Barras de IC (item 6).** Fontes conferidas nos resumos do PubMed:
+  - Nakao et al., 2014 ([doi:10.1016/j.ajem.2013.09.012](https://doi.org/10.1016/j.ajem.2013.09.012)): n = 230, 47 com pleocitose. O resumo dá só percentuais, então as contagens (Brudzinski Sp 179/183, Kernig 178/183, rigidez de nuca 146/183; Se 1/47, 1/47, 6/47) foram **reconstruídas** a partir dos arredondamentos. O IC de Wilson é calculado no site e marcado como aproximado. O *jolt* não entrou porque foi avaliado só nos 197 com cefaleia, e o resumo não diz quantos deles tinham pleocitose.
+  - Leuchten et al., 2018 ([doi:10.1002/acr.23292](https://doi.org/10.1002/acr.23292)): FAN 1:160, Se 95,8% (IC 94,1–97,1) e Sp 86,2% (IC 80,4–90,5).
+  - Trowbridge et al., 2003 ([doi:10.1001/jama.289.1.80](https://doi.org/10.1001/jama.289.1.80)): Murphy, LR+ 2,8 (IC 0,8–8,6). Barra em escala log, com linha em LR = 1.
+  - Roy et al., 2007 ([doi:10.1001/jama.297.16.1810](https://doi.org/10.1001/jama.297.16.1810)): o resumo não traz IC para hipotensão nem para bulhas abafadas, então os cartões da tríade de Beck dizem "não disponível". O IC do pulso paradoxal (LR 3,3 [1,8–6,3]; 0,03 [0,01–0,24]) já estava no caso da Seção 4.
+  - Outros 6 sinais: sem IC, cada um com o motivo (valor ilustrativo, suposição didática, fonte não verificada ou denominadores desconhecidos).
+  - Testes: o intervalo de Wilson confere com valores de tabela (1/47 → 0,38–11,1%; 0/10 → 0–27,8%). As contagens reconstruídas arredondam de volta aos percentuais dos cartões. Os IC reportados contêm a estimativa usada.
+- **Explicações dos termos (item 4).**
+  - Implementação: botão acessível com `aria-describedby` e um único `role="tooltip"`. Atende a WCAG 1.4.13: o texto continua visível ao mover o mouse para cima da caixa, Esc fecha e um toque fixa a caixa aberta.
+  - Os termos não são marcados dentro de botões, links, rótulos, títulos ou números.
+  - Depois que cartões e exercícios são redesenhados, o texto é anotado de novo, só na aba que mudou.
+- **Exercícios (item 9).** 5 questões nas Seções 1, 3 e 4. Os números usados (77%, 4,2%, 0,99, 12–60%, 0,85, 0,34%, 1,3%, 9%) têm teste automático. A hipoalgesia do mediano (LR 3,1, IC 2,0–5,1) foi conferida no resumo de D'Arcy & McGee, 2000 ([doi:10.1001/jama.283.23.3110](https://doi.org/10.1001/jama.283.23.3110)).
+- **Bug antigo corrigido.** No celular, o selo de categoria dos cartões da galeria vazava da tela (largura da página 465 px em tela de 390). Ele já existia antes desta rodada; agora o cabeçalho do cartão quebra linha.
+- **Verificação.**
+  - 17 testes automáticos passam.
+  - Regressões das rodadas anteriores sem erros no console.
+  - axe-core sem violações nas 6 abas (desktop e celular) e com exercícios respondidos errado e a caixa de explicação aberta.
+  - Teclado, toque e Esc testados no Chromium com Playwright.
+  - Não testado em leitor de tela real.
 
 **Ainda pendente**
-- Os itens parciais e não feitos da seção 4, listados acima.
 - Medir se a Seção 0 de fato ajuda, por exemplo comparando acertos nos exercícios antes e depois com alguns alunos.
 - O axe-core detecta só parte dos problemas de acessibilidade. Um teste com leitor de tela real (NVDA ou VoiceOver) ainda não foi feito.
 - **Ainda não verificados ❓:**

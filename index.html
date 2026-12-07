@@ -347,18 +347,10 @@
           <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Parte 4 · Para consultar depois</span>
           <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Glossário em Português Simples</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">Todos os exemplos usam o mesmo exame (FAN para Lúpus: sensibilidade 96%, especificidade 86%). Imagine sempre um <strong>grupo de pessoas</strong>, e não porcentagens soltas.</p>
+          <p class="text-xs text-slate-400 mt-1">Pelo site, as palavras com <span class="gloss-term-demo">sublinhado pontilhado</span> mostram a definição curta ao passar o mouse, tocar ou chegar pelo teclado (Tab). Esc fecha.</p>
         </div>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs leading-relaxed">
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-sky-300">Probabilidade pré-teste</dt><dd class="text-slate-300 mt-1">Quão provável é a doença <em>antes</em> do exame, considerando quem é o paciente e o que ele sente. Num check-up, Lúpus é raríssimo (~5 em 10.000); numa jovem com artrite e manchas na pele, bem mais provável.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-emerald-300">Sensibilidade (Se)</dt><dd class="text-slate-300 mt-1">De 100 pessoas <strong>que têm</strong> a doença, quantas o exame acerta (dá positivo)? FAN: 96 de 100. Exame muito sensível raramente "deixa passar" um doente.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-indigo-300">Especificidade (Sp)</dt><dd class="text-slate-300 mt-1">De 100 pessoas <strong>que não têm</strong> a doença (não quer dizer "saudáveis"), quantas o exame acerta (dá negativo)? FAN: 86 de 100. As outras 14 são <em>falsos-positivos</em>.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-emerald-300">Valor preditivo positivo (VPP)</dt><dd class="text-slate-300 mt-1">A pergunta do paciente: "deu positivo, então qual a chance de eu ter?". Depende muito da probabilidade pré-teste. FAN no check-up: ~0,3%. Na suspeita clínica forte: ~75%.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-amber-300">Odds (chance a favor : contra)</dt><dd class="text-slate-300 mt-1">Outra forma de escrever probabilidade, como nas apostas: 20% = "1 para 4" (20 ÷ 80 = 0,25). É útil porque com odds a regra de Bayes vira uma multiplicação simples.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-white">Razão de verossimilhança (LR)</dt><dd class="text-slate-300 mt-1">Quantas vezes o achado é mais comum em quem tem a doença do que em quem não tem. LR+ = Se ÷ (1 − Sp). <strong>Odds depois = odds antes × LR.</strong> LR = 1: não muda nada. LR &gt; 10 ou &lt; 0,1: muda muito.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-rose-300">Kappa (κ)</dt><dd class="text-slate-300 mt-1">Quanto dois examinadores concordam além do que concordariam por sorte. 0 = como jogar moeda; 1 = concordância perfeita. Um sinal em que os médicos não concordam não pode ser confiável.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-sky-300">Intervalo de confiança (IC 95%)</dt><dd class="text-slate-300 mt-1">A faixa de valores compatíveis com os dados. Se um estudo viu o sinal em 1 de 47 doentes, a sensibilidade "2%" pode ser de 0,4% a 11%. Estudos pequenos dão faixas largas.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-amber-300">Efeito de espectro</dt><dd class="text-slate-300 mt-1">O mesmo exame pode ter Se e Sp diferentes em pacientes mais ou menos graves, ou em outro local (PS vs. ambulatório). Por isso, números de um estudo nem sempre valem para o seu paciente.</dd></div>
-        </dl>
+        <!-- Filled from GLOSSARY (js/data.js) by renderGlossaryCard() -->
+        <dl id="glossary-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs leading-relaxed"></dl>
       </div>
 
       <!-- 5. Basic exercises -->
@@ -693,6 +685,16 @@
             <div class="text-[11px] text-slate-400">Forte confirmação</div>
           </button>
         </div>
+      </div>
+      <!-- Exercises -->
+      <div id="quiz-mito-card" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Exercícios com correção</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Sinais, LR e concordância (5 questões)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Antes de olhar a resposta, tente fazer a conta com odds. Cada alternativa errada explica de onde vem o erro.</p>
+        </div>
+        <div id="quiz-mito" class="space-y-4"></div>
+        <div id="quiz-mito-score" class="text-sm font-semibold text-emerald-300" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1037,6 +1039,16 @@
           </p>
         </div>
       </div>
+      <!-- Exercises -->
+      <div id="quiz-galeria-card" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Exercícios com correção</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Lendo a evidência dos sinais clássicos (5 questões)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Use os cartões acima, incluindo as barras de intervalo de confiança, para responder.</p>
+        </div>
+        <div id="quiz-galeria" class="space-y-4"></div>
+        <div id="quiz-galeria-score" class="text-sm font-semibold text-emerald-300" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- ==========================================
@@ -1085,6 +1097,16 @@
         <div id="active-case-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- Populated dynamically by renderClinicalCase() -->
         </div>
+      </div>
+      <!-- Exercises -->
+      <div id="quiz-casos-card" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Exercícios com correção</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Decisão clínica com probabilidades (5 questões)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Os números vêm dos casos acima. Confira as contas no simulador da Seção 2 se quiser.</p>
+        </div>
+        <div id="quiz-casos" class="space-y-4"></div>
+        <div id="quiz-casos-score" class="text-sm font-semibold text-emerald-300" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1180,6 +1202,8 @@
       </div>
     </section>
 
+    <!-- Shared tooltip for glossary terms (position: fixed; filled by initGlossaryTooltips) -->
+    <div id="term-tooltip" role="tooltip" class="term-tooltip" hidden></div>
   </main>
 
   <!-- Footer -->
