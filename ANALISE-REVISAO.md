@@ -16,6 +16,59 @@ Legenda: 🔴 erro que ensina algo errado · 🟠 bug ou imprecisão relevante �
 
 ---
 
+## Status das correções (aplicadas no `index.html` em 07/12/2026)
+
+Testado num navegador real (Playwright/Chromium). Os testes cobrem simulador, presets, casos, grade, nomograma, galeria e aula guiada, e não há erros de JavaScript no console. O único aviso é o do Tailwind Play CDN (ver pendências).
+
+**Corrigido**
+- **Fatos:**
+  - F1: Kappa B3 = 0,18, B4 = 0,05. Também removi as citações de Iversen e Harrison, que não pude verificar.
+  - F3/F4: o Caso 4 agora usa LR+ 2,55 / LR− 0,56 no cenário de baixa suspeita e **LR+ 1,59 / LR− 0,19** no de alta, com os grupos descritos corretamente.
+  - F5: o Caso 4 agora diz que o padrão-ouro é bacteriúria (cultura) e não infecção clínica.
+  - F6: Vaughn 2023, 29,1% → 17,1%.
+  - F8: as especificidades de Beck ganharam o aviso "suposição didática". O Caso 3 agora usa o **pulso paradoxal (LR+ 3,3; LR− 0,03, Roy 2007)** no lugar do LR 1,9 sem fonte.
+  - F9: Stolz descrito corretamente.
+  - F10: Cullen recebeu Sp 99,9% (ilustrativa) e um novo rótulo: "a ausência não exclui".
+  - F11: o alvo da expansão torácica passou a ser pneumonia, com nota sobre o espectro.
+  - F7, F12: a origem dos números está explicada no card.
+  - F13: o artigo de opinião não é mais tratado como fonte de dados.
+- **Conceitos:**
+  - C1/C2: os ICs aparecem nos textos de Brudzinski e da rigidez de nuca, com o aviso "dentro do ruído".
+  - C3: "sem a doença" no lugar de "saudáveis".
+  - C4: "positivos que são alarme falso" ≠ "taxa de falso-positivo (1 − Sp)".
+  - C5: aviso de independência no Caso 2.
+  - C6: limiares marcados como ilustrativos (*), mais um quadro "Limites deste modelo".
+  - C8: nota sobre LR infinito no card Elite.
+- **Bugs:**
+  - B1: slider de pré-teste em escala logarítmica (0,01%–99,5%), Se/Sp com passo 0,1, e mexer num slider não altera os outros.
+  - B2/B3: presets de McGee com Se/Sp corretos e botões sincronizados.
+  - B4: a armadilha é classificada pelo LR.
+  - B5/B6: a população se ajusta até haver ≥ 20 verdadeiro-positivos. A conta exibida usa as contagens mostradas, e a grade mostra 100 pessoas com o resultado escolhido, com falsos em formato quadrado (não depende só da cor).
+  - B7: 14 sinais.
+  - B8: Fagan de 0,01% a 99,9%, etiqueta do pós-teste negativo, e eixo de LR rotulado só nas potências de 10 (para os números não se sobreporem).
+  - B9: formato pt-BR.
+  - B10: curva com eixo linear e ponto atual marcado.
+- **Outros:**
+  - Removidos os resíduos de "notebook" e o modal de GitHub Pages.
+  - Lista de referências com DOI.
+  - Aula guiada manual por padrão (20/35/60 s no modo automático), respeitando `prefers-reduced-motion`.
+  - Glossário em português simples antes do Módulo A.
+
+**Ainda pendente (não feito)**
+- Trocar o Tailwind Play CDN por CSS compilado e adicionar SRI aos CDNs.
+- Melhorias didáticas maiores: Seção 0 sem medicina, tabela 2×2 interativa, "chute antes de ver", exercícios com correção, uma ideia por tela.
+- Acessibilidade das abas (`role="tab"`, `aria-selected`, `aria-pressed`) e revisão de contraste.
+- Separar o código em arquivos e criar testes unitários das funções matemáticas.
+- **Ainda não verificados ❓:**
+  - Sp de Murphy.
+  - Citação de Rovsing (marcada no site como não verificada).
+  - Números de Wright 2016 (Cullen).
+  - Números internos de Gonzaga.
+  - Especificidades de Lachs (78%/42%).
+  - Gigerenzer & Hoffrage 1995.
+
+---
+
 ## 1. Erros factuais confirmados nas fontes
 
 | # | Onde | O que o site diz | O que a fonte diz | Gravidade |
@@ -125,6 +178,7 @@ O site hoje é feito para **estudante de medicina que já viu Se/Sp**. Logo na p
 - Stolz L et al. *World J Emerg Med* 2017;8(1):29–33. [doi:10.5847/wjem.j.1920-8642.2017.01.005](https://doi.org/10.5847/wjem.j.1920-8642.2017.01.005)
 - Vaughn VM, Morgan DJ. *J Hosp Med* 2024;19(7):644–7 (editorial). [doi:10.1002/jhm.13321](https://doi.org/10.1002/jhm.13321)
 - Vaughn VM et al. *JAMA Intern Med* 2023;183(9):933–41 (estudo dos 46 hospitais). [doi:10.1001/jamainternmed.2023.2749](https://doi.org/10.1001/jamainternmed.2023.2749)
+- Roy CL et al. Does this patient with a pericardial effusion have cardiac tamponade? *JAMA* 2007;297(16):1810–8. [doi:10.1001/jama.297.16.1810](https://doi.org/10.1001/jama.297.16.1810)
 - Lachs MS et al. *Ann Intern Med* 1992;117(2):135–40. [doi:10.7326/0003-4819-117-2-135](https://doi.org/10.7326/0003-4819-117-2-135)
 - Leuchten N et al. *Arthritis Care Res* 2018;70(3):428–38. [doi:10.1002/acr.23292](https://doi.org/10.1002/acr.23292)
 - D'Arcy CA, McGee S. *JAMA* 2000;283(23):3110–7. [doi:10.1001/jama.283.23.3110](https://doi.org/10.1001/jama.283.23.3110)

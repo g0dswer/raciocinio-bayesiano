@@ -57,6 +57,9 @@
       transform: scale(1.25);
       z-index: 10;
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
     .walkthrough-highlight {
       outline: 2px solid #38bdf8;
       box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.2), 0 20px 40px -15px rgba(14, 165, 233, 0.35);
@@ -97,7 +100,7 @@
 
         <button type="button" id="btn-header-walkthrough" onclick="startWalkthrough()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 text-slate-950 shadow-lg shadow-sky-500/20 transition-all">
           <i data-lucide="play-circle" class="w-4 h-4"></i>
-          <span>Aula Guiada Automática</span>
+          <span>Aula Guiada (Passo a Passo)</span>
         </button>
       </div>
     </div>
@@ -112,7 +115,7 @@
           2. Simulador Bayesiano &amp; Fagan
         </button>
         <button type="button" id="tab-btn-galeria" onclick="switchSection('galeria')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
-          3. Semiologia Romantizada (12 Sinais)
+          3. Semiologia Romantizada (14 Sinais)
         </button>
         <button type="button" id="tab-btn-casos" onclick="switchSection('casos')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
           4. Casos Clínicos &amp; Overdiagnosis
@@ -137,13 +140,13 @@
           <span class="text-xs text-slate-400">Você pode alternar o nível de profundidade no topo a qualquer momento</span>
         </div>
         <p id="audience-description" class="text-sm text-slate-200 leading-relaxed">
-          Explicações com linguagem acessível e visualizações de 100 pessoas para entender por que nenhum exame ou sintoma dá 100% de certeza sozinho.
+          Explicações com linguagem acessível e exemplos com grupos de pessoas para entender por que nenhum exame ou sintoma dá 100% de certeza sozinho.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <button type="button" onclick="startWalkthrough()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-md shadow-emerald-500/20 transition-all">
           <i data-lucide="play" class="w-3.5 h-3.5"></i>
-          <span>Assistir Aula Automática (Passo a Passo)</span>
+          <span>Começar a Aula Guiada (Passo a Passo)</span>
         </button>
         <button type="button" onclick="switchSection('simulador')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition-colors">
           Ir para o Simulador Interativo →
@@ -154,7 +157,7 @@
     <!-- ==========================================
          GUIDED LECTURE / AUTO-WALKTHROUGH PLAYER
          ========================================== -->
-    <div id="walkthrough-player" class="hidden glass-card rounded-2xl p-5 border-2 border-sky-400/80 shadow-2xl shadow-sky-500/20 space-y-4 sticky top-28 z-30">
+    <div id="walkthrough-player" class="hidden glass-card rounded-2xl p-5 border-2 border-sky-400/80 shadow-2xl shadow-sky-500/20 space-y-4 lg:sticky lg:top-28 z-30">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div class="flex items-center gap-3">
           <span id="wt-step-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-400 text-slate-950 font-mono-num">
@@ -163,7 +166,7 @@
           <div>
             <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
               <span id="wt-live-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block"></span>
-              <span id="wt-status-label">Modo Aula Automática em Execução</span>
+              <span id="wt-status-label">Modo Manual</span>
             </div>
             <h3 id="wt-step-title" class="text-base sm:text-lg font-extrabold text-white"></h3>
           </div>
@@ -171,11 +174,11 @@
 
         <!-- Walkthrough Controls -->
         <div class="flex flex-wrap items-center gap-2">
-          <label for="wt-speed-select" class="text-[11px] text-slate-400">Ritmo:</label>
+          <label for="wt-speed-select" class="text-[11px] text-slate-400">Ritmo (se automático):</label>
           <select id="wt-speed-select" onchange="changeWalkthroughSpeed(this.value)" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1">
-            <option value="9000">Rápido (9s)</option>
-            <option value="14000" selected>Aula Normal (14s)</option>
-            <option value="22000">Detalhado (22s)</option>
+            <option value="20000">Avanço automático: 20s</option>
+            <option value="35000" selected>Avanço automático: 35s</option>
+            <option value="60000">Avanço automático: 60s</option>
           </select>
 
           <button type="button" onclick="prevWalkthroughStep()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
@@ -235,7 +238,7 @@
           </p>
         </div>
 
-        <!-- 3 Key Pillars from Notebook Sources -->
+        <!-- 3 Key Pillars -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
           <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
             <div class="flex items-center justify-between">
@@ -255,7 +258,7 @@
             </div>
             <h3 class="text-base font-bold text-white">Tradição vs. Razão de Verossimilhança</h3>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Sinais memorizados há décadas frequentemente têm <span class="font-mono-num text-amber-300">LR+ ≈ 1,0</span>. O Sinal de Brudzinski tem 98% de especificidade, mas apenas 2% de sensibilidade: ocorre em 2% dos doentes e em 2% dos saudáveis (<span class="font-mono-num">LR+ = 1,0</span>; de Alencar et al., 2025).
+              Sinais memorizados há décadas frequentemente têm <span class="font-mono-num text-amber-300">LR+ ≈ 1,0</span>. Numa coorte de pronto-socorro, o Sinal de Brudzinski teve 98% de especificidade, mas apenas 2% de sensibilidade: apareceu em ~2% de quem tinha meningite e em ~2% de quem <em>não</em> tinha (<span class="font-mono-num">LR+ ≈ 1,0</span>; Nakao et al., 2014). Atenção: esses 2% correspondem a cerca de 1 paciente em 47, então a estimativa é muito imprecisa.
             </p>
           </div>
 
@@ -266,10 +269,31 @@
             </div>
             <h3 class="text-base font-bold text-white">Garbage In, Garbage Out</h3>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Mesmo um exame excelente (como o FAN no Lúpus, Se 96% / Sp 86%) pedido sem suspeita clínica (pré-teste 0,05%) gera <strong>99,7% de falsos-positivos</strong>, disparando viés de ação e cascatas diagnósticas (Vaughn &amp; Morgan, 2024).
+              Mesmo um exame excelente (como o FAN no Lúpus, Se 96% / Sp 86%) pedido sem suspeita clínica (pré-teste 0,05%) faz com que <strong>~99,7% dos resultados positivos sejam alarmes falsos</strong>, disparando viés de ação e cascatas diagnósticas (Gonzaga et al., 2024; Vaughn &amp; Morgan, 2024).
             </p>
           </div>
         </div>
+      </div>
+
+
+      <!-- Beginner glossary -->
+      <div id="glossary-card" class="glass-card rounded-2xl p-6 space-y-4 border border-sky-500/30">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Comece por aqui</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Glossário em Português Simples</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Todos os exemplos usam o mesmo exame (FAN para Lúpus: sensibilidade 96%, especificidade 86%). Imagine sempre um <strong>grupo de pessoas</strong>, e não porcentagens soltas.</p>
+        </div>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs leading-relaxed">
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-sky-300">Probabilidade pré-teste</dt><dd class="text-slate-300 mt-1">Quão provável é a doença <em>antes</em> do exame, considerando quem é o paciente e o que ele sente. Num check-up, Lúpus é raríssimo (~5 em 10.000); numa jovem com artrite e manchas na pele, bem mais provável.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-emerald-300">Sensibilidade (Se)</dt><dd class="text-slate-300 mt-1">De 100 pessoas <strong>que têm</strong> a doença, quantas o exame acerta (dá positivo)? FAN: 96 de 100. Exame muito sensível raramente "deixa passar" um doente.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-indigo-300">Especificidade (Sp)</dt><dd class="text-slate-300 mt-1">De 100 pessoas <strong>que não têm</strong> a doença (não quer dizer "saudáveis"), quantas o exame acerta (dá negativo)? FAN: 86 de 100. As outras 14 são <em>falsos-positivos</em>.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-emerald-300">Valor preditivo positivo (VPP)</dt><dd class="text-slate-300 mt-1">A pergunta do paciente: "deu positivo, então qual a chance de eu ter?". Depende muito da probabilidade pré-teste. FAN no check-up: ~0,3%. Na suspeita clínica forte: ~75%.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-amber-300">Odds (chance a favor : contra)</dt><dd class="text-slate-300 mt-1">Outra forma de escrever probabilidade, como nas apostas: 20% = "1 para 4" (20 ÷ 80 = 0,25). É útil porque com odds a regra de Bayes vira uma multiplicação simples.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-white">Razão de verossimilhança (LR)</dt><dd class="text-slate-300 mt-1">Quantas vezes o achado é mais comum em quem tem a doença do que em quem não tem. LR+ = Se ÷ (1 − Sp). <strong>Odds depois = odds antes × LR.</strong> LR = 1: não muda nada. LR &gt; 10 ou &lt; 0,1: muda muito.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-rose-300">Kappa (κ)</dt><dd class="text-slate-300 mt-1">Quanto dois examinadores concordam além do que concordariam por sorte. 0 = como jogar moeda; 1 = concordância perfeita. Um sinal em que os médicos não concordam não pode ser confiável.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-sky-300">Intervalo de confiança (IC 95%)</dt><dd class="text-slate-300 mt-1">A faixa de valores compatíveis com os dados. Se um estudo viu o sinal em 1 de 47 doentes, a sensibilidade "2%" pode ser de 0,4% a 11%. Estudos pequenos dão faixas largas.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-amber-300">Efeito de espectro</dt><dd class="text-slate-300 mt-1">O mesmo exame pode ter Se e Sp diferentes em pacientes mais ou menos graves, ou em outro local (PS vs. ambulatório). Por isso, números de um estudo nem sempre valem para o seu paciente.</dd></div>
+        </dl>
       </div>
 
       <!-- Interactive Module A: Deductive vs Inductive Thinking -->
@@ -317,19 +341,19 @@
           </div>
 
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Livros clássicos costumam exaltar sinais com "98% de especificidade". Mas o que acontece se o sinal aparece em <strong>2% dos doentes</strong> (Sensibilidade = 2%) e também em <strong>2% dos saudáveis</strong> (Especificidade = 98%)? Experimente nos controles:
+            Livros clássicos costumam exaltar sinais com "98% de especificidade". Mas o que acontece se o sinal aparece em <strong>2% de quem tem a doença</strong> (Sensibilidade = 2%) e também em <strong>2% de quem não tem</strong> (Especificidade = 98%)? Experimente nos controles. <em class="text-slate-400">Lembre: "sem a doença" não quer dizer "saudável"; nos estudos, esse grupo costuma ter outras doenças com sintomas parecidos.</em>
           </p>
 
           <!-- Quick Trap Presets -->
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="setTrapPreset(2, 98)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30">
-              Sinal de Brudzinski (Se 2%, Sp 98%)
+              Brudzinski (Se 2%, Sp 98%)
             </button>
             <button type="button" onclick="setTrapPreset(12, 88)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">
               Exemplo do Artigo (Se 12%, Sp 88%)
             </button>
             <button type="button" onclick="setTrapPreset(13, 80)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30">
-              Paradoxal: Rigidez de Nuca (Se 13%, Sp 80%)
+              Rigidez de Nuca (Se 13%, Sp 80%)
             </button>
             <button type="button" onclick="setTrapPreset(85, 90)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30">
               Sinal Útil (Se 85%, Sp 90%)
@@ -339,7 +363,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <span class="text-slate-300">Sensibilidade (Doentes com o sinal):</span>
+                <span class="text-slate-300">Sensibilidade (% dos doentes com o sinal):</span>
                 <span id="trap-se-val" class="font-mono-num font-bold text-sky-400">2%</span>
               </div>
               <input type="range" id="trap-se-slider" min="1" max="99" value="2" oninput="updateTrapDemo()" class="w-full" />
@@ -347,7 +371,7 @@
 
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <span class="text-slate-300">Especificidade (Saudáveis sem o sinal):</span>
+                <span class="text-slate-300">Especificidade (% de quem não tem a doença e não tem o sinal):</span>
                 <span id="trap-sp-val" class="font-mono-num font-bold text-indigo-400">98%</span>
               </div>
               <input type="range" id="trap-sp-slider" min="1" max="99" value="98" oninput="updateTrapDemo()" class="w-full" />
@@ -387,10 +411,10 @@
               E quando o sinal físico é excelente e altamente reprodutível? A Pré-Teste Baixa ainda vence!
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-              Ao contrário da ausculta de B3 (<span class="font-mono-num">κ = 0,05</span>) ou do Sinal de Brudzinski (<span class="font-mono-num">LR+ = 1,00</span>), existem sinais no exame físico com <strong>altíssima Razão de Verossimilhança (<span class="font-mono-num">LR+</span>)</strong> e <strong>concordância interobservador quase perfeita (<span class="font-mono-num">κ &gt; 0,85</span>)</strong>. Mas veja o que acontece quando eles são encontrados em um paciente com probabilidade pré-teste muito baixa:
+              Ao contrário da ausculta de B4 (<span class="font-mono-num">κ = 0,05</span>; Lok et al., 1998) ou do Sinal de Brudzinski (<span class="font-mono-num">LR+ = 1,00</span>), existem sinais no exame físico com <strong>altíssima Razão de Verossimilhança (<span class="font-mono-num">LR+</span>)</strong> e <strong>concordância interobservador quase perfeita (<span class="font-mono-num">κ &gt; 0,85</span>)</strong>. Mas veja o que acontece quando eles são encontrados em um paciente com probabilidade pré-teste muito baixa:
             </p>
           </div>
-          <span class="text-xs font-mono-num text-slate-400 shrink-0">McGee, Evidence-Based Physical Diagnosis (2022) &amp; Cleve Clin J Med (2017)</span>
+          <span class="text-xs font-mono-num text-slate-400 shrink-0">McGee, Evidence-Based Physical Diagnosis; Shellenberger et al., Cleve Clin J Med 2017</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -403,7 +427,7 @@
                   <span>Kappa κ = 0,85</span>
                 </div>
                 <div class="text-sm font-bold mt-1">Expansão Torácica Assimétrica</div>
-                <div class="text-[11px] text-slate-300 mt-1">Pneumonia / Derrame Pleural (Diehr et al., n=1.819; McGee) — mais reprodutível que RX de tórax (κ = 0,38)!</div>
+                <div class="text-[11px] text-slate-300 mt-1">Pneumonia em adultos com tosse aguda (Diehr et al., n=1.819, prevalência 2,6%; McGee). Mais reprodutível que a leitura de infiltrado no RX de tórax (κ = 0,38).</div>
               </button>
 
               <button type="button" id="btn-elite-sign-1" onclick="selectEliteSign(1)" class="p-4 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-600">
@@ -412,7 +436,7 @@
                   <span>Kappa κ = 0,92</span>
                 </div>
                 <div class="text-sm font-bold mt-1">Refluxo Abdominojugular (+)</div>
-                <div class="text-[11px] text-slate-300 mt-1">Insuficiência Cardíaca / Pressão de Enchimento Elevada (McGee 5ª ed. / Harrison 22ª ed.) — concordância quase perfeita!</div>
+                <div class="text-[11px] text-slate-300 mt-1">Insuficiência cardíaca avaliada pela pressão diastólica final do VE (LR− = 0,3; McGee, via Cleve Clin J Med 2017). Concordância quase perfeita.</div>
               </button>
             </div>
 
@@ -428,8 +452,8 @@
                 <button type="button" onclick="setElitePretest(0.5)" id="btn-elite-pre-0.5" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">
                   0,5% (Rastreio / Check-up)
                 </button>
-                <button type="button" onclick="setElitePretest(2.0)" id="btn-elite-pre-2" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">
-                  2,0% (Baixa Suspeita)
+                <button type="button" onclick="setElitePretest(2.6)" id="btn-elite-pre-2.6" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">
+                  2,6% (Tosse aguda, Diehr)
                 </button>
                 <button type="button" onclick="setElitePretest(30.0)" id="btn-elite-pre-30" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">
                   30,0% (Suspeita Clínica)
@@ -446,16 +470,17 @@
             <div class="grid grid-cols-2 gap-3 text-center">
               <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
                 <div class="text-[11px] text-slate-400">Prob. Pós-Teste (VPP)</div>
-                <div id="elite-post-readout" class="text-2xl font-extrabold font-mono-num text-emerald-400 mt-0.5">4,23%</div>
+                <div id="elite-post-readout" class="text-2xl font-extrabold font-mono-num text-emerald-400 mt-0.5">—</div>
                 <div class="text-[10px] text-slate-500">Chance real da doença</div>
               </div>
               <div class="p-3 rounded-xl bg-slate-950 border border-rose-500/30">
-                <div class="text-[11px] text-rose-300">Taxa de Falso-Positivo</div>
-                <div id="elite-fp-readout" class="text-2xl font-extrabold font-mono-num text-rose-400 mt-0.5">95,77%</div>
+                <div class="text-[11px] text-rose-300">Positivos que são alarme falso</div>
+                <div id="elite-fp-readout" class="text-2xl font-extrabold font-mono-num text-rose-400 mt-0.5">—</div>
                 <div class="text-[10px] text-slate-500">Alarme falso!</div>
               </div>
             </div>
             <p id="elite-verdict-text" class="text-xs text-slate-200 leading-relaxed"></p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Os pré-testes de 0,1% e 0,5% são <strong>extrapolações ilustrativas</strong>: os LRs foram medidos em pacientes com sintomas, e o desempenho de um sinal pode mudar em outra população (viés de espectro). Um sinal com especificidade de exatamente 100% (LR+ infinito) levaria a 100% de pós-teste; o argumento vale para LRs <em>finitos</em>, que são o que a pesquisa clínica encontra.</p>
             <button type="button" onclick="openEliteInSimulator()" class="w-full py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-500/30 transition-colors">
               Ver este Cenário no Nomograma de Fagan →
             </button>
@@ -473,20 +498,20 @@
           <span class="text-xs font-mono-num text-slate-400">Fonte: Steven McGee, J Gen Intern Med 2002;17(8):646–9</span>
         </div>
         <p class="text-xs sm:text-sm text-slate-300">
-          Para probabilidades pré-teste entre 10% e 90% (a porção quase linear da curva logística), você não precisa de calculadora para estimar o impacto de um achado clínico: basta lembrar dos números <strong>15%, 30% e 45%</strong>. Clique em qualquer faixa para testar no simulador:
+          Para probabilidades pré-teste entre 10% e 90% (a porção quase linear da curva logística), você não precisa de calculadora para estimar o impacto de um achado clínico: basta lembrar dos números <strong>15%, 30% e 45%</strong>. É uma <em>aproximação</em> (erro de até ~10 pontos percentuais); o simulador mostra o valor exato a partir de um pré-teste de 50%. Clique em qualquer faixa:
         </p>
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
-          <button type="button" onclick="applyMcGeePreset(0.1, 10, 90)" class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 hover:border-emerald-400 transition-all">
+          <button type="button" onclick="applyMcGeePreset(0.1, 91, 90)" class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 hover:border-emerald-400 transition-all">
             <div class="text-xs text-emerald-300 font-mono-num font-bold">LR = 0,1</div>
             <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">-45%</div>
             <div class="text-[11px] text-slate-400">Quase exclui</div>
           </button>
-          <button type="button" onclick="applyMcGeePreset(0.2, 20, 89)" class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/20 hover:border-emerald-400 transition-all">
+          <button type="button" onclick="applyMcGeePreset(0.2, 82, 90)" class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/20 hover:border-emerald-400 transition-all">
             <div class="text-xs text-emerald-300 font-mono-num font-bold">LR = 0,2</div>
             <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">-30%</div>
             <div class="text-[11px] text-slate-400">Redução forte</div>
           </button>
-          <button type="button" onclick="applyMcGeePreset(0.5, 55, 78)" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 transition-all">
+          <button type="button" onclick="applyMcGeePreset(0.5, 60, 80)" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 transition-all">
             <div class="text-xs text-sky-300 font-mono-num font-bold">LR = 0,5</div>
             <div class="text-lg font-extrabold text-white font-mono-num mt-0.5">-15%</div>
             <div class="text-[11px] text-slate-400">Redução modesta</div>
@@ -569,9 +594,10 @@
                 <label for="sim-pretest-slider" class="text-xs font-medium text-slate-200">
                   Probabilidade Pré-Teste (<span class="font-mono-num text-sky-300">P(D+)</span>)
                 </label>
-                <span id="sim-pretest-readout" class="text-base font-extrabold font-mono-num text-sky-400">20.0%</span>
+                <span id="sim-pretest-readout" class="text-base font-extrabold font-mono-num text-sky-400">20%</span>
               </div>
-              <input type="range" id="sim-pretest-slider" min="0.5" max="95" step="0.5" value="20" oninput="onSimSliderChange()" class="w-full" />
+              <input type="range" id="sim-pretest-slider" min="-4" max="2.3" step="0.01" value="-0.6" oninput="onSimSliderChange('pre')" class="w-full" aria-label="Probabilidade pré-teste (escala logarítmica)" />
+              <p class="text-[11px] text-slate-500">Escala logarítmica (de 0,01% a 99,5%), para que valores muito baixos, como os de rastreio, possam ser escolhidos.</p>
               <div class="flex justify-between text-[11px] text-slate-400">
                 <button type="button" onclick="setQuickPretest(0.05)" class="hover:text-sky-300 underline">Rastreio Raro (0,05%)</button>
                 <button type="button" onclick="setQuickPretest(10)" class="hover:text-sky-300 underline">Baixa (10%)</button>
@@ -588,7 +614,7 @@
                 </label>
                 <span id="sim-se-readout" class="text-base font-extrabold font-mono-num text-emerald-400">2.0%</span>
               </div>
-              <input type="range" id="sim-se-slider" min="1" max="99.5" step="0.5" value="2" oninput="onSimSliderChange()" class="w-full" />
+              <input type="range" id="sim-se-slider" min="0.1" max="99.9" step="0.1" value="2" oninput="onSimSliderChange('se')" class="w-full" aria-label="Sensibilidade" />
               <p class="text-[11px] text-slate-400">Proporção de pacientes <strong>com a doença</strong> que apresentam o sinal positivo.</p>
             </div>
 
@@ -600,8 +626,8 @@
                 </label>
                 <span id="sim-sp-readout" class="text-base font-extrabold font-mono-num text-indigo-400">98.0%</span>
               </div>
-              <input type="range" id="sim-sp-slider" min="1" max="99.5" step="0.5" value="98" oninput="onSimSliderChange()" class="w-full" />
-              <p class="text-[11px] text-slate-400">Proporção de indivíduos <strong>sem a doença</strong> que têm resultado negativo (Taxa de Falso-Positivo = <span id="sim-fpr-readout" class="font-mono-num text-rose-300">2.0%</span>).</p>
+              <input type="range" id="sim-sp-slider" min="0.1" max="99.9" step="0.1" value="98" oninput="onSimSliderChange('sp')" class="w-full" aria-label="Especificidade" />
+              <p class="text-[11px] text-slate-400">Proporção de pessoas <strong>sem a doença</strong> (não necessariamente saudáveis) que têm resultado negativo. Taxa de falso-positivo (1 − Sp) = <span id="sim-fpr-readout" class="font-mono-num text-rose-300">2,0%</span>.</p>
             </div>
 
             <!-- Derived Likelihood Ratios & Odds Box -->
@@ -646,12 +672,12 @@
                 <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30">
                   <div class="text-xs text-emerald-300">Pós-Teste se POSITIVO (VPP)</div>
                   <div id="sim-kpi-post-pos" class="text-2xl font-extrabold font-mono-num text-emerald-400 mt-0.5">20.0%</div>
-                  <div id="sim-kpi-fp-prob" class="text-[11px] text-rose-300">Chance de Falso-Positivo: 80.0%</div>
+                  <div id="sim-kpi-fp-prob" class="text-[11px] text-rose-300"></div>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30">
                   <div class="text-xs text-amber-300">Pós-Teste se NEGATIVO (1 - VPN)</div>
                   <div id="sim-kpi-post-neg" class="text-2xl font-extrabold font-mono-num text-amber-400 mt-0.5">20.0%</div>
-                  <div id="sim-kpi-npv" class="text-[11px] text-slate-400">VPN (Certeza de ausência): 80.0%</div>
+                  <div id="sim-kpi-npv" class="text-[11px] text-slate-400"></div>
                 </div>
               </div>
 
@@ -659,9 +685,9 @@
               <div class="space-y-1.5 pt-1">
                 <div class="flex justify-between text-[11px] text-slate-400">
                   <span>0% (Excluído)</span>
-                  <span>Limiar de Exame (~15%)</span>
-                  <span>Incerteza Máxima (50%)</span>
-                  <span>Limiar de Tratamento (~80%)</span>
+                  <span>Limiar de teste (ex.: 15%)</span>
+                  <span>50%</span>
+                  <span>Limiar de tratamento (ex.: 80%)</span>
                   <span>100%</span>
                 </div>
                 <div class="relative h-7 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
@@ -673,7 +699,14 @@
                   <!-- Active Post-test fill -->
                   <div id="bar-fill-post" class="h-full bg-gradient-to-r from-sky-500/40 to-emerald-500/70 transition-all duration-300" style="width: 20%;"></div>
                 </div>
+                <p class="text-[11px] text-slate-500">Limiares meramente ilustrativos: na prática, eles dependem dos riscos e benefícios do teste e do tratamento de <em>cada</em> doença (Pauker &amp; Kassirer, 1980).</p>
                 <p id="sim-clinical-verdict" class="text-xs text-slate-200 leading-relaxed pt-1"></p>
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 leading-relaxed space-y-1">
+                  <div class="font-bold text-slate-200">Limites deste modelo</div>
+                  <div>• Sensibilidade, especificidade e LR são <strong>estimativas com incerteza</strong>; em estudos pequenos, o intervalo de confiança pode ser enorme.</div>
+                  <div>• Eles dependem da <strong>população estudada</strong> (efeito de espectro; Leeflang et al., 2009): o LR medido num pronto-socorro pode não valer num check-up.</div>
+                  <div>• Só é válido <strong>multiplicar LRs</strong> de achados diferentes se eles forem independentes entre si, o que quase nunca é o caso para sinais que medem a mesma coisa.</div>
+                </div>
               </div>
             </div>
 
@@ -682,7 +715,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 class="text-sm font-bold text-white uppercase tracking-wider">3. Nomograma de Fagan Interativo (NEJM, 1975)</h3>
-                  <p class="text-xs text-slate-400">Linha verde = resultado positivo (LR+); Linha tracejada âmbar = resultado negativo (LR-)</p>
+                  <p class="text-xs text-slate-400">Ligue o pré-teste (esquerda) ao LR (meio) com uma régua: onde ela cruza a escala da direita está o pós-teste. Linha verde = resultado positivo (LR+); linha tracejada âmbar = resultado negativo (LR−).</p>
                 </div>
                 <div class="flex items-center gap-3 text-xs">
                   <span class="inline-flex items-center gap-1.5 text-emerald-300"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> Positivo (LR+)</span>
@@ -705,17 +738,18 @@
           <div class="glass-card-subtle rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-bold text-white uppercase tracking-wider">4. Frequências Naturais (Em 1.000 Pacientes Avaliados)</h3>
-                <p class="text-xs text-slate-400">Árvores de frequências naturais reduzem o erro médico na interpretação bayesiana (Binder et al., 2021)</p>
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">4. Frequências Naturais (Em <span id="freq-pop-label">1.000</span> Pessoas Testadas)</h3>
+                <p class="text-xs text-slate-400">Contar pessoas em vez de usar porcentagens ajuda estudantes de medicina a acertar mais rápido (Binder et al., 2021)</p>
               </div>
             </div>
 
-            <!-- 100-dot visual grid (each dot = 1% / 10 patients) -->
-            <div id="patient-grid-container" class="grid grid-cols-10 gap-1.5 p-3 bg-slate-950 rounded-xl border border-slate-800 max-w-md mx-auto">
+            <!-- 100-dot visual grid: 100 people with the active test result -->
+            <p id="patient-grid-caption" class="text-xs text-slate-300 text-center"></p>
+            <div id="patient-grid-container" role="img" aria-label="Grade de 100 pontos" class="grid grid-cols-10 gap-1.5 p-3 bg-slate-950 rounded-xl border border-slate-800 max-w-md mx-auto">
               <!-- 100 dots rendered via JS -->
             </div>
 
-            <!-- Legend & Counts out of 1,000 patients -->
+            <!-- Legend & Counts (adaptive population) -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
               <div class="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40">
                 <div class="flex items-center justify-center gap-1.5 text-emerald-300 font-semibold">
@@ -729,7 +763,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Falso + (Alarme)
                 </div>
                 <div id="freq-fp" class="text-base font-bold font-mono-num text-white mt-0.5">16</div>
-                <div class="text-[10px] text-slate-400">Saudáveis c/ sinal</div>
+                <div class="text-[10px] text-slate-400">Sem a doença, c/ sinal</div>
               </div>
               <div class="p-2.5 rounded-xl bg-amber-950/50 border border-amber-500/40">
                 <div class="flex items-center justify-center gap-1.5 text-amber-300 font-semibold">
@@ -743,7 +777,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span> Verdadeiro -
                 </div>
                 <div id="freq-tn" class="text-base font-bold font-mono-num text-white mt-0.5">784</div>
-                <div class="text-[10px] text-slate-400">Saudáveis s/ sinal</div>
+                <div class="text-[10px] text-slate-400">Sem a doença, s/ sinal</div>
               </div>
             </div>
 
@@ -763,7 +797,7 @@
               <canvas id="bayesCurveChart"></canvas>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Repare na curvatura: quando a probabilidade pré-teste está muito próxima de 0% (rastreio sem indicação) ou de 100%, até exames com boa acurácia sofrem distorções dramáticas no Valor Preditivo.
+              O ponto azul marca o cenário atual. Repare na curvatura: quando a probabilidade pré-teste está muito próxima de 0% (rastreio sem indicação) ou de 100%, até exames com boa acurácia geram valores preditivos que surpreendem.
             </p>
           </div>
         </div>
@@ -780,17 +814,17 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Evidência vs. Dogma Histórico</span>
             <h2 class="text-xl sm:text-2xl font-bold text-white">Catálogo da Semiologia Romantizada &amp; Exames Clínicos</h2>
             <p class="text-xs sm:text-sm text-slate-300 mt-1">
-              Dados extraídos de <em>Romanticised Semiology</em> (de Alencar, da Silva &amp; Borin, <em>BMJ EBM</em> 2025), <em>JAMA Rational Clinical Examination</em> e estudos do seu notebook. Clique em qualquer card para simular seu efeito no Nomograma de Fagan.
+              Tema inspirado em <em>Romanticised semiology</em> (de Alencar, da Silva &amp; Borin, <em>BMJ EBM</em>, um comentário curto). Os números vêm das fontes primárias citadas em cada card (estudos clínicos e revisões da série <em>JAMA Rational Clinical Examination</em>). Quando um valor foi <strong>suposto para fins didáticos</strong>, o card avisa. Clique em qualquer card para simular seu efeito no Nomograma de Fagan.
             </p>
           </div>
 
           <!-- Search and Category Filter -->
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="filterGallery('all')" id="gal-filter-all" class="gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950">
-              Todos (12)
+              Todos (14)
             </button>
             <button type="button" onclick="filterGallery('useless')" id="gal-filter-useless" class="gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white">
-              LR ≈ 1,0 / Paradoxais
+              LR ≈ 1,0 / Sem Utilidade Demonstrada
             </button>
             <button type="button" onclick="filterGallery('romantic')" id="gal-filter-romantic" class="gal-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white">
               Tradição Supervalorizada
@@ -813,10 +847,10 @@
               <i data-lucide="ear" class="w-4 h-4 text-rose-400"></i>
               <span>O Ponto Cego da Semiologia: Concordância Interobservador (Estatística Kappa)</span>
             </h3>
-            <span class="text-xs font-mono-num text-slate-400">Lok et al., Chest 1998; Iversen et al., Am Heart J 2006</span>
+            <span class="text-xs font-mono-num text-slate-400">Lok et al., Chest 1998; McGee via Cleve Clin J Med 2017</span>
           </div>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Para que uma Razão de Verossimilhança funcione, dois médicos diferentes examinando o mesmo paciente precisam concordar se o sinal está presente ou ausente. No entanto, conforme destacado em <em>Romanticised Semiology</em> (de Alencar et al., 2025), a ausculta de terceira e quarta bulhas cardíacas (galope <strong>B3 / S3</strong> e <strong>B4 / S4</strong>) apresenta valores de concordância <strong>Kappa de apenas 0,05 (B3) e 0,18 (B4)</strong> — estatisticamente quase indistinguíveis de jogar uma moeda. Nem estetoscópios avançados nem treinamento adicional eliminaram essa variabilidade.
+            Para que uma Razão de Verossimilhança funcione, dois médicos diferentes examinando o mesmo paciente precisam concordar se o sinal está presente ou ausente. O <strong>Kappa (κ)</strong> mede essa concordância além do acaso: 0 = igual ao acaso, 1 = concordância perfeita. No estudo de Lok et al. (1998), com 46 pacientes, 8 examinadores e fonocardiograma como padrão-ouro, a concordância foi de <strong>κ = 0,18 para B3 (S3)</strong> e de apenas <strong>κ = 0,05 para B4 (S4)</strong>, "pouco melhor que o acaso", e não melhorou com a experiência do examinador. Outros estudos relatam valores de κ para B3 muito variáveis (de −0,17 a 0,84, segundo McGee), o que por si só mostra quanto esse achado é instável.
           </p>
         </div>
       </div>
@@ -832,7 +866,7 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Raciocínio Clínico Sequencial</span>
             <h2 class="text-xl sm:text-2xl font-bold text-white">Jornadas Diagnósticas Interativas: Como os Sinais Modificam (ou Não) a Conduta</h2>
             <p class="text-xs sm:text-sm text-slate-300 mt-1">
-              Escolha um dos 4 cenários reais extraídos dos artigos do seu notebook e adicione achados passo a passo para ver o deslocamento da probabilidade entre o <strong>Limiar de Exame</strong> e o <strong>Limiar de Tratamento</strong>.
+              Escolha um dos 4 cenários, baseados nos artigos da Seção 5, e adicione achados passo a passo para ver a probabilidade se deslocar entre o <strong>Limiar de Teste</strong> e o <strong>Limiar de Tratamento</strong>. Os limiares de cada caso são <em>ilustrativos</em>.
             </p>
           </div>
         </div>
@@ -846,21 +880,21 @@
           </button>
 
           <button type="button" id="case-btn-1" onclick="selectClinicalCase(1)" class="case-select-btn p-3.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700">
-            <div class="text-[11px] font-semibold text-amber-300">Caso 2 • de Alencar (2025) / Nakao</div>
+            <div class="text-[11px] font-semibold text-amber-300">Caso 2 • Nakao (2014) / de Alencar</div>
             <div class="text-sm font-bold mt-0.5">Suspeita de Meningite no PS</div>
             <div class="text-[11px] text-slate-400 mt-1">Por que Brudzinski e Kernig negativos não excluem nada</div>
           </button>
 
           <button type="button" id="case-btn-2" onclick="selectClinicalCase(2)" class="case-select-btn p-3.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="text-[11px] font-semibold text-rose-300">Caso 3 • Roy (2007) / Stolz (2017)</div>
-            <div class="text-sm font-bold mt-0.5">Choque &amp; A Ilusão da Tríade de Beck</div>
-            <div class="text-[11px] text-slate-400 mt-1">Viés de representatividade no tamponamento cardíaco</div>
+            <div class="text-sm font-bold mt-0.5">Derrame Pericárdico &amp; A Ilusão da Tríade de Beck</div>
+            <div class="text-[11px] text-slate-400 mt-1">Por que o pulso paradoxal ajuda mais que a tríade</div>
           </button>
 
           <button type="button" id="case-btn-3" onclick="selectClinicalCase(3)" class="case-select-btn p-3.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700">
-            <div class="text-[11px] font-semibold text-emerald-300">Caso 4 • Vaughn (2024) / Leeflang</div>
+            <div class="text-[11px] font-semibold text-emerald-300">Caso 4 • Lachs (1992) / Vaughn (2023)</div>
             <div class="text-sm font-bold mt-0.5">Bacteriúria &amp; Diagnostic Stewardship</div>
-            <div class="text-[11px] text-slate-400 mt-1">Viés de ação e variação da acurácia com a prevalência</div>
+            <div class="text-[11px] text-slate-400 mt-1">Efeito de espectro e por que não pedir o exame</div>
           </button>
         </div>
 
@@ -872,27 +906,27 @@
     </section>
 
     <!-- ==========================================
-         SECTION 5: EVIDÊNCIAS & FONTES DO NOTEBOOK
+         SECTION 5: EVIDÊNCIAS & FONTES
          ========================================== -->
     <section id="section-referencias" class="space-y-6 hidden">
       <div class="glass-card rounded-2xl p-6 space-y-6">
         <div>
           <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Fundamentação Científica</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-white">Artigos Base do Notebook &amp; Literatura de Referência</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Artigos Base &amp; Literatura de Referência</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            Todos os números, probabilidades, sensibilidades, especificidades e razões de verossimilhança desta aplicação são baseados diretamente nas publicações abaixo.
+            Os números desta aplicação vêm das publicações abaixo. Quando uma fonte reporta apenas parte dos dados (por exemplo, só a sensibilidade, ou só o LR), o valor complementar usado nos simuladores é <strong>uma suposição didática</strong>, sinalizada no card correspondente da Seção 3. Para estudos pequenos, lembre que as estimativas têm intervalos de confiança largos.
           </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
-            <div class="text-xs font-mono-num text-amber-300">BMJ Evidence-Based Medicine • 2025</div>
+            <div class="text-xs font-mono-num text-amber-300">BMJ Evidence-Based Medicine • 31(6):425–426 (comentário)</div>
             <h3 class="text-base font-bold text-white">Romanticised semiology</h3>
             <p class="text-xs text-slate-300">
               <strong>Autores:</strong> José Nunes de Alencar, Pedro Henrique Brandão da Silva, Vitor Borin (Instituto Dante Pazzanese, UFF, HC-FMUSP). <span class="font-mono-num">doi:10.1136/bmjebm-2025-113664</span>
             </p>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Critica a transmissão acrítica de sinais históricos (Sinal de Cullen, Tríade de Beck, Sinal de Rovsing, Sinal de Brudzinski), demonstra matematicamente por que <span class="font-mono-num">Se + Sp = 100%</span> implica <span class="font-mono-num">LR+ = LR- = 1,0</span> (utilidade nula) e analisa vieses cognitivos (representatividade, ancoragem, disponibilidade) e baixa concordância interobservador (<span class="font-mono-num">κ = 0,05</span> para B3; <span class="font-mono-num">κ = 0,18</span> para B4).
+              Critica a transmissão acrítica de sinais históricos (Sinal de Cullen, Tríade de Beck, Sinal de Rovsing, Sinal de Brudzinski), mostra por que <span class="font-mono-num">Se + Sp = 100%</span> implica <span class="font-mono-num">LR+ = LR− = 1,0</span> (o achado não muda a probabilidade) e discute vieses cognitivos (representatividade, ancoragem, disponibilidade) e baixa concordância interobservador. É um texto de opinião curto: os dados vêm das fontes primárias listadas abaixo.
             </p>
           </div>
 
@@ -900,7 +934,7 @@
             <div class="text-xs font-mono-num text-sky-300">Journal of Evidence-Based Healthcare • 2024;6:e5903</div>
             <h3 class="text-base font-bold text-white">When math legitimizes knowledge: a step by step approach to Bayes’ rule in diagnostic reasoning</h3>
             <p class="text-xs text-slate-300">
-              <strong>Autores:</strong> Yung Bruno de Mello Gonzaga, André Demambre Bacchi, Vitor Borin Pardo de Souza (INCA, UFR, UNESP).
+              <strong>Autores:</strong> Yung Bruno de Mello Gonzaga, André Demambre Bacchi, Vitor Borin Pardo de Souza.
             </p>
             <p class="text-xs text-slate-400 leading-relaxed">
               Demonstra passo a passo a derivação da Regra de Bayes para VPP e VPN, diferenciando probabilidade direta/dedutiva (<span class="font-mono-num">P(T+|D+)</span>) de probabilidade reversa/indutiva (<span class="font-mono-num">P(D+|T+)</span>). Ilustra com o teste FAN (título 1:160, Se 96%, Sp 86%) no Lúpus Eritematoso Sistêmico: em rastreio assintomático (prevalência 0,05%), o VPP é de apenas 0,3% (99,7% falso-positivo), enquanto em paciente com suspeita clínica (pré-teste 30%), o VPP salta para 74,6% e o VPN para 98%.
@@ -908,13 +942,13 @@
           </div>
 
           <div class="glass-card-subtle rounded-2xl p-5 space-y-2">
-            <div class="text-xs font-mono-num text-emerald-300">Journal of Hospital Medicine • 2024</div>
+            <div class="text-xs font-mono-num text-emerald-300">Journal of Hospital Medicine • 2024;19(7):644–647 (editorial)</div>
             <h3 class="text-base font-bold text-white">Diagnostic stewardship: Improving use of diagnostic tests for better quality and value in hospital medicine</h3>
             <p class="text-xs text-slate-300">
               <strong>Autores:</strong> Valerie M. Vaughn, Daniel J. Morgan (University of Utah, University of Maryland). <span class="font-mono-num">doi:10.1002/jhm.13321</span>
             </p>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Explica como mais de 14 bilhões de testes anuais nos EUA geram cascatas diagnósticas e <em>overdiagnosis</em> quando solicitados em populações de baixa probabilidade pré-teste. Destaca o <strong>viés de ação</strong> (<em>action bias</em>) diante de falsos-positivos e mostra como intervenções pré-analíticas de <em>diagnostic stewardship</em> reduziram quase 100% do tratamento antibiótico inadequado para bacteriúria assintomática em 46 hospitais.
+              Explica como mais de 14 bilhões de testes anuais nos EUA geram cascatas diagnósticas e <em>overdiagnosis</em> quando solicitados em populações de baixa probabilidade pré-teste. Destaca o <strong>viés de ação</strong> (<em>action bias</em>) diante de resultados positivos e defende intervenções pré-analíticas de <em>diagnostic stewardship</em>. O estudo primário dos 46 hospitais é Vaughn et al., JAMA Intern Med 2023 (abaixo).
             </p>
           </div>
 
@@ -925,21 +959,32 @@
               <strong>Autores:</strong> Mariska M.G. Leeflang, Patrick M.M. Bossuyt, Les Irwig (University of Amsterdam, University of Sydney).
             </p>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Desmistifica a crença de que Sensibilidade e Especificidade são propriedades fixas e imutáveis: mecanismos clínicos (espectro de pacientes, filtro de referência, expectativa do leitor) e artefatuais (viés de verificação, padrão-ouro imperfeito) fazem a acurácia variar conforme a prevalência (ex.: fita reagente de urina com Se 56%/Sp 78% na prevalência de 7% vs. Se 92%/Sp 42% na prevalência de 50%, Lachs et al., 1992).
+              Desmistifica a crença de que Sensibilidade e Especificidade são propriedades fixas e imutáveis: mecanismos clínicos (espectro de pacientes, filtro de referência, expectativa do leitor) e artefatuais (viés de verificação, padrão-ouro imperfeito) fazem a acurácia variar conforme a prevalência (ex.: fita reagente de urina com sensibilidade de 56% em pacientes com baixa suspeita clínica, ≤ 50%, vs. 92% nos de alta suspeita, > 50%; Lachs et al., 1992).
             </p>
           </div>
         </div>
 
         <!-- Additional References List -->
         <div class="glass-card-subtle rounded-2xl p-5 space-y-2.5 text-xs text-slate-300">
-          <h3 class="text-sm font-bold text-white">Referências Clássicas Complementares Utilizadas nos Simuladores</h3>
+          <h3 class="text-sm font-bold text-white">Fontes Primárias Utilizadas nos Simuladores</h3>
           <ul class="space-y-1.5 list-disc list-inside text-slate-300">
-            <li><strong>Nakao JH, Jafri FN, Shah K, Newman DH.</strong> <em>Jolt accentuation of headache and other clinical signs: poor predictors of meningitis in adults.</em> Am J Emerg Med. 2014;32(1):24–8. (Coorte prospectiva n=230: Brudzinski Se 2%, Sp 98%; Kernig Se 2%, Sp 97%; Rigidez de nuca Se 13%, Sp 80%; Jolt accentuation Se 21%, Sp 82%).</li>
-            <li><strong>Roy CL, Minor MA, Brookhart MA, Choudhry NK.</strong> <em>Does this patient with a pericardial effusion have cardiac tamponade?</em> JAMA. 2007;297(16):1810–8. (Sensibilidades no tamponamento: hipotensão 26%, bulhas abafadas 28%, pressão venosa jugular elevada 76%).</li>
-            <li><strong>Stolz L, Valenzuela J, Situ-LaCasse E, et al.</strong> <em>Clinical and historical features of emergency department patients with pericardial effusions.</em> World J Emerg Med. 2017;8(1):29–33. (Tríade de Beck completa: sensibilidade 0% [IC 95% 0–19%] em 153 pacientes; qualquer 1 achado da tríade: sensibilidade 50% para tamponamento).</li>
-            <li><strong>McGee S.</strong> <em>Simplifying likelihood ratios.</em> J Gen Intern Med. 2002;17(8):646–9. (Regra de bolso linear para probabilidade pré-teste entre 10% e 90%: LR 2 → +15%, LR 5 → +30%, LR 10 → +45%; LR 0,5 → -15%, LR 0,2 → -30%, LR 0,1 → -45%).</li>
-            <li><strong>Wright WF.</strong> <em>Cullen Sign and Grey Turner Sign Revisited.</em> J Am Osteopath Assoc. 2016;116(6):398–401. (Sinal de Cullen presente em 0,06% de 6.063 casos de gravidez ectópica e 0,77% em série de pancreatite aguda).</li>
-            <li><strong>Trowbridge RL, Rutkowski NK, Shojania KG.</strong> <em>Does this patient have acute cholecystitis?</em> JAMA. 2003;289(1):80–6. (Sinal de Murphy: LR+ 2,8 [IC 95% 0,8–8,6], LR- 0,5 [IC 95% 0,2–1,0]).</li>
+            <li><strong>Nakao JH, Jafri FN, Shah K, Newman DH.</strong> <em>Jolt accentuation of headache and other clinical signs: poor predictors of meningitis in adults.</em> Am J Emerg Med. 2014;32(1):24–8. Coorte prospectiva, 2 prontos-socorros, n = 230, dos quais 47 (20%) com pleocitose. Brudzinski Se 2%/Sp 98%; Kernig Se 2%/Sp 97%; rigidez de nuca Se 13%/Sp 80%; <em>jolt</em> Se 21%/Sp 82%. Com 47 doentes, 2% ≈ 1 paciente (IC 95% da Se ≈ 0,4–11%). <a class="text-sky-400 underline" href="https://doi.org/10.1016/j.ajem.2013.09.012" target="_blank" rel="noopener">doi:10.1016/j.ajem.2013.09.012</a></li>
+            <li><strong>Lok CE, Morgan CD, Ranganathan N.</strong> <em>The accuracy and interobserver agreement in detecting the "gallop sounds" by cardiac auscultation.</em> Chest. 1998;114(5):1283–8. κ de S4 = 0,05; κ de S3 = 0,18. <a class="text-sky-400 underline" href="https://doi.org/10.1378/chest.114.5.1283" target="_blank" rel="noopener">doi:10.1378/chest.114.5.1283</a></li>
+            <li><strong>Roy CL, Minor MA, Brookhart MA, Choudhry NK.</strong> <em>Does this patient with a pericardial effusion have cardiac tamponade?</em> JAMA. 2007;297(16):1810–8. Sensibilidades: hipotensão 26%, bulhas abafadas 28%, pressão venosa jugular elevada 76%. A revisão não reporta especificidades para esses achados. <a class="text-sky-400 underline" href="https://doi.org/10.1001/jama.297.16.1810" target="_blank" rel="noopener">doi:10.1001/jama.297.16.1810</a></li>
+            <li><strong>Stolz L, Valenzuela J, Situ-LaCasse E, et al.</strong> <em>Clinical and historical features of emergency department patients with pericardial effusions.</em> World J Emerg Med. 2017;8(1):29–33. Estudo retrospectivo com 153 pacientes com derrame; nenhum tinha a tríade de Beck completa. Sensibilidade da tríade para tamponamento: 0% (IC 95% 0–19,4%). <a class="text-sky-400 underline" href="https://doi.org/10.5847/wjem.j.1920-8642.2017.01.005" target="_blank" rel="noopener">doi:10.5847/wjem.j.1920-8642.2017.01.005</a></li>
+            <li><strong>Trowbridge RL, Rutkowski NK, Shojania KG.</strong> <em>Does this patient have acute cholecystitis?</em> JAMA. 2003;289(1):80–6. Sinal de Murphy: LR+ 2,8 (IC 95% 0,8–8,6). <a class="text-sky-400 underline" href="https://doi.org/10.1001/jama.289.1.80" target="_blank" rel="noopener">doi:10.1001/jama.289.1.80</a></li>
+            <li><strong>D’Arcy CA, McGee S.</strong> <em>Does this patient have carpal tunnel syndrome?</em> JAMA. 2000;283(23):3110–7. Phalen e Tinel com pouco ou nenhum valor diagnóstico; hipoalgesia no território do mediano LR 3,1. <a class="text-sky-400 underline" href="https://doi.org/10.1001/jama.283.23.3110" target="_blank" rel="noopener">doi:10.1001/jama.283.23.3110</a></li>
+            <li><strong>Leuchten N, Hoyer A, Brinks R, et al.</strong> <em>Performance of antinuclear antibodies for classifying systemic lupus erythematosus.</em> Arthritis Care Res. 2018;70(3):428–38. FAN 1:160: Se 95,8%, Sp 86,2%. <a class="text-sky-400 underline" href="https://doi.org/10.1002/acr.23292" target="_blank" rel="noopener">doi:10.1002/acr.23292</a></li>
+            <li><strong>Lachs MS, Nachamkin I, Edelstein PH, et al.</strong> <em>Spectrum bias in the evaluation of diagnostic tests: lessons from the rapid dipstick test for urinary tract infection.</em> Ann Intern Med. 1992;117(2):135–40. Padrão-ouro: urocultura &gt; 10⁵ UFC/mL. Sensibilidade de 92% com probabilidade clínica &gt; 50% (n = 107) e de 56% com ≤ 50% (n = 259). <a class="text-sky-400 underline" href="https://doi.org/10.7326/0003-4819-117-2-135" target="_blank" rel="noopener">doi:10.7326/0003-4819-117-2-135</a></li>
+            <li><strong>Vaughn VM, Gupta A, Petty LA, et al.</strong> <em>A statewide quality initiative to reduce unnecessary antibiotic treatment of asymptomatic bacteriuria.</em> JAMA Intern Med. 2023;183(9):933–41. 46 hospitais de Michigan: o uso de antibiótico relacionado à bacteriúria assintomática caiu de 29,1% para 17,1%, associado à redução de uroculturas desnecessárias. <a class="text-sky-400 underline" href="https://doi.org/10.1001/jamainternmed.2023.2749" target="_blank" rel="noopener">doi:10.1001/jamainternmed.2023.2749</a></li>
+            <li><strong>Diehr P, Wood RW, Bushyhead J, et al.</strong> <em>Prediction of pneumonia in outpatients with acute cough.</em> J Chronic Dis. 1984;37(3):215–25. 1.819 pacientes ambulatoriais com tosse; 2,6% com pneumonia. <a class="text-sky-400 underline" href="https://doi.org/10.1016/0021-9681(84)90149-8" target="_blank" rel="noopener">doi:10.1016/0021-9681(84)90149-8</a></li>
+            <li><strong>Shellenberger RA, Balakrishnan B, Avula S, et al.</strong> <em>Diagnostic value of the physical examination in patients with dyspnea.</em> Cleve Clin J Med. 2017;84(12):943. Expansão torácica assimétrica LR+ 44,1 e κ 0,85; refluxo abdominojugular LR+ 8,0, LR− 0,3 e κ 0,92 (citando McGee). <a class="text-sky-400 underline" href="https://www.ccjm.org/content/84/12/943" target="_blank" rel="noopener">https://www.ccjm.org/content/84/12/943</a></li>
+            <li><strong>Ambesh P, Obiagwu C, Shetty V.</strong> <em>Homan’s sign for deep vein thrombosis: a grain of salt?</em> Indian Heart J. 2017 (carta). O sinal aparece em ~1/3 dos pacientes com TVP confirmada e em 21% dos sem TVP. <a class="text-sky-400 underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5485383" target="_blank" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC5485383</a></li>
+            <li><strong>McGee S.</strong> <em>Simplifying likelihood ratios.</em> J Gen Intern Med. 2002;17(8):646–9. Regra de bolso para pré-teste entre 10% e 90%: LR 2/5/10 → +15/+30/+45 pontos; LR 0,5/0,2/0,1 → −15/−30/−45.</li>
+            <li><strong>Fagan TJ.</strong> <em>Nomogram for Bayes’s theorem.</em> N Engl J Med. 1975;293(5):257. <a class="text-sky-400 underline" href="https://doi.org/10.1056/NEJM197507312930513" target="_blank" rel="noopener">doi:10.1056/NEJM197507312930513</a></li>
+            <li><strong>Pauker SG, Kassirer JP.</strong> <em>The threshold approach to clinical decision making.</em> N Engl J Med. 1980;302(20):1109–17. <a class="text-sky-400 underline" href="https://doi.org/10.1056/NEJM198005153022003" target="_blank" rel="noopener">doi:10.1056/NEJM198005153022003</a></li>
+            <li><strong>Binder K, Krauss S, Schmidmaier R, Braun LT.</strong> <em>Natural frequency trees improve diagnostic efficiency in Bayesian reasoning.</em> Adv Health Sci Educ. 2021;26(3):847–63. <a class="text-sky-400 underline" href="https://doi.org/10.1007/s10459-020-10025-8" target="_blank" rel="noopener">doi:10.1007/s10459-020-10025-8</a></li>
+            <li><strong>Wright WF.</strong> <em>Cullen sign and Grey Turner sign revisited.</em> J Am Osteopath Assoc. 2016;116(6):398–401. Os sinais são raros (≈ 1% ou menos nas séries citadas) e ocorrem em várias causas de hemorragia retroperitoneal.</li>
           </ul>
         </div>
       </div>
@@ -953,88 +998,44 @@
       <div>
         <strong>Nada é Patognomônico</strong> • Projeto Educativo de Raciocínio Clínico Probabilístico &amp; Medicina Baseada em Evidências
       </div>
-      <div class="flex items-center gap-3">
-        <button type="button" onclick="openGithubModal()" class="text-sky-400 hover:text-sky-300 font-medium underline">
-          Instruções para GitHub Pages
-        </button>
+      <div class="text-[11px] text-slate-500 max-w-md text-right">
+        Material educativo; não substitui julgamento clínico. Encontrou um erro? Abra uma <em>issue</em> no repositório.
       </div>
     </div>
   </footer>
 
   <!-- ==========================================
-       MODAL: COMO PUBLICAR NO GITHUB PAGES
-       ========================================== -->
-  <div id="github-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="glass-card rounded-2xl max-w-2xl w-full p-6 space-y-4 border border-slate-700 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <i data-lucide="github" class="w-5 h-5 text-sky-400"></i>
-          <h3 class="text-lg font-bold text-white">Pronto para o seu GitHub Pages</h3>
-        </div>
-        <button type="button" onclick="closeGithubModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <p>
-          Este site foi construído em um <strong>único arquivo HTML autocontido</strong> (sem dependências de servidor ou banco de dados), ideal para hospedar gratuitamente no <strong>GitHub Pages</strong>:
-        </p>
-        <ol class="list-decimal list-inside space-y-2 text-slate-200 bg-slate-900/90 p-4 rounded-xl border border-slate-800">
-          <li>Baixe este arquivo HTML ou clique no botão <strong>"Copiar Código HTML Completo"</strong> abaixo.</li>
-          <li>No seu GitHub, crie um repositório público (por exemplo, <code class="text-sky-300 font-mono-num">raciocinio-bayesiano</code>) e salve este arquivo com o nome exato <code class="text-emerald-300 font-mono-num">index.html</code> na raiz do repositório.</li>
-          <li>Vá em <strong>Settings → Pages</strong> no seu repositório, selecione a branch <code class="text-sky-300 font-mono-num">main</code> (pasta <code class="text-sky-300 font-mono-num">/root</code>) e clique em <strong>Save</strong>.</li>
-          <li>Em cerca de 60 segundos, seu site interativo estará no ar em <code class="text-amber-300 font-mono-num">https://seu-usuario.github.io/raciocinio-bayesiano/</code>!</li>
-        </ol>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <span id="copy-html-feedback" class="text-xs font-medium text-emerald-400"></span>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="copyFullHtmlSource()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition-colors">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            <span>Copiar Código HTML Completo</span>
-          </button>
-          <button type="button" onclick="closeGithubModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">
-            Fechar
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==========================================
-       APPLICATION LOGIC & GROUNDED DATASETS
+       APPLICATION LOGIC & DATASETS
        ========================================== -->
   <script>
-    // 1. Tool-Grounded Dataset of Clinical Signs & Diagnostic Tests
+    // 1. Dataset of Clinical Signs & Diagnostic Tests (sources in Section 5)
     const CLINICAL_SIGNS_DB = [
       {
         id: 'brudzinski',
         name: 'Sinal de Brudzinski (Meningite em Adultos)',
         condition: 'Meningite (Pleocitose no LCR)',
         category: 'useless',
-        categoryLabel: 'Utilidade Nula (LR = 1,00)',
+        categoryLabel: 'Sem Utilidade Demonstrada (LR ≈ 1)',
         defaultPretest: 20.0,
         se: 2.0,
         sp: 98.0,
-        citation: 'de Alencar et al., BMJ EBM 2025; Nakao et al., Am J Emerg Med 2014 (n=230)',
-        historicalMyth: 'Ensinado desde 1909 como sinal clássico de irritação meníngea; muitos estudantes acreditam que sua especificidade de 98% confirma meningite.',
-        evidenceReality: 'Ocorre em apenas 2% dos pacientes com meningite e também em 2% dos pacientes sem meningite (Se 2% + Sp 98% = 100%). Como LR+ = 1,00 e LR- = 1,00, a probabilidade pós-teste permanece exatamente igual à pré-teste (20% → 20%).',
-        cognitiveBias: 'Ilusão da especificidade isolada: ignorar que a taxa de verdadeiro-positivo (2%) é idêntica à taxa de falso-positivo (2%).'
+        citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com meningite)',
+        historicalMyth: 'Descrito em 1909 como sinal clássico de irritação meníngea; muitos estudantes acreditam que sua especificidade de 98% "confirma" meningite.',
+        evidenceReality: 'Em 230 adultos lúcidos puncionados no pronto-socorro, o sinal apareceu em ~2% de quem tinha meningite e em ~2% de quem não tinha (Se 2% + Sp 98% = 100%, então LR+ ≈ LR− ≈ 1,0). Mas 2% de 47 doentes é cerca de 1 paciente: o IC 95% da sensibilidade vai de ~0,4% a ~11%, e o do LR+ de ~0,1 a ~8,5. A conclusão honesta é que não há evidência de que o sinal ajude e que, com certeza, sua ausência não exclui meningite.',
+        cognitiveBias: 'Ilusão da especificidade isolada: ignorar que a proporção de positivos entre os doentes (2%) é a mesma que entre quem não tem a doença (2%).'
       },
       {
         id: 'rigidez_nuca',
         name: 'Rigidez de Nuca Isolada (Coorte de Emergência)',
         condition: 'Meningite (Pleocitose no LCR)',
         category: 'useless',
-        categoryLabel: 'Paradoxal na Coorte (Se + Sp < 100%)',
+        categoryLabel: 'Não Ajudou Nesta Coorte (IC inclui 1)',
         defaultPretest: 20.0,
         se: 13.0,
         sp: 80.0,
-        citation: 'Nakao et al., Am J Emerg Med 2014; de Alencar et al., BMJ EBM 2025',
+        citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com meningite)',
         historicalMyth: 'Considerada quase obrigatória antes de cogitar punção lombar na emergência.',
-        evidenceReality: 'Na coorte prospectiva de 230 adultos submetidos a punção lombar (Nakao et al., 2014), teve Sensibilidade de 13% e Especificidade de 80% (soma = 93% < 100%), gerando LR+ = 0,65 e LR- = 1,09. Nem sua presença confirma, nem sua ausência exclui meningite.',
+        evidenceReality: 'Na coorte de Nakao et al. (2014): Se 13% e Sp 80% (soma 93%), ou seja, LR+ ≈ 0,65 e LR− ≈ 1,09. Atenção: 13% são ~6 de 47 pacientes, e o IC 95% do LR+ vai de ~0,3 a ~1,4, incluindo o 1. Isso NÃO prova que o sinal "diminui" a chance de meningite; mostra que, nessa população (adultos lúcidos no PS), ele não ajudou. Em quadros graves de meningite bacteriana o sinal é mais frequente (efeito de espectro).',
         cognitiveBias: 'Viés de disponibilidade: lembrar apenas dos casos graves e tardios com opistótono.'
       },
       {
@@ -1042,13 +1043,13 @@
         name: 'Sinal de Kernig (Meningite em Adultos)',
         condition: 'Meningite (Pleocitose no LCR)',
         category: 'useless',
-        categoryLabel: 'Sensibilidade Extremamente Baixa (2%)',
+        categoryLabel: 'Sensibilidade Muito Baixa (~2%)',
         defaultPretest: 20.0,
         se: 2.0,
         sp: 97.0,
-        citation: 'Nakao et al., Am J Emerg Med 2014 (n=230)',
-        historicalMyth: 'Descrito em 1882; memorizado obrigatoriamente em todas as provas práticas de semiologia neurológica.',
-        evidenceReality: 'No estudo prospectivo de Nakao et al. (2014), apresentou 2% de sensibilidade e 97% de especificidade (LR+ = 0,67; LR- = 1,01). Mesmo em meta-análises mais amplas (Se ~20-30%, Sp ~85-95%), cerca de 70% a 98% das meningites não têm Sinal de Kernig.',
+        citation: 'Nakao et al., Am J Emerg Med 2014 (n=230; 47 com meningite)',
+        historicalMyth: 'Descrito por Kernig no fim do século XIX; memorizado obrigatoriamente em todas as provas práticas de semiologia neurológica.',
+        evidenceReality: 'No estudo prospectivo de Nakao et al. (2014): Se 2% (~1 de 47 pacientes) e Sp 97%, ou seja, LR+ ≈ 0,67 e LR− ≈ 1,01, com intervalos de confiança muito largos. O ponto mais importante é que quase todos os pacientes com meningite NÃO tinham o sinal: sua ausência não reduz a suspeita.',
         cognitiveBias: 'Falsa segurança: descartar punção lombar porque os sinais meníngeos clássicos estão ausentes.'
       },
       {
@@ -1060,9 +1061,10 @@
         defaultPretest: 25.0,
         se: 26.0,
         sp: 85.0,
-        citation: 'Roy et al., JAMA 2007; Stolz et al., World J Emerg Med 2017; de Alencar et al., 2025',
+        dataNote: 'A especificidade de 85% é uma SUPOSIÇÃO DIDÁTICA: a revisão de Roy et al. (2007) incluiu apenas pacientes com tamponamento conhecido ou já encaminhados para pericardiocentese, por isso só reporta sensibilidades.',
+        citation: 'Roy et al., JAMA 2007; Stolz et al., World J Emerg Med 2017',
         historicalMyth: 'Descrita por Claude Beck em 1935 (hipotensão, bulhas abafadas e estase jugular); frequentemente tratada como regra diagnóstica de tamponamento.',
-        evidenceReality: 'Na revisão sistemática do JAMA (Roy et al., 2007), a sensibilidade da hipotensão foi de apenas 26% e a de bulhas abafadas foi de 28%. No estudo de Stolz et al. (2017, n=153), a Tríade de Beck completa teve 0% de sensibilidade para derrame pericárdico.',
+        evidenceReality: 'Na revisão sistemática do JAMA (Roy et al., 2007), a sensibilidade da hipotensão foi de apenas 26% e a das bulhas abafadas, de 28%. No estudo retrospectivo de Stolz et al. (2017), nenhum dos 153 pacientes com derrame pericárdico tinha a tríade completa, e a sensibilidade da tríade para tamponamento foi de 0% (IC 95% 0–19%). O achado com dado útil na mesma revisão é o pulso paradoxal (veja o Caso 3).',
         cognitiveBias: 'Viés de representatividade: confundir choque cardiogênico (que também cursa com hipotensão e estase jugular) com choque obstrutivo.'
       },
       {
@@ -1074,9 +1076,10 @@
         defaultPretest: 25.0,
         se: 28.0,
         sp: 82.0,
-        citation: 'Roy et al., JAMA 2007; de Alencar et al., BMJ EBM 2025',
+        dataNote: 'A especificidade de 82% é uma SUPOSIÇÃO DIDÁTICA: Roy et al. (2007) só reportam a sensibilidade (28%).',
+        citation: 'Roy et al., JAMA 2007',
         historicalMyth: 'Considerado um pilar clássico da ausculta no tamponamento pericárdico.',
-        evidenceReality: 'Sensibilidade de apenas 28% (IC 95%: 21–35%) na revisão sistemática do JAMA, além de sofrer forte interferência de obesidade, DPOC, qualidade do estetoscópio e variabilidade interobservador.',
+        evidenceReality: 'Sensibilidade de apenas 28% na revisão sistemática do JAMA: mais de 70% dos pacientes com tamponamento não tinham bulhas abafadas. Por ser um achado auscultatório subjetivo, também está sujeito a variação entre examinadores e a interferências (obesidade, DPOC, ambiente ruidoso).',
         cognitiveBias: 'Ancoragem em achado auscultatório altamente subjetivo.'
       },
       {
@@ -1084,13 +1087,14 @@
         name: 'Sinal de Rovsing (Apendicite Aguda)',
         condition: 'Apendicite Aguda',
         category: 'romantic',
-        categoryLabel: 'Mudança Modesta (LR+ = 2,42)',
+        categoryLabel: 'Mudança Modesta (LR+ ≈ 2,4)',
         defaultPretest: 30.0,
         se: 29.0,
         sp: 88.0,
-        citation: 'de Alencar et al., BMJ EBM 2025; Am J Surg 2024;240(3):116123',
-        historicalMyth: 'Dor no quadrante inferior direito ao comprimir o quadrante inferior esquerdo, descrito por Niels Rovsing em 1907.',
-        evidenceReality: 'Com sensibilidade de 29% e especificidade de 88% (LR+ = 2,42; LR- = 0,81), está ausente em 71% das apendicites agudas confirmadas e, quando presente, eleva uma probabilidade pré-teste de 30% para apenas ~51%.',
+        dataNote: 'Não conseguimos verificar a fonte original destes valores (Se 29% / Sp 88%); trate-os como aproximados.',
+        citation: 'de Alencar et al., BMJ EBM; Am J Surg (referência não verificada)',
+        historicalMyth: 'Dor no quadrante inferior direito ao comprimir o quadrante inferior esquerdo, descrita por Niels Rovsing em 1907.',
+        evidenceReality: 'Com sensibilidade de ~29% e especificidade de ~88% (LR+ ≈ 2,4; LR− ≈ 0,81), o sinal está ausente na maioria das apendicites e, quando presente, eleva uma probabilidade pré-teste de 30% para cerca de 51%.',
         cognitiveBias: 'Supervalorização de epônimos históricos em detrimento de escores estruturados e imagem.'
       },
       {
@@ -1098,13 +1102,13 @@
         name: 'Sinal de Homans (Trombose Venosa Profunda)',
         condition: 'Trombose Venosa Profunda (TVP)',
         category: 'romantic',
-        categoryLabel: 'Quase Inútil (LR+ = 1,57)',
+        categoryLabel: 'Quase Inútil (LR+ ≈ 1,6)',
         defaultPretest: 20.0,
         se: 33.0,
         sp: 79.0,
-        citation: 'Homan 1941; Revisão Clínica PMC5485383',
+        citation: 'Homans, 1941; Ambesh et al., Indian Heart J 2017 (carta, PMC5485383)',
         historicalMyth: 'Dor na panturrilha à dorsiflexão forçada do pé; durante décadas foi a principal manobra física ensinada para TVP.',
-        evidenceReality: 'Presente em apenas ~1/3 (33%) dos pacientes com TVP confirmada por flebografia e em 21% dos pacientes sem TVP (Sp 79%), resultando em LR+ = 1,57 e LR- = 0,85. Cisto de Baker roto, espasmo muscular e celulite geram falsos-positivos frequentes.',
+        evidenceReality: 'Presente em apenas ~1/3 (33%) dos pacientes com TVP confirmada e em 21% dos pacientes sem TVP (Sp 79%), resultando em LR+ ≈ 1,57 e LR− ≈ 0,85. Outras causas de dor na panturrilha (cisto de Baker roto, lesão muscular, celulite) também produzem o sinal.',
         cognitiveBias: 'Persistência pedagógica pela facilidade de demonstrar a manobra em enfermaria.'
       },
       {
@@ -1112,13 +1116,14 @@
         name: 'Sinais de Cullen e Grey Turner (Pancreatite / Ectópica)',
         condition: 'Pancreatite Aguda Grave / Ectópica Rota',
         category: 'romantic',
-        categoryLabel: 'Raríssimos (< 1% dos Casos)',
+        categoryLabel: 'Raríssimos: a Ausência Não Exclui',
         defaultPretest: 25.0,
         se: 1.0,
-        sp: 99.0,
-        citation: 'de Alencar et al., BMJ EBM 2025; Wright, J Am Osteopath Assoc 2016;116:398–401',
+        sp: 99.9,
+        dataNote: 'A especificidade de 99,9% é uma SUPOSIÇÃO DIDÁTICA: não há estudo com grupo de comparação. Como a equimose periumbilical/em flancos é raríssima sem hemorragia retroperitoneal, a especificidade provavelmente é altíssima; por isso o LR+ pode ser alto mesmo com sensibilidade ínfima.',
+        citation: 'Wright, J Am Osteopath Assoc 2016;116:398–401',
         historicalMyth: 'Descritos em 1918 (Cullen, em gravidez ectópica rota) e 1920 (Grey Turner); citados em todos os tratados como sinais clássicos de pancreatite necro-hemorrágica.',
-        evidenceReality: 'Em revisão coletiva de 6.063 casos de gravidez ectópica, o Sinal de Cullen ocorreu em apenas 4 pacientes (0,06%). Na série de pancreatite aguda (Jacobs et al.), Cullen ocorreu em 0,77% e Grey Turner em 0,96%, além de ocorrerem em abscesso hepático, linfoma e ruptura esplênica.',
+        evidenceReality: 'Segundo a revisão de Wright (2016), esses sinais aparecem em ~1% ou menos dos casos, e também em outras causas de sangramento retroperitoneal (ruptura esplênica, aneurisma, etc.). O problema não é que "não mudam nada" quando presentes (podem até ter LR+ alto); é que quase nunca estão presentes. Sua AUSÊNCIA praticamente não muda a probabilidade (LR− ≈ 0,99), e esperar por eles atrasa o diagnóstico.',
         cognitiveBias: 'Viés de disponibilidade e apelo estético/memorável de achados visuais raros.'
       },
       {
@@ -1130,9 +1135,10 @@
         defaultPretest: 35.0,
         se: 50.0,
         sp: 62.0,
-        citation: 'D’Arcy & McGee, JAMA Rational Clinical Examination 2000 (PMID 10865306)',
+        dataNote: 'Se/Sp ilustrativos, escolhidos para gerar LR+ ≈ 1,3, compatível com a conclusão da revisão ("pouco ou nenhum valor diagnóstico").',
+        citation: 'D’Arcy & McGee, JAMA 2000;283:3110–7 (Rational Clinical Examination)',
         historicalMyth: 'Manobras de percussão (Tinel) e flexão do punho (Phalen) são tratadas como definidoras da Síndrome do Túnel do Carpo no exame físico.',
-        evidenceReality: 'A revisão sistemática do JAMA (12 estudos comparados à eletroneuromiografia) concluiu que os sinais tradicionais de Tinel e Phalen têm pouco ou nenhum valor diagnóstico isolado, enquanto o diagrama da mão de Katz e a hipoalgesia no território do mediano (LR+ = 3,1) são superiores.',
+        evidenceReality: 'A revisão sistemática do JAMA (12 estudos comparados à eletroneuromiografia) concluiu que Tinel e Phalen têm pouco ou nenhum valor diagnóstico isolado, enquanto o diagrama da mão de Katz (LR 2,4) e a hipoalgesia no território do mediano (LR 3,1) ajudam mais.',
         cognitiveBias: 'Persistência de manobras epônimas apesar de evidência sistemática contrária.'
       },
       {
@@ -1144,51 +1150,54 @@
         defaultPretest: 15.0,
         se: 65.0,
         sp: 77.0,
-        citation: 'JAMA Rational Clinical Examination (Trowbridge et al., 2003)',
+        dataNote: 'Se 65% / Sp 77% foram escolhidos para reproduzir o LR+ combinado de 2,8 da meta-análise. Em meta-análises, o LR combinado não precisa coincidir com o calculado a partir da Se e da Sp combinadas.',
+        citation: 'Trowbridge et al., JAMA 2003;289:80–6 (Rational Clinical Examination)',
         historicalMyth: 'Frequentemente considerado suficiente à beira-leito para confirmar colecistite aguda.',
-        evidenceReality: 'Na revisão sistemática do JAMA Rational Clinical Examination, o Sinal de Murphy apresentou LR+ = 2,8 (IC 95%: 0,8 a 8,6 — cruzando o 1,0!) e LR- = 0,5 (IC 95%: 0,2 a 1,0). Ajuda a compor a suspeita, mas exige confirmação ultrassonográfica.',
-        cognitiveBias: 'Tratar um sinal de impacto moderado (LR+ ~2,8, +18% de probabilidade) como se fosse definitivo.'
+        evidenceReality: 'Na revisão sistemática do JAMA, o Sinal de Murphy teve LR+ = 2,8, mas com IC 95% de 0,8 a 8,6, ou seja, o intervalo inclui o 1,0. Os autores concluem que nenhum achado clínico isolado confirma ou exclui colecistite sem exame adicional (ex.: ultrassom).',
+        cognitiveBias: 'Tratar um sinal de impacto moderado (LR+ ~2,8, cerca de +18 pontos percentuais partindo de 15%) como se fosse definitivo.'
       },
       {
         id: 'fan_rastreio',
         name: 'FAN 1:160 em Check-up Assintomático (Armadilha do Rastreio)',
         condition: 'Lúpus Eritematoso Sistêmico (LES)',
         category: 'context',
-        categoryLabel: '99,7% Falso-Positivo no Rastreio!',
+        categoryLabel: '~99,7% dos Positivos São Alarme Falso',
         defaultPretest: 0.05,
         se: 96.0,
         sp: 86.0,
-        citation: 'Gonzaga, Bacchi & Souza, J. Évid-Based Healthc. 2024;6:e5903; Leuchten et al., 2018',
+        citation: 'Gonzaga, Bacchi & Souza, 2024; Leuchten et al., Arthritis Care Res 2018',
         historicalMyth: '"O FAN deu positivo 1:160 e tem 96% de sensibilidade, então a paciente provavelmente tem Lúpus."',
-        evidenceReality: 'Embora o FAN tenha excelente sensibilidade (96%) e boa especificidade (86%, LR+ = 6,86), a prevalência de LES na população geral é de 50/100.000 (0,05%). Pela Regra de Bayes, o VPP é de apenas 0,34% — ou seja, 99,66% dos resultados positivos são Falsos-Positivos!',
-        cognitiveBias: 'Negligência da taxa-base (Base-Rate Neglect) e confusão entre Sensibilidade P(T+|D+) e VPP P(D+|T+).'
+        evidenceReality: 'O FAN 1:160 tem sensibilidade de ~96% e especificidade de ~86% (LR+ ≈ 6,9; Leuchten et al., 2018). Mas, com prevalência de LES de ~50 por 100.000 (0,05%), o VPP é de apenas ~0,34%: cerca de 997 em cada 1.000 resultados positivos são alarmes falsos.',
+        cognitiveBias: 'Negligência da taxa-base (base-rate neglect) e confusão entre Sensibilidade P(T+|D+) e VPP P(D+|T+).'
       },
       {
         id: 'expansao_toracica',
-        name: 'Assimetria na Expansão Torácica (LR+ = 44,1 | κ = 0,85) em Pré-Teste Baixa',
-        condition: 'Pneumonia / Derrame Pleural',
+        name: 'Expansão Torácica Assimétrica (LR+ 44,1 | κ 0,85) em Pré-Teste Muito Baixo',
+        condition: 'Pneumonia',
         category: 'context',
         categoryLabel: 'Altíssimo LR+ (44,1) e κ = 0,85',
         defaultPretest: 0.1,
         se: 4.3,
         sp: 99.9,
-        citation: 'McGee, Evidence-Based Physical Diagnosis; Diehr et al., 1984 (n=1.819); Cleve Clin J Med 2017;84(12):943',
-        historicalMyth: 'Achar que um sinal com LR+ altíssima (44,1) e concordância interobservador excelente (Kappa = 0,85 — maior que o RX de tórax, κ = 0,38) fecha diagnóstico em qualquer pessoa.',
-        evidenceReality: 'Mesmo com LR+ = 44,1 e κ = 0,85, se o paciente tiver probabilidade pré-teste muito baixa (0,1%, sem sintomas respiratórios agudos), a probabilidade pós-teste sobe para apenas 4,2%! Ou seja, 95,8% ainda não terão pneumonia.',
-        cognitiveBias: 'Ignorar que LR+ multiplica a Odds Pré-Teste: quando a Odds inicial é minúscula (0,001), até multiplicar por 44 mantém a probabilidade baixa.'
+        dataNote: 'A Se de 4,3% vem de um estudo com Sp de 100% citado pela CCJM; usamos Sp 99,9% para evitar divisão por zero (LR+ resultante ≈ 43). O pré-teste de 0,1% é uma extrapolação ilustrativa: o LR foi medido em adultos com tosse aguda.',
+        citation: 'Diehr et al., 1984 (n=1.819); McGee; Shellenberger et al., Cleve Clin J Med 2017;84:943',
+        historicalMyth: 'Achar que um sinal com LR+ altíssimo (44,1) e concordância interobservador excelente (κ = 0,85, maior que a leitura de infiltrado no RX de tórax, κ = 0,38) fecha o diagnóstico em qualquer pessoa.',
+        evidenceReality: 'O LR foi derivado em adultos com tosse aguda (prevalência de pneumonia de 2,6% em Diehr et al.). Nesse contexto, um sinal positivo leva a probabilidade para ~54%. Num pré-teste ilustrativo de 0,1%, o mesmo sinal leva a apenas ~4%. O sinal é específico, mas raro (sensibilidade de ~5%), então sua ausência não exclui pneumonia (LR− ≈ 1).',
+        cognitiveBias: 'Ignorar que o LR+ multiplica a odds pré-teste: quando a odds inicial é minúscula (0,001), mesmo multiplicada por 44 continua pequena.'
       },
       {
         id: 'refluxo_abdominojugular',
-        name: 'Refluxo Abdominojugular Positivo (LR+ = 8,0 | κ = 0,92) em Pré-Teste Baixa',
-        condition: 'Insuficiência Cardíaca (Pressão de Enchimento Elevada)',
+        name: 'Refluxo Abdominojugular Positivo (LR+ 8,0 | κ 0,92) em Pré-Teste Baixo',
+        condition: 'Insuficiência Cardíaca (Pressão de Enchimento do VE Elevada)',
         category: 'context',
         categoryLabel: 'Alto LR+ (8,0) e Kappa Quase Perfeito (0,92)',
         defaultPretest: 0.5,
         se: 72.0,
         sp: 91.0,
-        citation: 'McGee, Evidence-Based Physical Diagnosis 5th ed. (2022); Harrison’s 22nd ed. (2025); Cleve Clin J Med 2017',
-        historicalMyth: 'Por ter concordância interobservador quase perfeita (κ = 0,92, muito superior a B3 com κ = 0,05) e LR+ = 8,0, muitos pensam que sua presença isolada confirma insuficiência cardíaca.',
-        evidenceReality: 'Se pesquisado em paciente de muito baixa probabilidade pré-teste (0,5%, ex.: check-up sem dispneia), a probabilidade pós-teste vai de 0,5% para apenas 3,9% (96,1% de falsos-positivos). Já em paciente com dispneia e pré-teste de 30%, salta para 77,4%!',
+        dataNote: 'A fonte reporta LR+ 8,0 e LR− 0,3; Se 72% / Sp 91% foram escolhidos para reproduzir esses LRs. O pré-teste de 0,5% é ilustrativo.',
+        citation: 'Shellenberger et al., Cleve Clin J Med 2017;84:943 (citando McGee)',
+        historicalMyth: 'Por ter concordância interobservador quase perfeita (κ = 0,92, muito superior à ausculta de B3, κ = 0,18, e de B4, κ = 0,05) e LR+ = 8,0, muitos pensam que sua presença isolada confirma insuficiência cardíaca.',
+        evidenceReality: 'Num cenário ilustrativo de probabilidade muito baixa (0,5%, ex.: check-up sem dispneia), a probabilidade pós-teste vai de 0,5% para apenas ~3,9%. Já num paciente com dispneia e pré-teste de 30%, salta para ~77%.',
         cognitiveBias: 'Confundir alta reprodutibilidade (κ = 0,92) e alto LR+ (8,0) com certeza diagnóstica independente do contexto.'
       },
       {
@@ -1196,14 +1205,14 @@
         name: 'FAN 1:160 em Suspeita Clínica Fundamentada (Pré-Teste 30%)',
         condition: 'Lúpus Eritematoso Sistêmico (LES)',
         category: 'context',
-        categoryLabel: 'Alto Valor Contextual (VPP 74,6% / VPN 98%)',
+        categoryLabel: 'Alto Valor Contextual (VPP ~75% / VPN ~98%)',
         defaultPretest: 30.0,
         se: 96.0,
         sp: 86.0,
-        citation: 'Gonzaga, Bacchi & Souza, J. Évid-Based Healthc. 2024;6:e5903',
+        citation: 'Gonzaga, Bacchi & Souza, 2024; Leuchten et al., 2018',
         historicalMyth: 'Mesmo exame do item anterior, mas agora precedido por anamnese e exame físico criteriosos.',
-        evidenceReality: 'Em mulher jovem com fadiga, artralgia e lesões cutâneas (probabilidade pré-teste estimada em 30%), o mesmo FAN positivo eleva a probabilidade pós-teste (VPP) para 74,6%, e um FAN negativo reduz a chance de LES para 2,0% (VPN = 98,0%).',
-        cognitiveBias: 'Demonstra a tese central de Gonzaga et al. (2024): o valor de um exame é diretamente proporcional à qualidade do raciocínio clínico que motivou sua solicitação.'
+        evidenceReality: 'Em mulher jovem com fadiga, artralgia e lesões cutâneas (probabilidade pré-teste estimada em 30%), o mesmo FAN positivo eleva a probabilidade pós-teste (VPP) para ~74,6%, e um FAN negativo reduz a chance de LES para ~2,0% (VPN ≈ 98%).',
+        cognitiveBias: 'Demonstra a tese central de Gonzaga et al. (2024): o valor de um exame depende diretamente da qualidade do raciocínio clínico que motivou o pedido.'
       }
     ];
 
@@ -1212,16 +1221,16 @@
       {
         id: 'lupus_ana',
         title: 'Caso 1: O Dilema do FAN no Lúpus — Rastreio vs. Suspeita Clínica',
-        source: 'Gonzaga YBM, Bacchi AD, Souza VBP. J. Évid-Based Healthc., 2024;6:e5903',
-        patientSummary: 'Compare dois cenários do mesmo exame laboratorial (FAN título 1:160, Sensibilidade 96%, Especificidade 86%, LR+ = 6,86, LR- = 0,047). Veja por que o raciocínio pré-teste define se o exame salva vidas ou fabrica "overdiagnosis".',
+        source: 'Gonzaga YBM, Bacchi AD, Souza VBP, 2024; Leuchten et al., 2018',
+        patientSummary: 'Compare dois cenários do mesmo exame laboratorial (FAN título 1:160, Sensibilidade ~96%, Especificidade ~86%, LR+ ≈ 6,9, LR− ≈ 0,047). Veja por que o raciocínio pré-teste define se o exame ajuda ou se fabrica "overdiagnosis".',
         testThreshold: 15,
         treatThreshold: 70,
-        initialPretest: 0.05,
+        caveat: 'Os resultados "positivo" e "negativo" são alternativas: aplicar um desmarca o outro.',
         scenarios: [
           {
             label: 'Cenário A: Rastreio Assintomático (Prevalência 0,05%)',
             pretest: 0.05,
-            description: 'Paciente assintomática solicita "bateria completa de exames" em check-up. Prevalência de LES = 50 por 100.000 habitantes (0,05%).'
+            description: 'Paciente assintomática solicita "bateria completa de exames" em check-up. Prevalência de LES ≈ 50 por 100.000 habitantes (0,05%).'
           },
           {
             label: 'Cenário B: Mulher jovem c/ artralgia, fadiga e rash (Pré-teste 30%)',
@@ -1232,127 +1241,147 @@
         steps: [
           {
             id: 'step_ana_pos',
+            group: 'fan',
             name: 'Resultado: FAN Reagente (Título ≥ 1:160)',
-            detail: 'Sensibilidade 96%, Especificidade 86% (Leuchten et al., 2018)',
+            detail: 'Sensibilidade ~96%, Especificidade ~86% → LR+ ≈ 6,9 (Leuchten et al., 2018)',
             lr: 6.857,
-            explanation: 'No Cenário A (pré-teste 0,05%), a probabilidade pós-teste sobe para apenas 0,34% (99,7% de chance de ser Falso-Positivo!). Já no Cenário B (pré-teste 30%), a probabilidade salta para 74,6%, justificando investigação confirmatória específica (anti-dsDNA, anti-Sm, complemento).'
+            explanation: 'No Cenário A (pré-teste 0,05%), a probabilidade pós-teste sobe para apenas ~0,34%: cerca de 997 de cada 1.000 positivos são alarmes falsos. Já no Cenário B (pré-teste 30%), a probabilidade salta para ~74,6%, o que justifica investigação confirmatória específica (anti-dsDNA, anti-Sm, complemento).'
           },
           {
             id: 'step_ana_neg',
-            name: 'Alternativa: Resultado FAN Não-Reagente (-)',
-            detail: 'Razão de Verossimilhança Negativa (LR- = 0,047)',
+            group: 'fan',
+            name: 'Alternativa: Resultado FAN Não-Reagente (−)',
+            detail: 'LR− = (1 − 0,96) / 0,86 ≈ 0,047',
             lr: 0.0465,
-            explanation: 'No Cenário B (pré-teste 30%), um FAN negativo derruba a probabilidade de Lúpus de 30% para 2,0% (VPN = 98,0%), permitindo descartar LES com segurança e investigar outros diagnósticos.'
+            explanation: 'No Cenário B (pré-teste 30%), um FAN negativo derruba a probabilidade de Lúpus de 30% para ~2,0% (VPN ≈ 98%), o que permite considerar LES improvável e investigar outros diagnósticos.'
           }
         ]
       },
       {
         id: 'meningitis_ed',
         title: 'Caso 2: Suspeita de Meningite no Pronto-Socorro',
-        source: 'de Alencar et al., BMJ EBM 2025; Nakao et al., Am J Emerg Med 2014 (n=230)',
-        patientSummary: 'Paciente adulto chega ao departamento de emergência com cefaleia aguda e febre. Na coorte prospectiva de Nakao et al. (2014), 20% (47/230) dos pacientes submetidos à punção lombar apresentavam pleocitose no líquor. O que acontece quando você testa os famosos sinais meníngeos?',
+        source: 'Nakao et al., Am J Emerg Med 2014 (n=230); de Alencar et al., BMJ EBM',
+        patientSummary: 'Paciente adulto, lúcido, chega ao pronto-socorro com cefaleia e febre. Na coorte prospectiva de Nakao et al. (2014), 20% (47/230) dos adultos submetidos à punção lombar tinham pleocitose no líquor. O que acontece quando você pesquisa os famosos sinais meníngeos?',
         testThreshold: 5,
         treatThreshold: 60,
-        initialPretest: 20.0,
+        caveat: '⚠️ Multiplicar LRs em sequência só é válido se os achados forem independentes entre si. Brudzinski, Kernig e jolt medem a mesma coisa (irritação meníngea), então essa multiplicação é uma simplificação. Aqui o efeito é desprezível porque todos os LRs estão perto de 1, mas com sinais mais fortes o erro pode ser grande. Além disso, os LRs vêm de estimativas com intervalos de confiança largos (~1 paciente em 47 com Brudzinski/Kernig).',
         scenarios: [
           {
             label: 'Coorte de Emergência (Pré-teste = 20%)',
             pretest: 20.0,
-            description: 'Prevalência real de pleocitose (≥ 5 células/campo) nos 230 adultos avaliados com punção lombar em 2 prontos-socorros acadêmicos.'
+            description: 'Prevalência de pleocitose (≥ 5 células) nos 230 adultos avaliados com punção lombar em 2 prontos-socorros acadêmicos.'
           }
         ],
         steps: [
           {
             id: 'step_brudzinski_neg',
-            name: '1. Sinal de Brudzinski AUSENTE (-)',
-            detail: 'Se = 2%, Sp = 98% → LR- = (1 - 0,02) / 0,98 = 1,00',
+            name: '1. Sinal de Brudzinski AUSENTE (−)',
+            detail: 'Se = 2%, Sp = 98% → LR− = (1 − 0,02) / 0,98 = 1,00',
             lr: 1.00,
-            explanation: 'Impacto ZERO (20,0% → 20,0%). Como o Sinal de Brudzinski só aparece em 2% dos pacientes com meningite, sua ausência não reduz em absolutamente nada o risco.'
+            explanation: 'Impacto praticamente nulo (20% → 20%). Como o sinal só apareceu em ~2% dos pacientes com meningite, sua ausência não reduz o risco.'
           },
           {
             id: 'step_kernig_neg',
-            name: '2. Sinal de Kernig AUSENTE (-)',
-            detail: 'Se = 2%, Sp = 97% → LR- = 0,98 / 0,97 = 1,01',
+            name: '2. Sinal de Kernig AUSENTE (−)',
+            detail: 'Se = 2%, Sp = 97% → LR− = 0,98 / 0,97 ≈ 1,01',
             lr: 1.01,
-            explanation: 'A probabilidade permanece em ~20,2%. Descartar meningite porque "Brudzinski e Kernig são negativos" é um erro grave induzido pela semiologia romantizada.'
+            explanation: 'A probabilidade permanece em ~20%. Descartar meningite porque "Brudzinski e Kernig são negativos" é um erro induzido pela semiologia romantizada.'
           },
           {
             id: 'step_jolt_neg',
-            name: '3. Jolt Accentuation of Headache AUSENTE (-)',
-            detail: 'Se = 21%, Sp = 82% → LR- = 0,79 / 0,82 = 0,96',
+            name: '3. Jolt Accentuation of Headache AUSENTE (−)',
+            detail: 'Se = 21%, Sp = 82% → LR− = 0,79 / 0,82 ≈ 0,96',
             lr: 0.963,
-            explanation: 'Mesmo com a manobra de Jolt Accentuation negativa, a probabilidade continua em ~19,5% — muito acima do limiar para realizar a punção lombar!'
+            explanation: 'Mesmo com a manobra de jolt negativa, a probabilidade continua em ~19,5%, muito acima de um limiar razoável para realizar a punção lombar.'
           }
         ]
       },
       {
         id: 'tamponade_beck',
-        title: 'Caso 3: Choque na Emergência e a Ilusão da Tríade de Beck',
-        source: 'de Alencar et al., BMJ EBM 2025; Roy et al., JAMA 2007; Stolz et al., 2017',
-        patientSummary: 'Paciente chega em choque. A tradição ensina a procurar a Tríade de Beck (1935): hipotensão, bulhas abafadas e estase jugular. Mas veja o que ocorre quando testamos as evidências reais e a armadilha do choque cardiogênico:',
+        title: 'Caso 3: Derrame Pericárdico, a Ilusão da Tríade de Beck e o Pulso Paradoxal',
+        source: 'Roy et al., JAMA 2007; Stolz et al., World J Emerg Med 2017',
+        patientSummary: 'Paciente com dispneia e taquicardia, com derrame pericárdico visto no ultrassom à beira-leito (POCUS). A pergunta é: há tamponamento? A tradição manda procurar a Tríade de Beck (1935): hipotensão, bulhas abafadas e estase jugular. A revisão do JAMA mostra que o achado com dado útil é outro.',
         testThreshold: 10,
         treatThreshold: 75,
-        initialPretest: 25.0,
+        caveat: 'O pré-teste de 25% e o LR do passo 1 são ilustrativos (Roy et al. não reportam especificidades para hipotensão nem para bulhas abafadas). Os LRs do pulso paradoxal vêm de 1 estudo citado por Roy et al. Os passos 2 e 3 são alternativas: aplicar um desmarca o outro.',
         scenarios: [
           {
-            label: 'Suspeita de Tamponamento em Derrame Pericárdico (25%)',
+            label: 'Derrame pericárdico conhecido, suspeita de tamponamento (25%, ilustrativo)',
             pretest: 25.0,
-            description: 'Paciente no pronto-socorro com dispneia e instabilidade hemodinâmica.'
+            description: 'Paciente no pronto-socorro com dispneia e derrame pericárdico ao POCUS.'
           }
         ],
         steps: [
           {
             id: 'step_beck_absent',
-            name: '1. Ausência de Hipotensão e de Bulhas Abafadas',
-            detail: 'Sensibilidade da hipotensão = 26%; Sensibilidade de bulhas abafadas = 28% (Roy et al., JAMA 2007)',
-            lr: 0.85,
-            explanation: 'Mais de 70% dos pacientes com tamponamento cardíaco não apresentam hipotensão ou bulhas abafadas na apresentação inicial. No estudo de Stolz et al. (2017), a Tríade de Beck completa teve 0% de sensibilidade!'
+            name: '1. Pressão arterial normal e bulhas audíveis (Beck "negativa")',
+            detail: 'Sensibilidade da hipotensão = 26%; das bulhas abafadas = 28% (Roy et al., 2007). LR− ilustrativo ≈ 0,87',
+            lr: 0.87,
+            explanation: 'Mais de 70% dos pacientes com tamponamento não têm hipotensão nem bulhas abafadas, e no estudo de Stolz et al. (2017) nenhum paciente com derrame tinha a tríade completa. A ausência da tríade quase não muda a probabilidade.'
           },
           {
-            id: 'step_jvd_present',
-            name: '2. Estase Jugular Presente (+)',
-            detail: 'Sensibilidade = 76% (IC 95%: 62–90%), mas também ocorre no choque cardiogênico e TEP',
-            lr: 1.9,
-            explanation: 'Eleva a suspeita, mas como de Alencar et al. (2025) alertam, no choque cardiogênico há estase jugular + hipotensão + ausculta difícil, induzindo viés de representatividade. O padrão-ouro imediato à beira-leito é o POCUS (ecocardiograma point-of-care), não a tríade histórica.'
+            id: 'step_pulsus_pos',
+            group: 'pulsus',
+            name: '2. Pulso paradoxal > 10 mmHg (+)',
+            detail: 'LR+ = 3,3 (IC 95% 1,8–6,3), 1 estudo citado por Roy et al. (2007)',
+            lr: 3.3,
+            explanation: 'Em paciente com derrame, pulso paradoxal > 10 mmHg aumenta a chance de tamponamento. Mesmo assim, a confirmação exige avaliação adicional (ecocardiograma com sinais de colapso de câmaras).'
+          },
+          {
+            id: 'step_pulsus_neg',
+            group: 'pulsus',
+            name: '3. Alternativa: Pulso paradoxal ≤ 10 mmHg (−)',
+            detail: 'LR− = 0,03 (IC 95% 0,01–0,24), 1 estudo citado por Roy et al. (2007)',
+            lr: 0.03,
+            explanation: 'Um pulso paradoxal ≤ 10 mmHg reduz muito a probabilidade de tamponamento. Ironicamente, esse é um achado clássico muitas vezes esquecido em favor da tríade de Beck.'
           }
         ]
       },
       {
         id: 'stewardship_uti',
-        title: 'Caso 4: Bacteriúria Assintomática, Viés de Ação e Efeito de Espectro',
-        source: 'Vaughn & Morgan, J Hosp Med 2024; Leeflang et al., J Clin Epidemiol 2009; Lachs et al., 1992',
-        patientSummary: 'Por que pedir exame de urina "de rotina" em pacientes internados sem sintomas urinários gera prescrição desnecessária de antibióticos? E como a prevalência altera a própria sensibilidade e especificidade da fita reagente (dipstick)?',
+        title: 'Caso 4: Fita Urinária, Efeito de Espectro e Por Que Não Pedir o Exame',
+        source: 'Lachs et al., Ann Intern Med 1992; Leeflang et al., J Clin Epidemiol 2009; Vaughn et al., JAMA Intern Med 2023',
+        patientSummary: 'Duas lições. (1) Efeito de espectro: a mesma fita reagente (esterase leucocitária ou nitrito) tem desempenho diferente conforme o quadro clínico do paciente. Em Lachs et al. (1992), o padrão-ouro foi a urocultura (bacteriúria), não a "infecção clínica". (2) Diagnostic stewardship: em quem não tem sintomas urinários, uma cultura positiva costuma ser bacteriúria assintomática real, que na maioria das situações não deve ser tratada.',
         testThreshold: 15,
         treatThreshold: 65,
-        initialPretest: 2.0,
+        caveat: 'Os pré-testes de 5% e 60% são ilustrativos. Em Lachs et al., os grupos foram definidos pela probabilidade estimada pelo clínico (≤ 50% vs. > 50%), não por uma prevalência fixa. As especificidades (78% e 42%) seguem a forma como Leeflang et al. (2009) citam o estudo.',
         scenarios: [
           {
-            label: 'Subgrupo Sem Sintomas Típicos / Baixa Prevalência (2%)',
-            pretest: 2.0,
-            description: 'Paciente idoso hospitalizado sem disúria, febre ou dor lombar. No estudo de Lachs et al. (1992) citado por Leeflang et al. (2009), no grupo de baixa probabilidade pré-teste a fita reagente teve Se = 56% e Sp = 78% (LR+ = 2,55).'
+            label: 'Baixa suspeita clínica (pré-teste ilustrativo 5%)',
+            pretest: 5.0,
+            description: 'Paciente sem disúria, febre ou dor lombar. No grupo de baixa suspeita de Lachs et al., a fita teve Se 56% e Sp ~78% (LR+ ≈ 2,5).'
           },
           {
-            label: 'Subgrupo Com Alta Suspeita Clínica (Prevalência 50%)',
-            pretest: 50.0,
-            description: 'Paciente com disúria aguda e polaciúria intensa. No grupo de alta probabilidade pré-teste (Lachs et al., 1992), a sensibilidade subiu para 92% e a especificidade caiu para 42% (efeito de espectro).'
+            label: 'Alta suspeita clínica (pré-teste ilustrativo 60%)',
+            pretest: 60.0,
+            description: 'Paciente com disúria aguda e polaciúria. No grupo de alta suspeita, a sensibilidade subiu para 92% e a especificidade caiu para ~42% (LR+ ≈ 1,6; LR− ≈ 0,19).'
           }
         ],
         steps: [
           {
             id: 'step_dipstick_pos',
-            name: '1. Fita Reagente Urinária (Dipstick) Positiva (+)',
-            detail: 'No grupo de baixa suspeita (Lachs et al., 1992): Se 56%, Sp 78% → LR+ = 2,55',
-            lr: 2.55,
-            explanation: 'Com pré-teste de 2%, um dipstick positivo eleva a probabilidade de infecção clínica real para apenas ~5%! Porém, como explicam Vaughn & Morgan (2024), um resultado positivo dispara um poderoso "Viés de Ação" (Action Bias): é psicologicamente muito difícil ignorar o exame positivo, levando ao uso indevido de antibióticos.'
+            group: 'dipstick',
+            name: '1. Fita Reagente Urinária Positiva (+)',
+            detailByScenario: [
+              'Grupo de baixa suspeita: Se 56%, Sp ~78% → LR+ ≈ 2,5',
+              'Grupo de alta suspeita: Se 92%, Sp ~42% → LR+ ≈ 1,6'
+            ],
+            lrByScenario: [2.545, 1.586],
+            explanation: 'Repare que o LR+ muda com o grupo (efeito de espectro): a fita é mais sensível e menos específica nos pacientes muito sintomáticos. Na baixa suspeita, um resultado positivo leva a probabilidade de bacteriúria de 5% para ~12%. Como explicam Vaughn & Morgan (2024), um resultado positivo dispara um forte viés de ação: é psicologicamente difícil não tratar.'
           },
           {
-            id: 'step_stewardship',
-            name: '2. Intervenção de Diagnostic Stewardship (Pré-Analítica)',
-            detail: 'Não solicitar urocultura/dipstick em assintomáticos (estudo em 46 hospitais, JAMA Intern Med)',
-            lr: 1.0,
-            explanation: 'Nos 46 hospitais analisados por Vaughn & Morgan (2024), quase 100% da redução no uso inadequado de antibióticos para bacteriúria assintomática veio de evitar a coleta do exame na fase pré-analítica!'
+            id: 'step_dipstick_neg',
+            group: 'dipstick',
+            name: '2. Alternativa: Fita Reagente Negativa (−)',
+            detailByScenario: [
+              'Grupo de baixa suspeita: LR− = 0,44 / 0,78 ≈ 0,56',
+              'Grupo de alta suspeita: LR− = 0,08 / 0,42 ≈ 0,19'
+            ],
+            lrByScenario: [0.564, 0.190],
+            explanation: 'Na alta suspeita, uma fita negativa reduz bastante a probabilidade (LR− ≈ 0,19). Na baixa suspeita, ela muda pouco (LR− ≈ 0,56). O mesmo exame tem "poder" diferente conforme o paciente.'
           }
-        ]
+        ],
+        lesson: 'Diagnostic stewardship na prática: num estudo com 46 hospitais de Michigan (Vaughn et al., JAMA Intern Med 2023), o uso de antibiótico relacionado à bacteriúria assintomática caiu de 29,1% para 17,1%, associado principalmente à redução de uroculturas desnecessárias. A proporção de pacientes com bacteriúria assintomática que recebiam antibiótico mudou pouco (82% → 76%). Moral: a forma mais eficaz de não tratar um resultado positivo irrelevante é não pedir o exame sem indicação.'
       }
     ];
 
@@ -1400,10 +1429,40 @@
       return postProb * 100;
     }
 
+    // Number formatting in pt-BR (decimal comma)
+    function fmt(val, digits) {
+      return Number(val).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
     function formatPct(val) {
-      if (val < 0.1) return val.toFixed(2) + '%';
-      if (val < 1 || val > 99) return val.toFixed(2) + '%';
-      return val.toFixed(1) + '%';
+      if (val < 0.1) return fmt(val, 3) + '%';
+      if (val < 1 || val > 99) return fmt(val, 2) + '%';
+      return fmt(val, 1) + '%';
+    }
+
+    function formatInt(val) {
+      return Math.round(val).toLocaleString('pt-BR');
+    }
+
+    // Pre-test slider uses a log-odds scale so that screening values (0,01%–1%) are reachable
+    function pretestToSlider(pPct) {
+      const p = Math.min(99.5, Math.max(0.01, pPct)) / 100;
+      return Math.log10(p / (1 - p));
+    }
+
+    function sliderToPretest(v) {
+      const odds = Math.pow(10, v);
+      const pct = 100 * odds / (1 + odds);
+      // round to a readable precision
+      if (pct < 1) return Math.round(pct * 100) / 100;
+      if (pct < 10) return Math.round(pct * 10) / 10;
+      return Math.round(pct * 2) / 2;
+    }
+
+    function syncSimSliders() {
+      document.getElementById('sim-pretest-slider').value = pretestToSlider(state.simPretest);
+      document.getElementById('sim-se-slider').value = state.simSe;
+      document.getElementById('sim-sp-slider').value = state.simSp;
     }
 
     // ==========================================
@@ -1421,13 +1480,13 @@
         btnClinical.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white';
         badge.textContent = 'Modo Intuitivo (Geral & Estudantes)';
         badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300';
-        desc.textContent = 'Explicações diretas sem jargão pesado, usando exemplos visuais de 1.000 pessoas para mostrar por que nenhum sinal ou exame fecha diagnóstico sozinho.';
+        desc.textContent = 'Explicações diretas sem jargão pesado, usando exemplos com grupos de pessoas para mostrar por que nenhum sinal ou exame fecha diagnóstico sozinho.';
       } else {
         btnClinical.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-indigo-500 text-white shadow';
         btnIntuitive.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white';
         badge.textContent = 'Modo Clínico & Epidemiológico (Médicos)';
         badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300';
-        desc.textContent = 'Exibição completa de Odds Pré/Pós-Teste, intervalos de confiança (IC 95%), estatística Kappa interobservador, efeito de espectro (Leeflang et al.) e Diagnostic Stewardship.';
+        desc.textContent = 'Linguagem técnica (probabilidade condicional, fórmula de Bayes) e exibição dos vieses cognitivos associados a cada sinal na Seção 3.';
       }
 
       selectReasoningPath(state.reasoningPath);
@@ -1484,7 +1543,7 @@
               : 'No estudo de validação diagnóstica, parte-se de indivíduos sabidamente doentes pelo padrão-ouro (<span class="font-mono-num">D+</span>) para medir a proporção de testes positivos (<span class="font-mono-num">P(T+|D+)</span>). É uma probabilidade direta (dedutiva), que não responde à dúvida clínica real diante de um paciente com status desconhecido.'}
           </p>
           <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-xs font-mono-num text-slate-300">
-            Pergunta respondida: "Se o paciente já tem a doença, qual a chance do sinal estar presente?"
+            Pergunta respondida: "Se o paciente já tem a doença, qual a chance de o sinal estar presente?"
           </div>
         `;
       } else {
@@ -1497,7 +1556,7 @@
           </div>
           <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
             ${state.audienceMode === 'intuitive'
-              ? 'Na vida real, o paciente chega com o exame positivo e pergunta: <strong>"Doutor, eu tenho a doença?"</strong>. Se a doença é rara (5 em 10.000 pessoas) e o exame erra em 14% dos saudáveis, para cada 1 doente verdadeiro haverá <strong>291 alarmes falsos</strong>! Sua chance real de estar doente é de apenas <strong>0,34%</strong>.'
+              ? 'Na vida real, o paciente chega com o exame positivo e pergunta: <strong>"Doutor, eu tenho a doença?"</strong>. Se a doença é rara (5 em 10.000 pessoas) e o exame dá positivo em 14% de quem <em>não</em> tem a doença, então em 10.000 pessoas haverá ~5 positivos verdadeiros e ~1.400 alarmes falsos, ou seja, <strong>~290 alarmes falsos para cada doente</strong>. A chance real de estar doente é de apenas <strong>~0,34%</strong>.'
               : 'Na prática clínica, raciocinamos no sentido inverso (indutivo / probabilidade reversa): dado o efeito observado (<span class="font-mono-num">T+</span>), qual a probabilidade da causa (<span class="font-mono-num">D+</span>)? Pela Regra de Bayes: <span class="font-mono-num">P(D+|T+) = [P(D+) × Se] / [P(D+) × Se + (1 - P(D+)) × (1 - Sp)]</span>.'}
           </p>
           <div class="p-2.5 rounded-lg bg-slate-950/80 border border-emerald-500/30 text-xs font-mono-num text-emerald-300">
@@ -1519,8 +1578,8 @@
       state.trapSe = se;
       state.trapSp = sp;
 
-      document.getElementById('trap-se-val').textContent = se + '%';
-      document.getElementById('trap-sp-val').textContent = sp + '%';
+      document.getElementById('trap-se-val').textContent = fmt(se, 0) + '%';
+      document.getElementById('trap-sp-val').textContent = fmt(sp, 0) + '%';
 
       const sum = se + sp;
       const lrPos = calcLRPos(se, sp);
@@ -1533,22 +1592,23 @@
       const boxEl = document.getElementById('trap-result-box');
       const textEl = document.getElementById('trap-explanation-text');
 
-      sumEl.textContent = sum + '%';
-      lrPosEl.textContent = lrPos.toFixed(2);
-      lrNegEl.textContent = lrNeg.toFixed(2);
+      sumEl.textContent = fmt(sum, 0) + '%';
+      lrPosEl.textContent = fmt(lrPos, 2);
+      lrNegEl.textContent = fmt(lrNeg, 2);
 
-      if (Math.abs(sum - 100) <= 1) {
+      // Classify by the likelihood ratios themselves (a 1-point change in Se+Sp can move LR+ a lot when Se is small)
+      if (Math.abs(lrPos - 1) < 0.1 && Math.abs(lrNeg - 1) < 0.1) {
         boxEl.className = 'glass-card-subtle rounded-xl p-4 space-y-2 border border-amber-500/50';
         sumEl.className = 'text-base font-bold font-mono-num text-amber-300';
-        textEl.innerHTML = `<strong class="text-amber-300">Sinal 100% Inútil (LR+ = 1,00):</strong> O sinal aparece em <strong>${se}% dos doentes</strong>, mas também aparece em <strong>${fpr}% dos indivíduos saudáveis</strong> (100% - ${sp}%). Como a frequência é idêntica nos dois grupos, encontrar esse sinal não muda a probabilidade da doença nem em 0,1%!`;
-      } else if (sum < 100) {
+        textEl.innerHTML = `<strong class="text-amber-300">Sinal sem poder discriminativo (LR ≈ 1):</strong> O sinal aparece em <strong>${fmt(se, 0)}% de quem tem a doença</strong> e em <strong>${fmt(fpr, 0)}% de quem não tem</strong> (100% − ${fmt(sp, 0)}%). Como a frequência é praticamente igual nos dois grupos, encontrar (ou não encontrar) esse sinal quase não muda a probabilidade da doença.`;
+      } else if (lrPos < 1) {
         boxEl.className = 'glass-card-subtle rounded-xl p-4 space-y-2 border border-rose-500/50';
         sumEl.className = 'text-base font-bold font-mono-num text-rose-400';
-        textEl.innerHTML = `<strong class="text-rose-300">Efeito Paradoxal (Se + Sp = ${sum}% &lt; 100%):</strong> O sinal ocorre mais em pessoas <em>sem</em> a doença (${fpr}% de falsos-positivos) do que em quem <em>tem</em> a doença (${se}% de sensibilidade)! Como <span class="font-mono-num">LR+ = ${lrPos.toFixed(2)} &lt; 1,0</span>, a presença do sinal paradoxalmente <strong>reduz</strong> a probabilidade da doença (de Alencar et al., 2025).`;
+        textEl.innerHTML = `<strong class="text-rose-300">Se + Sp = ${fmt(sum, 0)}% &lt; 100%:</strong> Nestes números, o sinal ocorre mais em quem <em>não</em> tem a doença (${fmt(fpr, 0)}%) do que em quem tem (${fmt(se, 0)}%), então <span class="font-mono-num">LR+ = ${fmt(lrPos, 2)} &lt; 1</span>: matematicamente, a presença do sinal <strong>reduziria</strong> a probabilidade. <em class="text-slate-400">Cuidado: em estudos pequenos (como os de sinais meníngeos, com ~47 doentes), esse resultado costuma estar dentro da margem de erro. Isso significa "o sinal não ajudou", não "o sinal engana".</em>`;
       } else {
         boxEl.className = 'glass-card-subtle rounded-xl p-4 space-y-2 border border-emerald-500/50';
         sumEl.className = 'text-base font-bold font-mono-num text-emerald-400';
-        textEl.innerHTML = `<strong class="text-emerald-300">Sinal Informativo (Se + Sp = ${sum}% &gt; 100%):</strong> O sinal ocorre em <strong>${se}% dos doentes</strong> contra apenas <strong>${fpr}% dos saudáveis</strong>, gerando <span class="font-mono-num">LR+ = ${lrPos.toFixed(2)}</span> (multiplica a chance da doença quando presente) e <span class="font-mono-num">LR- = ${lrNeg.toFixed(2)}</span> (reduz a chance quando ausente).`;
+        textEl.innerHTML = `<strong class="text-emerald-300">Sinal Informativo (Se + Sp = ${fmt(sum, 0)}% &gt; 100%):</strong> O sinal ocorre em <strong>${fmt(se, 0)}% de quem tem a doença</strong> contra <strong>${fmt(fpr, 0)}% de quem não tem</strong>, gerando <span class="font-mono-num">LR+ = ${fmt(lrPos, 2)}</span> (multiplica a chance da doença quando presente) e <span class="font-mono-num">LR− = ${fmt(lrNeg, 2)}</span> (reduz a chance quando ausente).`;
       }
     }
 
@@ -1556,12 +1616,10 @@
       state.simPresetId = 'custom';
       state.simSe = se;
       state.simSp = sp;
-      state.simPretest = 30.0;
-      state.simOutcome = targetLR < 1.0 ? 'negative' : 'positive';
+      state.simPretest = 50.0;
       document.getElementById('sim-preset-select').value = 'custom';
-      document.getElementById('sim-pretest-slider').value = state.simPretest;
-      document.getElementById('sim-se-slider').value = state.simSe;
-      document.getElementById('sim-sp-slider').value = state.simSp;
+      syncSimSliders();
+      setSimTestOutcome(targetLR < 1.0 ? 'negative' : 'positive');
       switchSection('simulador');
     }
 
@@ -1581,14 +1639,13 @@
 
     function handlePresetSelect(presetId) {
       state.simPresetId = presetId;
+      document.getElementById('sim-preset-select').value = presetId;
       const found = CLINICAL_SIGNS_DB.find(item => item.id === presetId);
       if (found) {
         state.simPretest = found.defaultPretest;
         state.simSe = found.se;
         state.simSp = found.sp;
-        document.getElementById('sim-pretest-slider').value = state.simPretest;
-        document.getElementById('sim-se-slider').value = state.simSe;
-        document.getElementById('sim-sp-slider').value = state.simSp;
+        syncSimSliders();
       }
       updateSimulatorUI();
     }
@@ -1609,16 +1666,25 @@
 
     function setQuickPretest(val) {
       state.simPretest = val;
-      document.getElementById('sim-pretest-slider').value = val;
+      syncSimSliders();
       updateSimulatorUI();
     }
 
-    function onSimSliderChange() {
-      state.simPretest = parseFloat(document.getElementById('sim-pretest-slider').value);
-      state.simSe = parseFloat(document.getElementById('sim-se-slider').value);
-      state.simSp = parseFloat(document.getElementById('sim-sp-slider').value);
-      state.simPresetId = 'custom';
-      document.getElementById('sim-preset-select').value = 'custom';
+    // Read only the slider that moved, so values that a slider cannot represent exactly
+    // (e.g. a preset's Sp of 99,9%) are not silently overwritten.
+    function onSimSliderChange(which) {
+      if (which === 'pre') {
+        state.simPretest = sliderToPretest(parseFloat(document.getElementById('sim-pretest-slider').value));
+      } else if (which === 'se') {
+        state.simSe = parseFloat(document.getElementById('sim-se-slider').value);
+      } else if (which === 'sp') {
+        state.simSp = parseFloat(document.getElementById('sim-sp-slider').value);
+      }
+      // Changing only the pre-test probability keeps the chosen sign; changing Se/Sp makes it a custom test
+      if (which !== 'pre') {
+        state.simPresetId = 'custom';
+        document.getElementById('sim-preset-select').value = 'custom';
+      }
       updateSimulatorUI();
     }
 
@@ -1649,29 +1715,30 @@
           : (preset.category === 'romantic'
               ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30'
               : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30');
-        noteEl.textContent = preset.evidenceReality;
+        noteEl.innerHTML = preset.evidenceReality +
+          (preset.dataNote ? `<span class="block mt-1.5 text-amber-200/90"><strong>Nota sobre os dados:</strong> ${preset.dataNote}</span>` : '');
         citeEl.textContent = preset.citation;
       } else {
         titleEl.textContent = 'Simulação Personalizada';
-        badgeEl.textContent = `Se ${se.toFixed(1)}% | Sp ${sp.toFixed(1)}%`;
+        badgeEl.textContent = `Se ${fmt(se, 1)}% | Sp ${fmt(sp, 1)}%`;
         badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30';
-        noteEl.textContent = 'Ajuste livremente a Probabilidade Pré-Teste, Sensibilidade e Especificidade para testar qualquer manobra semiológica ou exame complementar.';
+        noteEl.textContent = 'Ajuste livremente a Probabilidade Pré-Teste, a Sensibilidade e a Especificidade para testar qualquer manobra semiológica ou exame complementar.';
         citeEl.textContent = 'Cálculo exato via Teorema de Bayes';
       }
 
       // Readouts
       document.getElementById('sim-pretest-readout').textContent = formatPct(pre);
-      document.getElementById('sim-se-readout').textContent = se.toFixed(1) + '%';
-      document.getElementById('sim-sp-readout').textContent = sp.toFixed(1) + '%';
-      document.getElementById('sim-fpr-readout').textContent = fpr.toFixed(1) + '%';
+      document.getElementById('sim-se-readout').textContent = fmt(se, 1) + '%';
+      document.getElementById('sim-sp-readout').textContent = fmt(sp, 1) + '%';
+      document.getElementById('sim-fpr-readout').textContent = fmt(fpr, 1) + '%';
 
-      document.getElementById('sim-lrpos-val').textContent = lrPos.toFixed(2);
-      document.getElementById('sim-lrneg-val').textContent = lrNeg.toFixed(2);
+      document.getElementById('sim-lrpos-val').textContent = fmt(lrPos, 2);
+      document.getElementById('sim-lrneg-val').textContent = fmt(lrNeg, 2);
 
       // Utility chip
       const chipEl = document.getElementById('sim-lr-utility-chip');
       if (Math.abs(lrPos - 1.0) < 0.15 && Math.abs(lrNeg - 1.0) < 0.15) {
-        chipEl.textContent = 'Sinal Inútil (LR ≈ 1,0)';
+        chipEl.textContent = 'Pouco Útil (LR ≈ 1)';
         chipEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300';
       } else if (lrPos >= 5 || lrNeg <= 0.2) {
         chipEl.textContent = 'Alta Utilidade Diagnóstica';
@@ -1686,24 +1753,26 @@
       const activePost = state.simOutcome === 'positive' ? postPos : postNeg;
       const preOdds = (pre / 100) / (1 - (pre / 100));
       const postOdds = preOdds * activeLR;
+      const oneIn = preOdds > 0 ? Math.round(1 / preOdds) : 0;
       document.getElementById('sim-odds-pipeline').innerHTML = `
         <div><strong>Equação via Odds (${state.simOutcome === 'positive' ? 'Sinal Presente' : 'Sinal Ausente'}):</strong></div>
-        <div>Odds Pré = ${pre.toFixed(2)}% / ${(100 - pre).toFixed(2)}% = <span class="text-sky-300">${preOdds.toFixed(4)}</span></div>
-        <div>Odds Pós = ${preOdds.toFixed(4)} × LR (${activeLR.toFixed(2)}) = <span class="text-emerald-300">${postOdds.toFixed(4)}</span></div>
-        <div>Prob. Pós-Teste = Odds Pós / (1 + Odds Pós) = <strong class="text-white">${formatPct(activePost)}</strong></div>
+        <div class="text-slate-400 font-sans">Odds = chance a favor ÷ chance contra. Ex.: 20% vira 20 ÷ 80 = 0,25 (“1 para 4”).</div>
+        <div>Odds Pré = ${formatPct(pre)} ÷ ${formatPct(100 - pre)} = <span class="text-sky-300">${fmt(preOdds, 4)}</span>${preOdds < 1 && oneIn > 1 ? ` (≈ 1 para ${formatInt(oneIn - 1)})` : ''}</div>
+        <div>Odds Pós = ${fmt(preOdds, 4)} × LR (${fmt(activeLR, 2)}) = <span class="text-emerald-300">${fmt(postOdds, 4)}</span></div>
+        <div>Prob. Pós-Teste = Odds Pós ÷ (1 + Odds Pós) = <strong class="text-white">${formatPct(activePost)}</strong></div>
       `;
 
       // KPIs & Delta
       document.getElementById('sim-kpi-pre').textContent = formatPct(pre);
       document.getElementById('sim-kpi-post-pos').textContent = formatPct(postPos);
-      document.getElementById('sim-kpi-fp-prob').textContent = `Chance de Falso-Positivo: ${formatPct(100 - postPos)}`;
+      document.getElementById('sim-kpi-fp-prob').textContent = `Positivos que são alarme falso: ${formatPct(100 - postPos)}`;
       document.getElementById('sim-kpi-post-neg').textContent = formatPct(postNeg);
-      document.getElementById('sim-kpi-npv').textContent = `VPN (Certeza de ausência): ${formatPct(npv)}`;
+      document.getElementById('sim-kpi-npv').textContent = `VPN (negativos que estão corretos): ${formatPct(npv)}`;
 
       const delta = activePost - pre;
       const deltaSign = delta >= 0 ? '+' : '';
       const deltaBadge = document.getElementById('sim-shift-delta-badge');
-      deltaBadge.textContent = `Deslocamento (${state.simOutcome === 'positive' ? 'Positivo' : 'Negativo'}): ${deltaSign}${delta.toFixed(1)} pontos percentuais`;
+      deltaBadge.textContent = `Deslocamento (${state.simOutcome === 'positive' ? 'Positivo' : 'Negativo'}): ${deltaSign}${fmt(delta, 1)} pontos percentuais`;
       deltaBadge.className = Math.abs(delta) < 2
         ? 'px-2.5 py-1 rounded-full text-xs font-mono-num font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30'
         : (delta > 0
@@ -1720,15 +1789,17 @@
 
       // Clinical verdict text
       const verdictEl = document.getElementById('sim-clinical-verdict');
-      if (Math.abs(delta) < 1.5) {
-        verdictEl.innerHTML = `<strong class="text-amber-300">Interpretação:</strong> Com ${state.simOutcome === 'positive' ? 'o sinal presente' : 'o sinal ausente'}, a probabilidade vai de <strong>${formatPct(pre)}</strong> para <strong>${formatPct(activePost)}</strong>. Na prática, esse achado não move a agulha diagnóstica — confiar nele isoladamente é cair na armadilha da semiologia romantizada.`;
+      // A shift is "negligible" relative to where we started: 1.5 points absolute, or < 20% relative change for tiny pre-tests
+      const negligible = Math.abs(delta) < 1.5 && Math.abs(activeLR - 1) < 0.2;
+      if (negligible) {
+        verdictEl.innerHTML = `<strong class="text-amber-300">Interpretação:</strong> Com ${state.simOutcome === 'positive' ? 'o sinal presente' : 'o sinal ausente'}, a probabilidade vai de <strong>${formatPct(pre)}</strong> para <strong>${formatPct(activePost)}</strong>. Na prática, esse achado não move a agulha diagnóstica, e confiar nele isoladamente é cair na armadilha da semiologia romantizada.`;
       } else if (state.simOutcome === 'positive' && postPos < 25) {
-        verdictEl.innerHTML = `<strong class="text-rose-300">Alerta de Falso-Positivo:</strong> Mesmo com o resultado <strong>POSITIVO</strong>, a probabilidade real da doença é de apenas <strong>${formatPct(postPos)}</strong> (há <strong>${formatPct(100 - postPos)}</strong> de chance de ser um alarme falso devido à baixa probabilidade pré-teste!).`;
+        verdictEl.innerHTML = `<strong class="text-rose-300">Alerta de alarme falso:</strong> Mesmo com o resultado <strong>POSITIVO</strong>, a probabilidade da doença é de apenas <strong>${formatPct(postPos)}</strong>. Ou seja, <strong>${formatPct(100 - postPos)}</strong> das pessoas com esse resultado <em>não</em> têm a doença, por causa da baixa probabilidade pré-teste.`;
       } else {
-        verdictEl.innerHTML = `<strong class="text-emerald-300">Interpretação:</strong> O resultado ${state.simOutcome === 'positive' ? 'positivo' : 'negativo'} desloca a probabilidade de <strong>${formatPct(pre)}</strong> para <strong>${formatPct(activePost)}</strong> (${deltaSign}${delta.toFixed(1)}%), demonstrando como a evidência interage com a probabilidade pré-teste.`;
+        verdictEl.innerHTML = `<strong class="text-emerald-300">Interpretação:</strong> O resultado ${state.simOutcome === 'positive' ? 'positivo' : 'negativo'} desloca a probabilidade de <strong>${formatPct(pre)}</strong> para <strong>${formatPct(activePost)}</strong> (${deltaSign}${fmt(delta, 1)} pontos percentuais), mostrando como a evidência interage com a probabilidade pré-teste.`;
       }
 
-      // Render Fagan Nomogram SVG, 100-Patient Matrix, and Chart.js Curve
+      // Render Fagan Nomogram SVG, natural-frequency grid, and Chart.js curve
       renderFaganNomogram(pre, lrPos, lrNeg, postPos, postNeg);
       renderNaturalFrequencyGrid(pre, se, sp, postPos, npv);
       renderBayesCurveChart(pre, lrPos, lrNeg, postPos, postNeg);
@@ -1746,76 +1817,68 @@
       const xLR = 300;
       const xPost = 490;
 
-      // Log-odds mapping helper: pre-test scale goes top=0.1% to bottom=99%
-      // Post-test scale is inverted (top=99% to bottom=0.1%) so a straight line through the center LR axis works geometrically!
-      const minLogOdds = Math.log10(0.001 / 0.999); // -2.9996
-      const maxLogOdds = Math.log10(0.99 / 0.01);   // +1.9956
+      // Log-odds mapping: pre-test scale goes top = 0,01% to bottom = 99,9%.
+      // Post-test scale is inverted, so a straight line through the central LR axis works geometrically.
+      const P_MIN = 0.0001, P_MAX = 0.999;
+      const minLogOdds = Math.log10(P_MIN / (1 - P_MIN)); // ≈ -4
+      const maxLogOdds = Math.log10(P_MAX / (1 - P_MAX)); // ≈ +3
+      const range = maxLogOdds - minLogOdds;
 
-      function probToYPre(pPct) {
-        const p = Math.min(0.99, Math.max(0.001, pPct / 100));
-        const lo = Math.log10(p / (1 - p));
-        const norm = (lo - minLogOdds) / (maxLogOdds - minLogOdds);
-        return topY + norm * height;
+      function norm(pPct) {
+        const p = Math.min(P_MAX, Math.max(P_MIN, pPct / 100));
+        return (Math.log10(p / (1 - p)) - minLogOdds) / range;
       }
+      function probToYPre(pPct) { return topY + norm(pPct) * height; }
+      function probToYPost(pPct) { return botY - norm(pPct) * height; }
 
-      function probToYPost(pPct) {
-        const p = Math.min(0.99, Math.max(0.001, pPct / 100));
-        const lo = Math.log10(p / (1 - p));
-        const norm = (lo - minLogOdds) / (maxLogOdds - minLogOdds);
-        return botY - norm * height;
-      }
-
-      // Exact geometric intersection at midpoint xLR = (xPre + xPost)/2:
-      // yLR = (yPre + yPost) / 2
+      // The LR axis sits halfway between the two scales. For a straight line,
+      // yPre + yPost = topY + botY − height·log10(LR)/range, so its midpoint is:
       function lrToY(lrVal) {
-        const clampedLR = Math.min(100, Math.max(0.01, lrVal));
-        const logLR = Math.log10(clampedLR);
-        // Since yPre(lo_pre) + yPost(lo_post) = topY + botY - height * (lo_post - lo_pre)/(maxLogOdds - minLogOdds)
-        const midY = (topY + botY) / 2;
-        const scale = height / (2 * (maxLogOdds - minLogOdds));
-        return midY - logLR * scale;
+        const clampedLR = Math.min(1000, Math.max(0.001, lrVal));
+        return (topY + botY) / 2 - Math.log10(clampedLR) * height / (2 * range);
       }
 
-      const probTicks = [0.1, 0.5, 1, 2, 5, 10, 20, 30, 50, 70, 80, 90, 95, 99];
-      const lrTicks = [0.01, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+      const probTicks = [0.01, 0.1, 0.5, 1, 2, 5, 10, 20, 30, 50, 70, 80, 90, 95, 99, 99.9];
+      // Labels only on powers of 10 (the LR axis is half the scale of the outer axes, so intermediate labels would overlap); 2–5–0.5–0.2 get unlabelled ticks
+      const lrTicks = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+      const lrLabelled = new Set([0.001, 0.01, 0.1, 1, 10, 100, 1000]);
 
       let axesHtml = `
-        <!-- Background Grid -->
         <rect x="20" y="10" width="560" height="320" rx="12" fill="#020617" stroke="#1e293b" stroke-width="1"/>
-        <!-- Column Headers -->
         <text x="${xPre}" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">Pré-Teste (%)</text>
-        <text x="${xLR}" y="24" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold">Razão Verossimilhança (LR)</text>
+        <text x="${xLR}" y="24" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold">Razão de Verossimilhança (LR)</text>
         <text x="${xPost}" y="24" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">Pós-Teste (%)</text>
-
-        <!-- Vertical Axes -->
         <line x1="${xPre}" y1="${topY}" x2="${xPre}" y2="${botY}" stroke="#475569" stroke-width="2"/>
-        <line x1="${xLR}" y1="${lrToY(100)}" x2="${xLR}" y2="${lrToY(0.01)}" stroke="#475569" stroke-width="2"/>
+        <line x1="${xLR}" y1="${lrToY(1000)}" x2="${xLR}" y2="${lrToY(0.001)}" stroke="#475569" stroke-width="2"/>
         <line x1="${xPost}" y1="${topY}" x2="${xPost}" y2="${botY}" stroke="#475569" stroke-width="2"/>
       `;
 
       probTicks.forEach(pt => {
         const y1 = probToYPre(pt);
         const y2 = probToYPost(pt);
+        const label = fmt(pt, pt < 1 ? (pt < 0.1 ? 2 : 1) : (pt > 99 ? 1 : 0)) + '%';
         axesHtml += `
           <line x1="${xPre - 5}" y1="${y1}" x2="${xPre}" y2="${y1}" stroke="#64748b" stroke-width="1.2"/>
-          <text x="${xPre - 9}" y="${y1 + 3.5}" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="monospace">${pt}%</text>
+          <text x="${xPre - 9}" y="${y1 + 3.5}" text-anchor="end" fill="#94a3b8" font-size="9" font-family="monospace">${label}</text>
           <line x1="${xPost}" y1="${y2}" x2="${xPost + 5}" y2="${y2}" stroke="#64748b" stroke-width="1.2"/>
-          <text x="${xPost + 9}" y="${y2 + 3.5}" text-anchor="start" fill="#94a3b8" font-size="9.5" font-family="monospace">${pt}%</text>
+          <text x="${xPost + 9}" y="${y2 + 3.5}" text-anchor="start" fill="#94a3b8" font-size="9" font-family="monospace">${label}</text>
         `;
       });
 
       lrTicks.forEach(lt => {
         const yL = lrToY(lt);
-        if (yL >= topY - 5 && yL <= botY + 5) {
-          const isNeutral = lt === 1;
-          axesHtml += `
-            <line x1="${xLR - 5}" y1="${yL}" x2="${xLR + 5}" y2="${yL}" stroke="${isNeutral ? '#f59e0b' : '#64748b'}" stroke-width="${isNeutral ? '2' : '1.2'}"/>
-            <text x="${xLR + 9}" y="${yL + 3.5}" text-anchor="start" fill="${isNeutral ? '#fbbf24' : '#94a3b8'}" font-size="9.5" font-weight="${isNeutral ? 'bold' : 'normal'}" font-family="monospace">${lt}</text>
-          `;
+        const isNeutral = lt === 1;
+        if (!lrLabelled.has(lt)) {
+          axesHtml += `<line x1="${xLR - 3}" y1="${yL}" x2="${xLR + 3}" y2="${yL}" stroke="#475569" stroke-width="1"/>`;
+          return;
         }
+        axesHtml += `
+          <line x1="${xLR - 6}" y1="${yL}" x2="${xLR + 6}" y2="${yL}" stroke="${isNeutral ? '#f59e0b' : '#64748b'}" stroke-width="${isNeutral ? '2' : '1.2'}"/>
+          <text x="${xLR + 9}" y="${yL + 3.5}" text-anchor="start" fill="${isNeutral ? '#fbbf24' : '#94a3b8'}" font-size="9" font-weight="${isNeutral ? 'bold' : 'normal'}" font-family="monospace">${fmt(lt, lt < 0.01 ? 3 : (lt < 0.1 ? 2 : (lt < 1 ? 1 : 0)))}</text>
+        `;
       });
 
-      // Active projection lines
+      // Active projection lines (the LR dot is the geometric midpoint, which equals lrToY(LR) when nothing is clamped)
       const yPreVal = probToYPre(prePct);
       const yPostPosVal = probToYPost(postPosPct);
       const yPostNegVal = probToYPost(postNegPct);
@@ -1824,115 +1887,119 @@
 
       const posOpacity = state.simOutcome === 'positive' ? '1.0' : '0.45';
       const negOpacity = state.simOutcome === 'negative' ? '1.0' : '0.45';
+      const pillY = y => Math.min(305, Math.max(30, y - 10));
 
       axesHtml += `
-        <!-- Negative Projection Line (Amber Dashed) -->
         <line x1="${xPre}" y1="${yPreVal}" x2="${xPost}" y2="${yPostNegVal}" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5,4" opacity="${negOpacity}"/>
         <circle cx="${xLR}" cy="${yLRNegVal}" r="4.5" fill="#f59e0b" opacity="${negOpacity}"/>
         <circle cx="${xPost}" cy="${yPostNegVal}" r="5.5" fill="#f59e0b" stroke="#020617" stroke-width="1.5" opacity="${negOpacity}"/>
 
-        <!-- Positive Projection Line (Emerald Solid) -->
         <line x1="${xPre}" y1="${yPreVal}" x2="${xPost}" y2="${yPostPosVal}" stroke="#10b981" stroke-width="2.8" opacity="${posOpacity}"/>
         <circle cx="${xLR}" cy="${yLRPosVal}" r="5" fill="#10b981" stroke="#020617" stroke-width="1.5" opacity="${posOpacity}"/>
         <circle cx="${xPost}" cy="${yPostPosVal}" r="6" fill="#10b981" stroke="#020617" stroke-width="1.5" opacity="${posOpacity}"/>
 
-        <!-- Pre-test Origin Point -->
         <circle cx="${xPre}" cy="${yPreVal}" r="6.5" fill="#38bdf8" stroke="#020617" stroke-width="2"/>
 
-        <!-- Callout Pills -->
-        <rect x="${xPre - 68}" y="${Math.min(295, Math.max(30, yPreVal - 10))}" width="58" height="19" rx="5" fill="#0ea5e9"/>
-        <text x="${xPre - 39}" y="${Math.min(295, Math.max(30, yPreVal - 10)) + 13}" text-anchor="middle" fill="#020617" font-size="10" font-weight="bold" font-family="monospace">${formatPct(prePct)}</text>
+        <rect x="${xPre - 72}" y="${pillY(yPreVal)}" width="62" height="19" rx="5" fill="#0ea5e9"/>
+        <text x="${xPre - 41}" y="${pillY(yPreVal) + 13}" text-anchor="middle" fill="#020617" font-size="10" font-weight="bold" font-family="monospace">${formatPct(prePct)}</text>
 
-        <rect x="${xPost + 12}" y="${Math.min(295, Math.max(30, yPostPosVal - 10))}" width="62" height="19" rx="5" fill="#10b981" opacity="${posOpacity}"/>
-        <text x="${xPost + 43}" y="${Math.min(295, Math.max(30, yPostPosVal - 10)) + 13}" text-anchor="middle" fill="#020617" font-size="10" font-weight="bold" font-family="monospace" opacity="${posOpacity}">${formatPct(postPosPct)}</text>
+        <rect x="${xPost + 12}" y="${pillY(yPostPosVal)}" width="66" height="19" rx="5" fill="#10b981" opacity="${posOpacity}"/>
+        <text x="${xPost + 45}" y="${pillY(yPostPosVal) + 13}" text-anchor="middle" fill="#020617" font-size="10" font-weight="bold" font-family="monospace" opacity="${posOpacity}">${formatPct(postPosPct)}</text>
+
+        <rect x="${xPost + 12}" y="${pillY(yPostNegVal) + (Math.abs(yPostNegVal - yPostPosVal) < 22 ? 22 : 0)}" width="66" height="19" rx="5" fill="#f59e0b" opacity="${negOpacity}"/>
+        <text x="${xPost + 45}" y="${pillY(yPostNegVal) + (Math.abs(yPostNegVal - yPostPosVal) < 22 ? 22 : 0) + 13}" text-anchor="middle" fill="#020617" font-size="10" font-weight="bold" font-family="monospace" opacity="${negOpacity}">${formatPct(postNegPct)}</text>
       `;
 
       svg.innerHTML = axesHtml;
     }
 
-    // 100-Dot Natural Frequency Grid & 1,000-Patient Breakdown
+    // Natural frequencies: choose a population large enough that the true positives are not lost to rounding
     function renderNaturalFrequencyGrid(prePct, sePct, spPct, ppvPct, npvPct) {
-      const total = 1000;
+      let total = 1000;
+      while (total < 10000000 && total * (prePct / 100) * (sePct / 100) < 20) total *= 10;
+
       const diseased = Math.round(total * (prePct / 100));
       const healthy = total - diseased;
-
       const tp = Math.round(diseased * (sePct / 100));
       const fn = diseased - tp;
       const tn = Math.round(healthy * (spPct / 100));
       const fp = healthy - tn;
 
-      document.getElementById('freq-tp').textContent = tp;
-      document.getElementById('freq-fp').textContent = fp;
-      document.getElementById('freq-fn').textContent = fn;
-      document.getElementById('freq-tn').textContent = tn;
+      document.getElementById('freq-pop-label').textContent = formatInt(total);
+      document.getElementById('freq-tp').textContent = formatInt(tp);
+      document.getElementById('freq-fp').textContent = formatInt(fp);
+      document.getElementById('freq-fn').textContent = formatInt(fn);
+      document.getElementById('freq-tn').textContent = formatInt(tn);
 
-      // Render 100 dots (each dot represents 1% = 10 patients, ensuring at least 1 dot shows when count > 0)
-      const tpDots = tp > 0 ? Math.max(1, Math.round(tp / 10)) : 0;
-      const fpDots = fp > 0 ? Math.max(1, Math.round(fp / 10)) : 0;
-      const fnDots = fn > 0 ? Math.max(1, Math.round(fn / 10)) : 0;
-      const usedDots = tpDots + fpDots + fnDots;
-      const tnDots = Math.max(0, 100 - usedDots);
+      // The 100-dot grid shows 100 people who received the ACTIVE result (positive or negative).
+      const positive = state.simOutcome === 'positive';
+      const shareTrue = positive ? ppvPct : npvPct; // % of those results that are correct
+      let trueDots = Math.round(shareTrue);
+      if (shareTrue > 0 && trueDots === 0) trueDots = 1;       // show at least one when non-zero
+      if (shareTrue < 100 && trueDots === 100) trueDots = 99;
+      const falseDots = 100 - trueDots;
+
+      document.getElementById('patient-grid-caption').innerHTML = positive
+        ? `Imagine <strong>100 pessoas com resultado POSITIVO</strong>: <span class="text-emerald-300">verdes têm a doença</span>, <span class="text-rose-300">vermelhas são alarme falso</span>.${ppvPct < 1 && ppvPct > 0 ? ' (O valor real é menos de 1 em 100; mostramos 1 ponto para ficar visível.)' : ''}`
+        : `Imagine <strong>100 pessoas com resultado NEGATIVO</strong>: <span class="text-slate-300">cinzas realmente não têm a doença</span>, <span class="text-amber-300">amarelas têm a doença e o teste deixou passar</span>.`;
 
       const gridContainer = document.getElementById('patient-grid-container');
+      gridContainer.setAttribute('aria-label', positive
+        ? `De 100 pessoas com resultado positivo, cerca de ${trueDots} têm a doença e ${falseDots} não têm.`
+        : `De 100 pessoas com resultado negativo, cerca de ${trueDots} não têm a doença e ${falseDots} têm.`);
       let dotsHtml = '';
       for (let i = 0; i < 100; i++) {
-        let colorClass = 'bg-slate-700';
-        let label = 'Verdadeiro-Negativo (Saudável sem sinal)';
-        if (i < tpDots) {
-          colorClass = 'bg-emerald-400 shadow-sm shadow-emerald-400/50';
-          label = 'Verdadeiro-Positivo (Doente com sinal)';
-        } else if (i < tpDots + fpDots) {
-          colorClass = 'bg-rose-500 shadow-sm shadow-rose-500/50';
-          label = 'Falso-Positivo (Saudável com sinal positivo!)';
-        } else if (i < tpDots + fpDots + fnDots) {
-          colorClass = 'bg-amber-400';
-          label = 'Falso-Negativo (Doente sem o sinal)';
+        let colorClass, label;
+        if (positive) {
+          if (i < trueDots) { colorClass = 'bg-emerald-400 shadow-sm shadow-emerald-400/50'; label = 'Verdadeiro-positivo (tem a doença)'; }
+          else { colorClass = 'bg-rose-500 shadow-sm shadow-rose-500/50 rounded-sm'; label = 'Falso-positivo (não tem a doença)'; }
+        } else {
+          if (i < trueDots) { colorClass = 'bg-slate-600'; label = 'Verdadeiro-negativo (não tem a doença)'; }
+          else { colorClass = 'bg-amber-400 rounded-sm'; label = 'Falso-negativo (tem a doença)'; }
         }
         dotsHtml += `<div class="patient-dot w-full aspect-square rounded-full ${colorClass}" title="${label}"></div>`;
       }
       gridContainer.innerHTML = dotsHtml;
 
-      // Step-by-step Bayesian equation from Gonzaga et al. (2024)
+      // Step-by-step Bayesian equation, computed from the SAME counts that are shown
+      const ppvFromCounts = (tp + fp) > 0 ? 100 * tp / (tp + fp) : 0;
+      const npvFromCounts = (tn + fn) > 0 ? 100 * tn / (tn + fn) : 0;
       const formulaBox = document.getElementById('formula-step-box');
       formulaBox.innerHTML = `
-        <div class="text-sky-300 font-bold">Passo a Passo pela Regra de Bayes (Gonzaga et al., 2024):</div>
-        <div>• Total de Positivos em 1.000 pacientes = VP (${tp}) + FP (${fp}) = <strong>${tp + fp} positivos</strong></div>
-        <div>• <strong>VPP = P(D+|T+)</strong> = VP / (VP + FP) = ${tp} / (${tp} + ${fp}) ≈ <strong class="text-emerald-300">${formatPct(ppvPct)}</strong></div>
-        <div>• <strong>VPN = P(D-|T-)</strong> = VN / (VN + FN) = ${tn} / (${tn} + ${fn}) ≈ <strong class="text-amber-300">${formatPct(npvPct)}</strong></div>
+        <div class="text-sky-300 font-bold">Passo a passo com frequências naturais (Gonzaga et al., 2024):</div>
+        <div>• De ${formatInt(total)} pessoas, ${formatInt(diseased)} têm a doença (${formatPct(prePct)}) e ${formatInt(healthy)} não têm.</div>
+        <div>• Total de positivos = VP (${formatInt(tp)}) + FP (${formatInt(fp)}) = <strong>${formatInt(tp + fp)}</strong></div>
+        <div>• <strong>VPP = P(D+|T+)</strong> = VP ÷ (VP + FP) = ${formatInt(tp)} ÷ ${formatInt(tp + fp)} ≈ <strong class="text-emerald-300">${formatPct(ppvFromCounts)}</strong></div>
+        <div>• <strong>VPN = P(D−|T−)</strong> = VN ÷ (VN + FN) = ${formatInt(tn)} ÷ ${formatInt(tn + fn)} ≈ <strong class="text-amber-300">${formatPct(npvFromCounts)}</strong></div>
+        <div class="text-slate-500">(Pequenas diferenças em relação ao cálculo exato, de ${formatPct(ppvPct)} e ${formatPct(npvPct)}, vêm do arredondamento para pessoas inteiras.)</div>
       `;
     }
 
-    // Chart.js Continuous Bayesian Curve
+    // Chart.js Continuous Bayesian Curve (linear x axis, current scenario highlighted)
     function renderBayesCurveChart(activePre, lrPos, lrNeg, activePostPos, activePostNeg) {
       const ctx = document.getElementById('bayesCurveChart');
       if (!ctx || typeof Chart === 'undefined') return;
 
-      const xLabels = [];
-      const yPosSeries = [];
-      const yNegSeries = [];
-      const yDiagonal = [];
+      const xs = [0, 0.1, 0.25, 0.5, 1, 2, 3, 5, 7.5];
+      for (let p = 10; p <= 90; p += 5) xs.push(p);
+      xs.push(92.5, 95, 97, 98, 99, 99.5, 99.9, 100);
 
-      for (let p = 0; p <= 100; p += 5) {
-        xLabels.push(p + '%');
-        yDiagonal.push(p);
-        if (p === 0) {
-          yPosSeries.push(0);
-          yNegSeries.push(0);
-        } else if (p === 100) {
-          yPosSeries.push(100);
-          yNegSeries.push(100);
-        } else {
-          yPosSeries.push(parseFloat(calcPostTestProbFromLR(p, lrPos).toFixed(1)));
-          yNegSeries.push(parseFloat(calcPostTestProbFromLR(p, lrNeg).toFixed(1)));
-        }
-      }
+      const posSeries = xs.map(p => ({ x: p, y: p === 0 || p === 100 ? p : calcPostTestProbFromLR(p, lrPos) }));
+      const negSeries = xs.map(p => ({ x: p, y: p === 0 || p === 100 ? p : calcPostTestProbFromLR(p, lrNeg) }));
+      const diagonal = [{ x: 0, y: 0 }, { x: 100, y: 100 }];
+      const current = state.simOutcome === 'positive'
+        ? [{ x: activePre, y: activePostPos }]
+        : [{ x: activePre, y: activePostNeg }];
+
+      const labelPos = `Sinal Presente (LR+ = ${fmt(lrPos, 2)})`;
+      const labelNeg = `Sinal Ausente (LR− = ${fmt(lrNeg, 2)})`;
 
       if (bayesChartInstance) {
-        bayesChartInstance.data.labels = xLabels;
-        bayesChartInstance.data.datasets[0].data = yPosSeries;
-        bayesChartInstance.data.datasets[0].label = `Sinal Presente (LR+ = ${lrPos.toFixed(2)})`;
-        bayesChartInstance.data.datasets[1].data = yNegSeries;
-        bayesChartInstance.data.datasets[1].label = `Sinal Ausente (LR- = ${lrNeg.toFixed(2)})`;
+        bayesChartInstance.data.datasets[0].data = posSeries;
+        bayesChartInstance.data.datasets[0].label = labelPos;
+        bayesChartInstance.data.datasets[1].data = negSeries;
+        bayesChartInstance.data.datasets[1].label = labelNeg;
+        bayesChartInstance.data.datasets[3].data = current;
         bayesChartInstance.update();
         return;
       }
@@ -1940,58 +2007,35 @@
       bayesChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: xLabels,
           datasets: [
-            {
-              label: `Sinal Presente (LR+ = ${lrPos.toFixed(2)})`,
-              data: yPosSeries,
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.12)',
-              borderWidth: 2.5,
-              tension: 0.25,
-              pointRadius: 2
-            },
-            {
-              label: `Sinal Ausente (LR- = ${lrNeg.toFixed(2)})`,
-              data: yNegSeries,
-              borderColor: '#f59e0b',
-              backgroundColor: 'rgba(245, 158, 11, 0.08)',
-              borderWidth: 2,
-              borderDash: [5, 4],
-              tension: 0.25,
-              pointRadius: 2
-            },
-            {
-              label: 'Linha de Inutilidade (LR = 1,00)',
-              data: yDiagonal,
-              borderColor: '#64748b',
-              borderWidth: 1.5,
-              borderDash: [3, 3],
-              pointRadius: 0
-            }
+            { label: labelPos, data: posSeries, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.12)', borderWidth: 2.5, pointRadius: 0 },
+            { label: labelNeg, data: negSeries, borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.08)', borderWidth: 2, borderDash: [5, 4], pointRadius: 0 },
+            { label: 'Linha de Inutilidade (LR = 1)', data: diagonal, borderColor: '#64748b', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 },
+            { label: 'Cenário atual', data: current, type: 'scatter', borderColor: '#38bdf8', backgroundColor: '#38bdf8', pointRadius: 6, pointHoverRadius: 8 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          parsing: false,
+          animation: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
           plugins: {
-            legend: {
-              labels: { color: '#cbd5e1', font: { size: 11 } }
-            },
+            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
             tooltip: {
-              mode: 'index',
-              intersect: false
+              callbacks: {
+                label: c => `${c.dataset.label}: pré ${formatPct(c.parsed.x)} → pós ${formatPct(c.parsed.y)}`
+              }
             }
           },
           scales: {
             x: {
+              type: 'linear', min: 0, max: 100,
               title: { display: true, text: 'Probabilidade Pré-Teste (%)', color: '#94a3b8', font: { size: 11 } },
-              ticks: { color: '#94a3b8', font: { size: 10 } },
+              ticks: { color: '#94a3b8', font: { size: 10 }, stepSize: 10 },
               grid: { color: 'rgba(51, 65, 85, 0.3)' }
             },
             y: {
-              min: 0,
-              max: 100,
+              min: 0, max: 100,
               title: { display: true, text: 'Probabilidade Pós-Teste (%)', color: '#94a3b8', font: { size: 11 } },
               ticks: { color: '#94a3b8', font: { size: 10 } },
               grid: { color: 'rgba(51, 65, 85, 0.3)' }
@@ -2019,7 +2063,6 @@
     }
 
     function simulateFromGallery(signId) {
-      state.simPresetId = signId;
       document.getElementById('sim-preset-select').value = signId;
       handlePresetSelect(signId);
       switchSection('simulador');
@@ -2064,19 +2107,19 @@
               <div class="grid grid-cols-4 gap-2 text-center bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80">
                 <div>
                   <div class="text-[10px] text-slate-400">Sensibilidade</div>
-                  <div class="text-sm font-bold font-mono-num text-sky-300">${item.se}%</div>
+                  <div class="text-sm font-bold font-mono-num text-sky-300">${fmt(item.se, item.se % 1 ? 1 : 0)}%</div>
                 </div>
                 <div>
                   <div class="text-[10px] text-slate-400">Especificidade</div>
-                  <div class="text-sm font-bold font-mono-num text-indigo-300">${item.sp}%</div>
+                  <div class="text-sm font-bold font-mono-num text-indigo-300">${fmt(item.sp, item.sp % 1 ? 1 : 0)}%${item.dataNote ? '<span class="text-amber-300" title="Valor com nota sobre os dados">*</span>' : ''}</div>
                 </div>
                 <div>
                   <div class="text-[10px] text-slate-400">LR+</div>
-                  <div class="text-sm font-bold font-mono-num text-emerald-400">${lrPos.toFixed(2)}</div>
+                  <div class="text-sm font-bold font-mono-num text-emerald-400">${fmt(lrPos, 2)}</div>
                 </div>
                 <div>
                   <div class="text-[10px] text-slate-400">LR-</div>
-                  <div class="text-sm font-bold font-mono-num text-amber-400">${lrNeg.toFixed(2)}</div>
+                  <div class="text-sm font-bold font-mono-num text-amber-400">${fmt(lrNeg, 2)}</div>
                 </div>
               </div>
 
@@ -2085,8 +2128,12 @@
                   <strong class="text-amber-300">O Mito Romantizado:</strong> ${item.historicalMyth}
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-900/70 border-l-2 border-l-sky-400 text-slate-200">
-                  <strong class="text-sky-300">A Realidade Matemática:</strong> ${item.evidenceReality}
+                  <strong class="text-sky-300">O Que a Evidência Mostra:</strong> ${item.evidenceReality}
                 </div>
+                ${item.dataNote ? `
+                <div class="p-2 rounded-lg bg-amber-950/30 border border-amber-500/30 text-amber-100/90 text-[11px]">
+                  <strong>* Nota sobre os dados:</strong> ${item.dataNote}
+                </div>` : ''}
                 ${state.audienceMode === 'clinical' ? `
                 <div class="p-2 rounded-lg bg-indigo-950/30 border border-indigo-500/20 text-indigo-200 text-[11px]">
                   <strong>Viés Cognitivo Associado:</strong> ${item.cognitiveBias}
@@ -2140,12 +2187,14 @@
       if (idx >= 0) {
         state.activeCaseAppliedSteps.splice(idx, 1);
       } else {
-        // For Case 1 (ANA positive vs negative), make them mutually exclusive
-        if (state.activeCaseIndex === 0) {
-          state.activeCaseAppliedSteps = [stepId];
-        } else {
-          state.activeCaseAppliedSteps.push(stepId);
+        // Steps that share a "group" are alternative results of the same test: mutually exclusive
+        const steps = CLINICAL_CASES_DB[state.activeCaseIndex].steps;
+        const step = steps.find(st => st.id === stepId);
+        if (step && step.group) {
+          const sameGroup = steps.filter(st => st.group === step.group).map(st => st.id);
+          state.activeCaseAppliedSteps = state.activeCaseAppliedSteps.filter(id => !sameGroup.includes(id));
         }
+        state.activeCaseAppliedSteps.push(stepId);
       }
       renderClinicalCase();
     }
@@ -2160,16 +2209,19 @@
       if (!workspace) return;
 
       const c = CLINICAL_CASES_DB[state.activeCaseIndex];
-      const scenario = c.scenarios[state.activeCaseScenarioIndex] || c.scenarios[0];
+      const scIdx = c.scenarios[state.activeCaseScenarioIndex] ? state.activeCaseScenarioIndex : 0;
+      const scenario = c.scenarios[scIdx];
+      const stepLR = st => (st.lrByScenario ? st.lrByScenario[scIdx] : st.lr);
+      const stepDetail = st => (st.detailByScenario ? st.detailByScenario[scIdx] : st.detail);
 
-      // Compute sequential Bayesian probability
+      // Compute sequential Bayesian probability (assumes conditional independence between findings)
       let currentProb = scenario.pretest;
       let combinedLR = 1.0;
 
       c.steps.forEach(st => {
         if (state.activeCaseAppliedSteps.includes(st.id)) {
-          combinedLR *= st.lr;
-          currentProb = calcPostTestProbFromLR(currentProb, st.lr);
+          combinedLR *= stepLR(st);
+          currentProb = calcPostTestProbFromLR(currentProb, stepLR(st));
         }
       });
 
@@ -2201,7 +2253,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div class="text-sm font-bold text-white">${st.name}</div>
-                <div class="text-xs font-mono-num text-slate-400">${st.detail}</div>
+                <div class="text-xs font-mono-num text-slate-400">${stepDetail(st)}</div>
               </div>
               <button type="button" onclick="toggleCaseStep('${st.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 ${isApplied ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700'}">
                 ${isApplied ? '✓ Aplicado (Remover)' : '+ Aplicar Achado'}
@@ -2213,13 +2265,13 @@
       }).join('');
 
       // Decision zone interpretation
-      let zoneLabel = 'Zona Intermediária (Continuar Investigando)';
+      let zoneLabel = 'Zona Intermediária (Testar / Continuar Investigando)';
       let zoneColor = 'text-amber-300 bg-amber-500/15 border-amber-500/30';
       if (currentProb < c.testThreshold) {
-        zoneLabel = 'Abaixo do Limiar de Exame/Ação (Não Tratar / Descartado)';
+        zoneLabel = 'Abaixo do Limiar de Teste (Não Testar, Não Tratar)';
         zoneColor = 'text-sky-300 bg-sky-500/15 border-sky-500/30';
       } else if (currentProb >= c.treatThreshold) {
-        zoneLabel = 'Acima do Limiar de Confirmação/Tratamento';
+        zoneLabel = 'Acima do Limiar de Tratamento';
         zoneColor = 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30';
       }
 
@@ -2240,6 +2292,8 @@
             </div>
             ${stepsHtml}
           </div>
+          ${c.caveat ? `<p class="text-[11px] text-slate-400 leading-relaxed p-3 rounded-lg bg-slate-950/70 border border-slate-800">${c.caveat}</p>` : ''}
+          ${c.lesson ? `<div class="text-xs text-emerald-100 leading-relaxed p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30"><strong class="text-emerald-300">Lição de stewardship:</strong> ${c.lesson}</div>` : ''}
         </div>
 
         <div class="lg:col-span-5 glass-card-subtle rounded-2xl p-5 space-y-5">
@@ -2255,7 +2309,7 @@
             </div>
             <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
               <div class="text-[11px] text-slate-400">LR Combinada</div>
-              <div class="text-lg font-extrabold font-mono-num text-indigo-300 mt-0.5">${combinedLR.toFixed(2)}</div>
+              <div class="text-lg font-extrabold font-mono-num text-indigo-300 mt-0.5">${fmt(combinedLR, 2)}</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/30">
               <div class="text-[11px] text-emerald-300">Pós-Teste Atual</div>
@@ -2267,8 +2321,8 @@
           <div class="space-y-2">
             <div class="flex justify-between text-[11px] text-slate-400 font-mono-num">
               <span>0%</span>
-              <span>Limiar Teste (${c.testThreshold}%)</span>
-              <span>Limiar Conduta (${c.treatThreshold}%)</span>
+              <span>Limiar Teste (${c.testThreshold}%)*</span>
+              <span>Limiar Tratamento (${c.treatThreshold}%)*</span>
               <span>100%</span>
             </div>
             <div class="relative h-8 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
@@ -2276,6 +2330,7 @@
               <div class="absolute inset-y-0 right-0 bg-emerald-950/50 border-l border-emerald-500/50" style="width: ${100 - c.treatThreshold}%;"></div>
               <div class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: ${Math.min(100, Math.max(1, currentProb))}%;"></div>
             </div>
+            <p class="text-[10px] text-slate-500">* Limiares ilustrativos. Na prática dependem dos riscos e benefícios do teste e do tratamento (Pauker &amp; Kassirer, 1980).</p>
           </div>
 
           <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2 text-xs text-slate-300 leading-relaxed">
@@ -2283,58 +2338,11 @@
             <p>
               ${state.activeCaseAppliedSteps.length === 0
                 ? 'Clique em <strong>"+ Aplicar Achado"</strong> ao lado para observar como a probabilidade se comporta após adicionar o sinal físico ou resultado laboratorial.'
-                : `Com os achados selecionados (LR combinada = <span class="font-mono-num text-sky-300">${combinedLR.toFixed(2)}</span>), a probabilidade foi de <strong>${formatPct(scenario.pretest)}</strong> para <strong>${formatPct(currentProb)}</strong>.`}
+                : `Com os achados selecionados (LR combinada = <span class="font-mono-num text-sky-300">${fmt(combinedLR, 2)}</span>), a probabilidade foi de <strong>${formatPct(scenario.pretest)}</strong> para <strong>${formatPct(currentProb)}</strong>.`}
             </p>
           </div>
         </div>
       `;
-    }
-
-    // ==========================================
-    // GITHUB PAGES EXPORT MODAL & CLIPBOARD
-    // ==========================================
-    function openGithubModal() {
-      const modal = document.getElementById('github-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeGithubModal() {
-      const modal = document.getElementById('github-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.getElementById('copy-html-feedback').textContent = '';
-    }
-
-    function copyFullHtmlSource() {
-      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const feedback = document.getElementById('copy-html-feedback');
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullHtml).then(() => {
-          feedback.textContent = '✓ Código HTML copiado! Cole em um arquivo index.html no seu GitHub.';
-        }).catch(() => {
-          fallbackCopyText(fullHtml, feedback);
-        });
-      } else {
-        fallbackCopyText(fullHtml, feedback);
-      }
-    }
-
-    function fallbackCopyText(text, feedbackEl) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        feedbackEl.textContent = '✓ Código HTML copiado! Cole em um arquivo index.html no seu GitHub.';
-      } catch (e) {
-        feedbackEl.textContent = 'Não foi possível copiar automaticamente.';
-      }
-      document.body.removeChild(ta);
     }
 
     // ==========================================
@@ -2348,7 +2356,7 @@
         kappa: 0.85,
         se: 4.3,
         sp: 99.9,
-        citation: 'Diehr et al., 1984 (n=1.819); McGee; Cleve Clin J Med 2017;84:943'
+        citation: 'Diehr et al., 1984 (n=1.819); McGee; Shellenberger et al., Cleve Clin J Med 2017'
       },
       {
         id: 'refluxo_abdominojugular',
@@ -2357,7 +2365,7 @@
         kappa: 0.92,
         se: 72.0,
         sp: 91.0,
-        citation: 'McGee, Evidence-Based Physical Diagnosis 5th ed. (2022); Harrison 22nd ed. (2025)'
+        citation: 'Shellenberger et al., Cleve Clin J Med 2017 (citando McGee)'
       }
     ];
 
@@ -2380,7 +2388,7 @@
 
     function setElitePretest(preVal) {
       activeElitePretest = preVal;
-      const vals = [0.1, 0.5, 2, 30];
+      const vals = [0.1, 0.5, 2.6, 30];
       vals.forEach(v => {
         const btn = document.getElementById('btn-elite-pre-' + v);
         if (!btn) return;
@@ -2399,15 +2407,17 @@
       const fpRate = 100 - post;
 
       document.getElementById('elite-pretest-label').textContent = `Pré-Teste: ${formatPct(activeElitePretest)}`;
-      document.getElementById('elite-result-header').textContent = `${sign.name} (LR+ = ${sign.lrPos} | κ = ${sign.kappa})`;
+      document.getElementById('elite-result-header').textContent = `${sign.name} (LR+ = ${fmt(sign.lrPos, 1)} | κ = ${fmt(sign.kappa, 2)})`;
       document.getElementById('elite-post-readout').textContent = formatPct(post);
       document.getElementById('elite-fp-readout').textContent = formatPct(fpRate);
 
       const verdictEl = document.getElementById('elite-verdict-text');
-      if (activeElitePretest <= 2.0) {
-        verdictEl.innerHTML = `<strong class="text-amber-300">Por que não fecha o diagnóstico?</strong> Mesmo com um sinal altamente reprodutível (<span class="font-mono-num">κ = ${sign.kappa}</span>) e <span class="font-mono-num">LR+ = ${sign.lrPos}</span>, partir de uma pré-teste de <strong>${formatPct(activeElitePretest)}</strong> leva a uma probabilidade pós-teste de apenas <strong>${formatPct(post)}</strong>. Ainda há <strong>${formatPct(fpRate)}</strong> de chance do paciente <em>não</em> ter a doença!`;
+      const lrTxt = fmt(sign.lrPos, 1);
+      const kTxt = fmt(sign.kappa, 2);
+      if (post < 25) {
+        verdictEl.innerHTML = `<strong class="text-amber-300">Por que não fecha o diagnóstico?</strong> Mesmo com um sinal altamente reprodutível (<span class="font-mono-num">κ = ${kTxt}</span>) e <span class="font-mono-num">LR+ = ${lrTxt}</span>, partir de um pré-teste de <strong>${formatPct(activeElitePretest)}</strong> leva a uma probabilidade pós-teste de apenas <strong>${formatPct(post)}</strong>. Ainda há <strong>${formatPct(fpRate)}</strong> de chance de o paciente <em>não</em> ter a doença.`;
       } else {
-        verdictEl.innerHTML = `<strong class="text-emerald-300">O Poder do Contexto Clínico:</strong> Quando o mesmo sinal (<span class="font-mono-num">LR+ = ${sign.lrPos}</span>, <span class="font-mono-num">κ = ${sign.kappa}</span>) é pesquisado em um paciente com história clínica compatível (pré-teste de <strong>${formatPct(activeElitePretest)}</strong>), a probabilidade pós-teste salta para <strong>${formatPct(post)}</strong>!`;
+        verdictEl.innerHTML = `<strong class="text-emerald-300">O Poder do Contexto Clínico:</strong> Quando o mesmo sinal (<span class="font-mono-num">LR+ = ${lrTxt}</span>, <span class="font-mono-num">κ = ${kTxt}</span>) é pesquisado num paciente com história compatível (pré-teste de <strong>${formatPct(activeElitePretest)}</strong>), a probabilidade pós-teste sobe para <strong>${formatPct(post)}</strong>.`;
       }
     }
 
@@ -2417,11 +2427,9 @@
       state.simPretest = activeElitePretest;
       state.simSe = sign.se;
       state.simSp = sign.sp;
-      state.simOutcome = 'positive';
       document.getElementById('sim-preset-select').value = sign.id;
-      document.getElementById('sim-pretest-slider').value = state.simPretest;
-      document.getElementById('sim-se-slider').value = state.simSe;
-      document.getElementById('sim-sp-slider').value = state.simSp;
+      syncSimSliders();
+      setSimTestOutcome('positive');
       switchSection('simulador');
     }
 
@@ -2458,8 +2466,8 @@
         stepNum: 3,
         shortLabel: '3. Soma 100%',
         title: 'Passo 3: A Armadilha da "Alta Especificidade" (Se + Sp = 100%)',
-        narration: 'Em "Romanticised Semiology" (de Alencar, da Silva & Borin, BMJ EBM 2025), vemos o exemplo clássico do Sinal de Brudzinski na meningite: ele tem 98% de especificidade, o que parece ótimo. Mas sua sensibilidade é de apenas 2%! Isso significa que ele ocorre em 2% dos doentes e em 2% dos saudáveis (LR+ = 1,00).',
-        takeaway: 'Conceito-chave: Sempre que Sensibilidade + Especificidade = 100%, a Razão de Verossimilhança é 1,00 e o sinal tem utilidade diagnóstica ZERO.',
+        narration: 'O exemplo clássico, lembrado em "Romanticised semiology" (de Alencar, da Silva & Borin, BMJ EBM), é o Sinal de Brudzinski na meningite. Numa coorte de pronto-socorro (Nakao et al., 2014), ele teve 98% de especificidade, o que parece ótimo, mas sensibilidade de apenas 2%. Ou seja, apareceu em ~2% de quem tinha meningite e em ~2% de quem não tinha (LR ≈ 1).',
+        takeaway: 'Conceito-chave: Quando Sensibilidade + Especificidade = 100%, LR+ = LR− = 1: o sinal ocorre na mesma proporção com e sem a doença, e não muda a probabilidade.',
         actionDesc: 'Ajustou os sliders para o Sinal de Brudzinski (Se 2% + Sp 98% = 100% → LR+ = 1,00).',
         runAction: () => {
           switchSection('mito');
@@ -2469,11 +2477,11 @@
       },
       {
         stepNum: 4,
-        shortLabel: '4. Sinal Paradoxal',
-        title: 'Passo 4: Quando a Presença do Sinal Diminui a Chance da Doença!',
-        narration: 'Pior ainda: quando Sensibilidade + Especificidade somam menos de 100% (como a Rigidez de Nuca isolada na coorte de emergência de Nakao et al., com Se 13% e Sp 80%, soma = 93%), a LR+ cai abaixo de 1,0 (0,65). O sinal ocorre proporcionalmente mais em quem NÃO tem meningite do que em quem tem!',
-        takeaway: 'Conceito-chave: Sinais não validados da semiologia romantizada podem ser neutros (LR = 1) ou até enganosos.',
-        actionDesc: 'Ajustou os sliders para Rigidez de Nuca (Se 13%, Sp 80% → Soma 93% → LR+ = 0,65).',
+        shortLabel: '4. Ruído ou Sinal?',
+        title: 'Passo 4: Quando Se + Sp < 100%, Cuidado com a Margem de Erro',
+        narration: 'Na mesma coorte, a Rigidez de Nuca teve Se 13% e Sp 80% (soma 93%), o que dá LR+ ≈ 0,65. Pela matemática, o sinal "diminuiria" a chance de meningite. Mas 13% correspondem a ~6 de 47 pacientes, e o intervalo de confiança do LR+ (≈ 0,3 a 1,4) inclui o 1. A leitura honesta é: nessa população, o sinal não ajudou. Ler ruído estatístico como se fosse um efeito real é outro erro de raciocínio.',
+        takeaway: 'Conceito-chave: Toda Se, Sp e LR é uma estimativa com incerteza. Estudos pequenos pedem conclusões modestas.',
+        actionDesc: 'Ajustou os sliders para Rigidez de Nuca (Se 13%, Sp 80% → Soma 93% → LR+ ≈ 0,65; IC 95% ≈ 0,3–1,4).',
         runAction: () => {
           switchSection('mito');
           setTrapPreset(13, 80);
@@ -2484,8 +2492,8 @@
         stepNum: 5,
         shortLabel: '5. Alto LR+ e Kappa',
         title: 'Passo 5: E um Sinal Excelente (Altíssimo LR+ e Alto Kappa) em Pré-Teste Baixa?',
-        narration: 'Mas e se usarmos os melhores sinais do exame físico, como a Expansão Torácica Assimétrica (LR+ = 44,1 e concordância Kappa = 0,85) ou o Refluxo Abdominojugular (LR+ = 8,0 e Kappa = 0,92)? Veja no painel: se a probabilidade pré-teste for muito baixa (0,1%), mesmo um LR+ de 44,1 gera uma probabilidade pós-teste de apenas 4,2% (95,8% de falsos-positivos)!',
-        takeaway: 'Conceito-chave: Nenhum exame ou sinal físico — por maiores que sejam seu LR+ e seu Kappa — supera uma probabilidade pré-teste muito baixa.',
+        narration: 'E se usarmos os melhores sinais do exame físico, como a Expansão Torácica Assimétrica (LR+ = 44,1, Kappa = 0,85) ou o Refluxo Abdominojugular (LR+ = 8,0, Kappa = 0,92)? Veja no painel: num pré-teste ilustrativo muito baixo (0,1%), mesmo um LR+ de 44,1 leva a apenas ~4,2%; cerca de 96 em cada 100 positivos seriam alarme falso. Em adultos com tosse aguda (pré-teste ~2,6%), o mesmo sinal leva a ~54%.',
+        takeaway: 'Conceito-chave: LR alto e Kappa alto não bastam: o resultado final depende de onde você parte (a probabilidade pré-teste).',
         actionDesc: 'Selecionou Expansão Torácica Assimétrica (LR+ = 44,1, κ = 0,85) com Pré-Teste de 0,1% → Pós-Teste = 4,23%.',
         runAction: () => {
           switchSection('mito');
@@ -2497,8 +2505,8 @@
       {
         stepNum: 6,
         shortLabel: '6. Nomograma Fagan',
-        title: 'Passo 6: Visualizando no Nomograma de Fagan e em 1.000 Pacientes',
-        narration: 'Agora entramos no Laboratório Bayesiano! Carregamos o Refluxo Abdominojugular positivo (LR+ = 8,0, κ = 0,92) em um cenário de rastreio sem suspeita clínica (pré-teste 0,5%). Observe no Nomograma de Fagan e na matriz de 1.000 pacientes: a linha verde sobe de 0,5% para apenas 3,9% — para cada 4 doentes verdadeiros, há 90 falsos-positivos!',
+        title: 'Passo 6: Visualizando no Nomograma de Fagan e em Frequências Naturais',
+        narration: 'Agora entramos no Laboratório Bayesiano. Carregamos o Refluxo Abdominojugular positivo (LR+ = 8,0, κ = 0,92) num cenário ilustrativo sem suspeita clínica (pré-teste 0,5%). No Nomograma de Fagan, a linha verde sobe de 0,5% para apenas ~3,9%. Nas frequências naturais, de 10.000 pessoas testadas, ~36 positivos são verdadeiros e ~895 são alarmes falsos: cerca de 25 alarmes falsos para cada doente encontrado.',
         takeaway: 'Conceito-chave: A árvore de frequências naturais mostra visualmente por que os falsos-positivos dominam quando a prevalência é baixa.',
         actionDesc: 'Abriu o Simulador Bayesiano com Refluxo Abdominojugular (LR+ 8,0, κ = 0,92) e Pré-Teste de 0,5%.',
         runAction: () => {
@@ -2513,7 +2521,7 @@
         stepNum: 7,
         shortLabel: '7. Catálogo (14 Sinais)',
         title: 'Passo 7: Explorando a Galeria da Semiologia Romantizada',
-        narration: 'Nesta galeria reunimos 14 sinais e testes fundamentados na literatura: desde epônimos históricos supervalorizados (Sinal de Cullen present em <1% dos casos, Tríade de Beck com 0% de sensibilidade completa, Sinal de Homans com LR+ 1,57 e Sinal de Rovsing com LR+ 2,42) até sinais de alta precisão que dependem do contexto.',
+        narration: 'Nesta galeria reunimos 14 sinais e testes: desde epônimos históricos supervalorizados (Sinal de Cullen presente em ~1% ou menos dos casos, Tríade de Beck completa ausente em todos os 153 pacientes com derrame de um estudo, Sinal de Homans com LR+ ≈ 1,6) até sinais de alta precisão que dependem do contexto. Os cards marcam com * os valores que são suposições didáticas.',
         takeaway: 'Conceito-chave: Substituir o dogma histórico pelas Razões de Verossimilhança e pelo Kappa interobservador protege o paciente.',
         actionDesc: 'Abriu a Seção 3 (Catálogo de 14 Sinais Clínicos) exibindo métricas reais e vieses cognitivos.',
         runAction: () => {
@@ -2527,7 +2535,7 @@
         shortLabel: '8. Casos & Overdiagnosis',
         title: 'Passo 8: A Lição Final — Raciocínio Clínico e Diagnostic Stewardship',
         narration: 'Por fim, veja nos Casos Clínicos o exemplo do FAN (Se 96%, Sp 86%) no Lúpus (Gonzaga et al., 2024): pedido como rastreio (pré-teste 0,05%), um FAN positivo tem 99,7% de chance de ser Falso-Positivo! Já em uma paciente com quadro clínico compatível (pré-teste 30%), o mesmo FAN positivo eleva a probabilidade para 74,6%. O valor do exame nasce da qualidade do raciocínio pré-teste!',
-        takeaway: 'Aula concluída! Agora você pode interagir livremente com qualquer simulador ou publicar o site no seu GitHub Pages.',
+        takeaway: 'Aula concluída! Agora explore livremente os simuladores e teste suas próprias hipóteses.',
         actionDesc: 'Abriu a Seção 4 (Casos Clínicos) no Caso 1 (Dilema do FAN no Lúpus) e aplicou o resultado positivo.',
         runAction: () => {
           switchSection('casos');
@@ -2542,7 +2550,8 @@
     let wtActive = false;
     let wtPaused = false;
     let wtCurrentStepIdx = 0;
-    let wtIntervalMs = 14000;
+    let wtIntervalMs = 35000;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let wtTimerId = null;
 
     function clearWalkthroughHighlights() {
@@ -2556,7 +2565,7 @@
       const el = document.getElementById(elId);
       if (el) {
         el.classList.add('walkthrough-highlight');
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
       }
     }
 
@@ -2588,6 +2597,7 @@
       document.getElementById('wt-progress-fill').style.width = pct + '%';
 
       renderWalkthroughStepDots();
+      updateWalkthroughPauseUI();
       step.runAction();
     }
 
@@ -2611,9 +2621,11 @@
       }, wtIntervalMs);
     }
 
+    // The lecture starts in MANUAL mode (the learner advances with "Próximo");
+    // automatic advance is opt-in via the play button.
     function startWalkthrough() {
       wtActive = true;
-      wtPaused = false;
+      wtPaused = true;
       const player = document.getElementById('walkthrough-player');
       player.classList.remove('hidden');
       updateWalkthroughPauseUI();
@@ -2653,15 +2665,17 @@
       const dot = document.getElementById('wt-live-dot');
       const lbl = document.getElementById('wt-status-label');
       if (wtPaused) {
-        btn.textContent = '▶ Continuar Aula';
+        btn.textContent = '▶ Avançar Automaticamente';
         btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
-        lbl.textContent = wtCurrentStepIdx >= WALKTHROUGH_STEPS.length - 1 ? 'Aula Concluída (8/8)' : 'Aula Pausada (Modo Manual)';
+        lbl.textContent = wtCurrentStepIdx >= WALKTHROUGH_STEPS.length - 1
+          ? `Aula Concluída (${WALKTHROUGH_STEPS.length}/${WALKTHROUGH_STEPS.length})`
+          : 'Modo Manual: use "Próximo" no seu ritmo';
       } else {
         btn.textContent = '⏸ Pausar';
         btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block';
-        lbl.textContent = 'Modo Aula Automática em Execução';
+        lbl.textContent = 'Avanço automático ligado';
       }
     }
 
@@ -2683,7 +2697,7 @@
     }
 
     function changeWalkthroughSpeed(msStr) {
-      wtIntervalMs = parseInt(msStr, 10) || 14000;
+      wtIntervalMs = parseInt(msStr, 10) || 35000;
       scheduleNextWalkthroughTick();
     }
 
