@@ -54,18 +54,36 @@ Testado num navegador real (Playwright/Chromium). Os testes cobrem simulador, pr
   - Aula guiada manual por padrão (20/35/60 s no modo automático), respeitando `prefers-reduced-motion`.
   - Glossário em português simples antes do Módulo A.
 
+**Parte didática (segunda rodada, 07/12/2026)**
+- **Nova aba "0. Comece Aqui"**, que passou a ser a página inicial, sem medicina:
+  - **História do cão farejador** em 7 passos (uma ideia por tela), com grade de 1.000 ícones. O aluno precisa **chutar antes de ver** a resposta (27%). No final, a mesma história em outro grupo (89%) e só então os nomes técnicos.
+  - **Tabela 2×2 interativa** ligada à grade: clicar numa caixa ou num total acende essas pessoas e mostra a conta com o denominador explícito (Se, Sp, VPP, VPN). Tem cenários prontos (cão, cão com suspeitos, FAN com suspeita de Lúpus).
+  - **Desafio relâmpago**: cenários aleatórios, chute antes de ver, placar de erro médio, e alternância entre formato "pessoas" e "porcentagens" para o aluno comparar.
+  - O **glossário** foi para esta aba.
+  - **Exercícios com correção**: 4 básicos aqui e 5 sobre odds, LR, kappa e independência na Seção 2. Cada alternativa errada explica o erro, e a resposta certa só aparece quando o aluno a encontra.
+  - Quadro "Por que esta seção é feita assim?", com as evidências e os limites delas.
+- **Abas com ARIA** (`role="tablist"`, `tab`, `tabpanel`, `aria-selected`). Nos novos componentes: `aria-pressed`, `aria-live`, e grades de ícones com `role="img"` e descrição. Os grupos se distinguem também pela forma (círculo cheio, círculo vazado, quadrado), não só pela cor.
+- **Evidências pedagógicas** conferidas no PubMed (resumos):
+  - McDowell & Jacobs 2017 (meta-análise, [doi:10.1037/bul0000126](https://doi.org/10.1037/bul0000126)).
+  - Weber et al. 2018, que resume o efeito como ≈ 24% vs. ≈ 4% de acerto ([doi:10.3389/fpsyg.2018.01833](https://doi.org/10.3389/fpsyg.2018.01833)).
+  - Hoffrage et al. 2000 ([doi:10.1126/science.290.5500.2261](https://doi.org/10.1126/science.290.5500.2261)).
+  - Galesic et al. 2009 (grades de ícones, [doi:10.1037/a0014474](https://doi.org/10.1037/a0014474)).
+  - Richland et al. 2009 (efeito do pré-teste, [doi:10.1037/a0016496](https://doi.org/10.1037/a0016496)).
+  - Roediger & Karpicke 2006 (efeito de testagem, [doi:10.1111/j.1467-9280.2006.01693.x](https://doi.org/10.1111/j.1467-9280.2006.01693.x)).
+  - Ressalva: são estudos de laboratório com materiais diferentes. O benefício neste site é uma expectativa razoável, não algo medido.
+
 **Ainda pendente (não feito)**
 - Trocar o Tailwind Play CDN por CSS compilado e adicionar SRI aos CDNs.
-- Melhorias didáticas maiores: Seção 0 sem medicina, tabela 2×2 interativa, "chute antes de ver", exercícios com correção, uma ideia por tela.
-- Acessibilidade das abas (`role="tab"`, `aria-selected`, `aria-pressed`) e revisão de contraste.
+- Reorganizar a Seção 2 em passos (hoje são 5 painéis simultâneos).
+- Navegação das abas por setas do teclado e revisão de contraste dos textos pequenos.
 - Separar o código em arquivos e criar testes unitários das funções matemáticas.
+- Medir se a Seção 0 de fato ajuda (por exemplo, comparando acertos nos exercícios antes e depois com alguns alunos).
 - **Ainda não verificados ❓:**
   - Sp de Murphy.
   - Citação de Rovsing (marcada no site como não verificada).
   - Números de Wright 2016 (Cullen).
   - Números internos de Gonzaga.
   - Especificidades de Lachs (78%/42%).
-  - Gigerenzer & Hoffrage 1995.
 
 ---
 
@@ -146,7 +164,7 @@ Testado num navegador real (Playwright/Chromium). Os testes cobrem simulador, pr
 O site hoje é feito para **estudante de medicina que já viu Se/Sp**. Logo na primeira tela vêm LR+, κ, odds, Fagan e epônimos. Para um iniciante de verdade, sugiro:
 
 1. **Uma aula "Comece aqui" (Seção 0), sem jargão e sem medicina.** Primeiro uma história concreta com 1.000 pessoas (alarme de incêndio, filtro de spam, teste rápido). Só depois dar nome às coisas. Ordem sugerida: *frequências → tabela 2×2 → sensibilidade/especificidade → VPP/VPN → chance (odds) → LR → Fagan*.
-   - Evidência: formatos de frequência natural melhoram o raciocínio bayesiano (Gigerenzer & Hoffrage, *Psychol Rev* 1995;102:684–704, citado de memória ❓; Binder et al. 2021, já citado no site).
+   - Evidência: formatos de frequência natural melhoram o raciocínio bayesiano (meta-análise de McDowell & Jacobs 2017, [doi:10.1037/bul0000126](https://doi.org/10.1037/bul0000126); Binder et al. 2021, já citado no site). O artigo original de Gigerenzer & Hoffrage (*Psychol Rev* 1995) não está no PubMed e não foi conferido ❓.
 2. **Tabela 2×2 interativa, ligada à grade de pontos.** Clicar numa célula acende os pontos correspondentes, e cada célula ganha uma frase em português simples: "de 100 doentes, o teste encontra 96".
 3. **"Chute antes de ver".** Antes de revelar o VPP, peça ao aluno uma estimativa num slider e depois mostre a distância entre o chute e o valor real. Isso torna a negligência da taxa-base algo que o aluno *sente*, não só lê.
 4. **Um glossário embutido**, com explicação ao passar o mouse ou tocar em cada termo (Se, Sp, VPP, odds, LR, κ, pré-teste). Por exemplo, "**Odds** = chance a favor ÷ chance contra; 20% vira 1 para 4".

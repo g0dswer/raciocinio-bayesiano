@@ -107,20 +107,23 @@
 
     <!-- Main Section Tabs -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-800/60 bg-slate-950/60">
-      <nav class="flex items-center gap-1 overflow-x-auto py-1.5 no-scrollbar" aria-label="Seções do site">
-        <button type="button" id="tab-btn-mito" onclick="switchSection('mito')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-sky-500/15 text-sky-300 border border-sky-500/30">
+      <nav class="flex items-center gap-1 overflow-x-auto py-1.5 no-scrollbar" aria-label="Seções do site" role="tablist">
+        <button type="button" id="tab-btn-comece" role="tab" aria-selected="true" aria-controls="section-comece" onclick="switchSection('comece')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          0. Comece Aqui
+        </button>
+        <button type="button" id="tab-btn-mito" role="tab" aria-selected="false" aria-controls="section-mito" onclick="switchSection('mito')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
           1. O Mito do Patognomônico
         </button>
-        <button type="button" id="tab-btn-simulador" onclick="switchSection('simulador')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+        <button type="button" id="tab-btn-simulador" role="tab" aria-selected="false" aria-controls="section-simulador" onclick="switchSection('simulador')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
           2. Simulador Bayesiano &amp; Fagan
         </button>
-        <button type="button" id="tab-btn-galeria" onclick="switchSection('galeria')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+        <button type="button" id="tab-btn-galeria" role="tab" aria-selected="false" aria-controls="section-galeria" onclick="switchSection('galeria')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
           3. Semiologia Romantizada (14 Sinais)
         </button>
-        <button type="button" id="tab-btn-casos" onclick="switchSection('casos')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+        <button type="button" id="tab-btn-casos" role="tab" aria-selected="false" aria-controls="section-casos" onclick="switchSection('casos')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
           4. Casos Clínicos &amp; Overdiagnosis
         </button>
-        <button type="button" id="tab-btn-referencias" onclick="switchSection('referencias')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+        <button type="button" id="tab-btn-referencias" role="tab" aria-selected="false" aria-controls="section-referencias" onclick="switchSection('referencias')" class="tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900">
           5. Evidências &amp; Fontes
         </button>
       </nav>
@@ -220,9 +223,235 @@
     </div>
 
     <!-- ==========================================
+         SECTION 0: COMECE AQUI (iniciantes, sem medicina)
+         ========================================== -->
+    <section id="section-comece" class="space-y-8" role="tabpanel" aria-labelledby="tab-btn-comece">
+      <!-- Intro -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
+          <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
+          <span>Seção 0 · Para quem nunca estudou isso</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+          Comece aqui: <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-sky-400">uma história sem medicina e sem fórmulas</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+          Antes de falar de exames e doenças, vamos entender a ideia central com um cão farejador num aeroporto. Você vai <strong>contar pessoas</strong>, <strong>chutar uma resposta</strong> antes de vê-la e só no final aprender os nomes técnicos. Leva uns 10 minutos.
+        </p>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">1. A história do cão</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">2. A tabela 2×2</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">3. Desafio: chute antes de ver</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">4. Glossário</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">5. Exercícios com correção</span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Já sabe o que são sensibilidade e especificidade?
+          <button type="button" onclick="goToSection('mito')" class="text-sky-300 underline hover:text-sky-200">Pule para a Seção 1 →</button>
+        </p>
+      </div>
+
+      <!-- 1. Story stepper -->
+      <div id="story-card" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4 border border-emerald-500/30">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Parte 1 · A história</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">O cão farejador do aeroporto</h2>
+          </div>
+          <span id="story-step-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 font-mono-num">Passo 1 / 7</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
+          <div class="lg:col-span-2 space-y-3" aria-live="polite">
+            <h3 id="story-title" class="text-base font-bold text-white"></h3>
+            <div id="story-text" class="text-sm text-slate-200 leading-relaxed space-y-2"></div>
+            <!-- Guess widget (step 4 only) -->
+            <div id="story-guess" class="hidden p-4 rounded-xl bg-slate-950 border border-amber-500/40 space-y-3">
+              <label for="story-guess-slider" class="block text-xs font-semibold text-amber-300">Seu chute: qual a chance de essa pessoa levar algo proibido?</label>
+              <div class="flex items-center gap-3">
+                <input type="range" id="story-guess-slider" min="0" max="100" step="1" value="50" class="flex-1" oninput="document.getElementById('story-guess-value').textContent = this.value + '%'">
+                <span id="story-guess-value" class="w-12 text-right font-mono-num font-bold text-amber-300">50%</span>
+              </div>
+              <button type="button" id="story-guess-btn" onclick="submitStoryGuess()" class="w-full px-3 py-2 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950">Confirmar meu chute</button>
+              <p class="text-[11px] text-slate-400">Não existe chute errado aqui: o objetivo é comparar a intuição com a conta.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-3 space-y-2">
+            <svg id="story-icons" viewBox="0 0 400 250" class="w-full h-auto bg-slate-950/80 rounded-xl border border-slate-800" role="img" aria-label="Grade com 1.000 passageiros"></svg>
+            <div id="story-legend" class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-300"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <button type="button" id="story-prev" onclick="storyGo(-1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 disabled:opacity-40">← Anterior</button>
+          <div id="story-dots" class="flex items-center gap-1.5"></div>
+          <button type="button" id="story-next" onclick="storyGo(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed">Próximo →</button>
+        </div>
+      </div>
+
+      <!-- 2. Interactive 2x2 table -->
+      <div id="table2x2-card" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Parte 2 · Organizando as contas</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">A tabela 2×2 interativa</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Toda a história cabe em 4 caixas. <strong>Clique numa caixa ou num total</strong> para acender essas pessoas na grade e ver qual pergunta aquela conta responde. O segredo de cada número está em <em>quem fica no denominador</em> (embaixo da divisão).</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Cenários prontos">
+          <span class="text-xs text-slate-400">Cenários:</span>
+          <button type="button" class="t2-preset px-3 py-1.5 rounded-lg text-xs font-semibold border" data-preset="cao" onclick="applyTable2x2Preset('cao')">Cão: todos os passageiros (2%)</button>
+          <button type="button" class="t2-preset px-3 py-1.5 rounded-lg text-xs font-semibold border" data-preset="suspeitos" onclick="applyTable2x2Preset('suspeitos')">Cão: só suspeitos (30%)</button>
+          <button type="button" class="t2-preset px-3 py-1.5 rounded-lg text-xs font-semibold border" data-preset="fan" onclick="applyTable2x2Preset('fan')">Exame FAN com suspeita de Lúpus (30%)</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs"><label for="t2-prev" class="text-slate-300 font-semibold">Quantos têm a condição (pré-teste)</label><span id="t2-prev-val" class="font-mono-num text-rose-300 font-bold"></span></div>
+            <input type="range" id="t2-prev" min="1" max="90" step="1" value="2" class="w-full" oninput="onTable2x2Slider()">
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs"><label for="t2-se" class="text-slate-300 font-semibold">Acerta quem tem (sensibilidade)</label><span id="t2-se-val" class="font-mono-num text-emerald-300 font-bold"></span></div>
+            <input type="range" id="t2-se" min="1" max="99" step="1" value="90" class="w-full" oninput="onTable2x2Slider()">
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs"><label for="t2-sp" class="text-slate-300 font-semibold">Acerta quem não tem (especificidade)</label><span id="t2-sp-val" class="font-mono-num text-indigo-300 font-bold"></span></div>
+            <input type="range" id="t2-sp" min="1" max="99" step="1" value="95" class="w-full" oninput="onTable2x2Slider()">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-separate border-spacing-1.5" aria-describedby="t2-explain">
+              <thead>
+                <tr>
+                  <th class="text-left text-slate-400 font-medium p-1">De 1.000 pessoas</th>
+                  <th class="p-0"><button type="button" class="t2-btn w-full p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-200 font-bold" data-group="col-pos" onclick="selectTable2x2Group('col-pos')"><span id="t2-h-pos"></span><br><span id="t2-tot-colpos" class="font-mono-num"></span></button></th>
+                  <th class="p-0"><button type="button" class="t2-btn w-full p-2 rounded-lg bg-slate-700/30 border border-slate-600/50 text-slate-200 font-bold" data-group="col-neg" onclick="selectTable2x2Group('col-neg')"><span id="t2-h-neg"></span><br><span id="t2-tot-colneg" class="font-mono-num"></span></button></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th class="p-0"><button type="button" class="t2-btn w-full p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 font-bold text-left" data-group="row-pos" onclick="selectTable2x2Group('row-pos')"><span id="t2-h-tpos"></span><br><span id="t2-tot-rowpos" class="font-mono-num"></span></button></th>
+                  <td class="p-0"><button type="button" class="t2-btn w-full h-full p-2.5 rounded-lg bg-rose-500/20 border border-rose-400/50 text-left" data-group="tp" onclick="selectTable2x2Group('tp')"><div class="text-[10px] uppercase tracking-wider text-rose-300 font-bold">Verdadeiro-positivo</div><div id="t2-tp" class="text-xl font-extrabold font-mono-num text-white"></div><div id="t2-tp-txt" class="text-[11px] text-slate-300"></div></button></td>
+                  <td class="p-0"><button type="button" class="t2-btn w-full h-full p-2.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-left" data-group="fp" onclick="selectTable2x2Group('fp')"><div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Falso-positivo (alarme falso)</div><div id="t2-fp" class="text-xl font-extrabold font-mono-num text-white"></div><div id="t2-fp-txt" class="text-[11px] text-slate-300"></div></button></td>
+                </tr>
+                <tr>
+                  <th class="p-0"><button type="button" class="t2-btn w-full p-2 rounded-lg bg-slate-700/30 border border-slate-600/50 text-slate-200 font-bold text-left" data-group="row-neg" onclick="selectTable2x2Group('row-neg')"><span id="t2-h-tneg"></span><br><span id="t2-tot-rowneg" class="font-mono-num"></span></button></th>
+                  <td class="p-0"><button type="button" class="t2-btn w-full h-full p-2.5 rounded-lg bg-rose-500/5 border border-rose-400/30 text-left" data-group="fn" onclick="selectTable2x2Group('fn')"><div class="text-[10px] uppercase tracking-wider text-rose-300 font-bold">Falso-negativo (escapou)</div><div id="t2-fn" class="text-xl font-extrabold font-mono-num text-white"></div><div id="t2-fn-txt" class="text-[11px] text-slate-300"></div></button></td>
+                  <td class="p-0"><button type="button" class="t2-btn w-full h-full p-2.5 rounded-lg bg-slate-800/60 border border-slate-600/50 text-left" data-group="tn" onclick="selectTable2x2Group('tn')"><div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Verdadeiro-negativo</div><div id="t2-tn" class="text-xl font-extrabold font-mono-num text-white"></div><div id="t2-tn-txt" class="text-[11px] text-slate-300"></div></button></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="flex justify-end mt-1">
+              <button type="button" onclick="selectTable2x2Group('all')" class="text-[11px] text-sky-300 underline hover:text-sky-200">Mostrar todos de novo</button>
+            </div>
+            <div id="t2-explain" class="mt-2 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 leading-relaxed" aria-live="polite"></div>
+          </div>
+          <!-- Icon array -->
+          <div class="space-y-2">
+            <svg id="t2-icons" viewBox="0 0 400 250" class="w-full h-auto bg-slate-950/80 rounded-xl border border-slate-800" role="img" aria-label="Grade com 1.000 pessoas"></svg>
+            <div id="t2-legend" class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-300"></div>
+            <p class="text-[11px] text-slate-400">Contagens arredondadas para pessoas inteiras. Para doenças raríssimas (menos de 1 em 100), use o simulador da Seção 2, que trabalha com populações maiores.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Flash challenge: guess before you see -->
+      <div id="challenge-card" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4 border border-amber-500/30">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Parte 3 · Treine a intuição</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Desafio relâmpago: chute antes de ver</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">A cada rodada aparece um exame novo. Chute a chance de doença num resultado positivo e só depois veja a conta. Troque o formato e compare: qual é mais fácil?</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800" role="group" aria-label="Formato do enunciado">
+            <button type="button" id="ch-fmt-freq" onclick="setChallengeFormat('freq')" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-medium">Pessoas (frequências)</button>
+            <button type="button" id="ch-fmt-pct" onclick="setChallengeFormat('pct')" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-medium">Porcentagens</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="space-y-3">
+            <div id="ch-prompt" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 leading-relaxed"></div>
+            <div class="space-y-2">
+              <label for="ch-guess" class="block text-xs font-semibold text-amber-300">Seu chute: chance de ter a doença se o exame deu positivo</label>
+              <div class="flex items-center gap-3">
+                <input type="range" id="ch-guess" min="0" max="100" step="1" value="50" class="flex-1" oninput="document.getElementById('ch-guess-val').textContent = this.value + '%'">
+                <span id="ch-guess-val" class="w-12 text-right font-mono-num font-bold text-amber-300">50%</span>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="ch-submit" onclick="submitChallengeGuess()" class="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 disabled:opacity-40">Ver a resposta</button>
+                <button type="button" id="ch-next" onclick="newChallengeRound()" class="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Nova rodada ↻</button>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div id="ch-result" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed min-h-[8rem]" aria-live="polite">
+              A resposta aparece aqui depois do seu chute.
+            </div>
+            <div id="ch-stats" class="text-xs text-slate-400"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beginner glossary -->
+      <div id="glossary-card" class="glass-card rounded-2xl p-6 space-y-4 border border-sky-500/30">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Parte 4 · Para consultar depois</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Glossário em Português Simples</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Todos os exemplos usam o mesmo exame (FAN para Lúpus: sensibilidade 96%, especificidade 86%). Imagine sempre um <strong>grupo de pessoas</strong>, e não porcentagens soltas.</p>
+        </div>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs leading-relaxed">
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-sky-300">Probabilidade pré-teste</dt><dd class="text-slate-300 mt-1">Quão provável é a doença <em>antes</em> do exame, considerando quem é o paciente e o que ele sente. Num check-up, Lúpus é raríssimo (~5 em 10.000); numa jovem com artrite e manchas na pele, bem mais provável.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-emerald-300">Sensibilidade (Se)</dt><dd class="text-slate-300 mt-1">De 100 pessoas <strong>que têm</strong> a doença, quantas o exame acerta (dá positivo)? FAN: 96 de 100. Exame muito sensível raramente "deixa passar" um doente.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-indigo-300">Especificidade (Sp)</dt><dd class="text-slate-300 mt-1">De 100 pessoas <strong>que não têm</strong> a doença (não quer dizer "saudáveis"), quantas o exame acerta (dá negativo)? FAN: 86 de 100. As outras 14 são <em>falsos-positivos</em>.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-emerald-300">Valor preditivo positivo (VPP)</dt><dd class="text-slate-300 mt-1">A pergunta do paciente: "deu positivo, então qual a chance de eu ter?". Depende muito da probabilidade pré-teste. FAN no check-up: ~0,3%. Na suspeita clínica forte: ~75%.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-amber-300">Odds (chance a favor : contra)</dt><dd class="text-slate-300 mt-1">Outra forma de escrever probabilidade, como nas apostas: 20% = "1 para 4" (20 ÷ 80 = 0,25). É útil porque com odds a regra de Bayes vira uma multiplicação simples.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-white">Razão de verossimilhança (LR)</dt><dd class="text-slate-300 mt-1">Quantas vezes o achado é mais comum em quem tem a doença do que em quem não tem. LR+ = Se ÷ (1 − Sp). <strong>Odds depois = odds antes × LR.</strong> LR = 1: não muda nada. LR &gt; 10 ou &lt; 0,1: muda muito.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-rose-300">Kappa (κ)</dt><dd class="text-slate-300 mt-1">Quanto dois examinadores concordam além do que concordariam por sorte. 0 = como jogar moeda; 1 = concordância perfeita. Um sinal em que os médicos não concordam não pode ser confiável.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-sky-300">Intervalo de confiança (IC 95%)</dt><dd class="text-slate-300 mt-1">A faixa de valores compatíveis com os dados. Se um estudo viu o sinal em 1 de 47 doentes, a sensibilidade "2%" pode ser de 0,4% a 11%. Estudos pequenos dão faixas largas.</dd></div>
+          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-amber-300">Efeito de espectro</dt><dd class="text-slate-300 mt-1">O mesmo exame pode ter Se e Sp diferentes em pacientes mais ou menos graves, ou em outro local (PS vs. ambulatório). Por isso, números de um estudo nem sempre valem para o seu paciente.</dd></div>
+        </dl>
+      </div>
+
+      <!-- 5. Basic exercises -->
+      <div id="quiz-basic-card" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Parte 5 · Exercícios com correção</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Teste seu entendimento (4 questões)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Cada resposta errada explica de onde vem o erro, porque são erros comuns, inclusive entre médicos. Errar aqui também ajuda a aprender.</p>
+        </div>
+        <div id="quiz-basic" class="space-y-4"></div>
+        <div id="quiz-basic-score" class="text-sm font-semibold text-emerald-300" aria-live="polite"></div>
+      </div>
+
+      <!-- Why this format + next step -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card-subtle rounded-2xl p-5 space-y-2 text-xs text-slate-300 leading-relaxed">
+          <h3 class="text-sm font-bold text-white">Por que esta seção é feita assim?</h3>
+          <ul class="list-disc list-inside space-y-1.5">
+            <li><strong>Contar pessoas</strong> em vez de usar porcentagens condicionais melhora o raciocínio bayesiano, segundo uma meta-análise de 35 artigos (McDowell &amp; Jacobs, 2017). O efeito é real, mas não é mágico: na média, só cerca de 1 em cada 4 pessoas acertou mesmo com frequências (≈ 24% vs. ≈ 4% com probabilidades, como resumem Weber et al., 2018).</li>
+            <li><strong>Grades de ícones</strong> melhoraram a compreensão de riscos tanto em pessoas com mais quanto com menos facilidade com números, em dois experimentos pequenos (n = 59 e n = 112; Galesic et al., 2009).</li>
+            <li><strong>Chutar antes de ver</strong>: tentar responder antes de estudar, mesmo errando, melhorou o aprendizado posterior em experimentos de laboratório (Richland et al., 2009). Responder perguntas melhora a retenção de longo prazo mais do que reler (Roediger &amp; Karpicke, 2006).</li>
+          </ul>
+          <p class="text-slate-400">Esses estudos foram feitos com textos e problemas diferentes dos deste site; o benefício aqui é uma expectativa razoável, não uma garantia.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3 border border-sky-500/30">
+          <h3 class="text-sm font-bold text-white">Próximo passo</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">Agora troque "cão" por "exame" ou "sinal do exame físico", e "passageiro" por "paciente". A Seção 1 mostra por que vários sinais clássicos da medicina se comportam como um cão que senta ao lado de culpados e inocentes na mesma proporção.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="goToSection('mito')" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Ir para a Seção 1 →</button>
+            <button type="button" onclick="startWalkthrough()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950">Fazer a Aula Guiada</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
          SECTION 1: O MITO DO PATOGNOMÔNICO
          ========================================== -->
-    <section id="section-mito" class="space-y-8">
+    <section id="section-mito" class="space-y-8 hidden" role="tabpanel" aria-labelledby="tab-btn-mito">
       <!-- Hero Card -->
       <div class="glass-card rounded-3xl p-6 sm:p-8 lg:p-10 relative overflow-hidden">
         <div class="max-w-3xl space-y-4">
@@ -276,25 +505,6 @@
       </div>
 
 
-      <!-- Beginner glossary -->
-      <div id="glossary-card" class="glass-card rounded-2xl p-6 space-y-4 border border-sky-500/30">
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Comece por aqui</span>
-          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Glossário em Português Simples</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">Todos os exemplos usam o mesmo exame (FAN para Lúpus: sensibilidade 96%, especificidade 86%). Imagine sempre um <strong>grupo de pessoas</strong>, e não porcentagens soltas.</p>
-        </div>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs leading-relaxed">
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-sky-300">Probabilidade pré-teste</dt><dd class="text-slate-300 mt-1">Quão provável é a doença <em>antes</em> do exame, considerando quem é o paciente e o que ele sente. Num check-up, Lúpus é raríssimo (~5 em 10.000); numa jovem com artrite e manchas na pele, bem mais provável.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-emerald-300">Sensibilidade (Se)</dt><dd class="text-slate-300 mt-1">De 100 pessoas <strong>que têm</strong> a doença, quantas o exame acerta (dá positivo)? FAN: 96 de 100. Exame muito sensível raramente "deixa passar" um doente.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-indigo-300">Especificidade (Sp)</dt><dd class="text-slate-300 mt-1">De 100 pessoas <strong>que não têm</strong> a doença (não quer dizer "saudáveis"), quantas o exame acerta (dá negativo)? FAN: 86 de 100. As outras 14 são <em>falsos-positivos</em>.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-emerald-300">Valor preditivo positivo (VPP)</dt><dd class="text-slate-300 mt-1">A pergunta do paciente: "deu positivo, então qual a chance de eu ter?". Depende muito da probabilidade pré-teste. FAN no check-up: ~0,3%. Na suspeita clínica forte: ~75%.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-amber-300">Odds (chance a favor : contra)</dt><dd class="text-slate-300 mt-1">Outra forma de escrever probabilidade, como nas apostas: 20% = "1 para 4" (20 ÷ 80 = 0,25). É útil porque com odds a regra de Bayes vira uma multiplicação simples.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-white">Razão de verossimilhança (LR)</dt><dd class="text-slate-300 mt-1">Quantas vezes o achado é mais comum em quem tem a doença do que em quem não tem. LR+ = Se ÷ (1 − Sp). <strong>Odds depois = odds antes × LR.</strong> LR = 1: não muda nada. LR &gt; 10 ou &lt; 0,1: muda muito.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-rose-300">Kappa (κ)</dt><dd class="text-slate-300 mt-1">Quanto dois examinadores concordam além do que concordariam por sorte. 0 = como jogar moeda; 1 = concordância perfeita. Um sinal em que os médicos não concordam não pode ser confiável.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-sky-300">Intervalo de confiança (IC 95%)</dt><dd class="text-slate-300 mt-1">A faixa de valores compatíveis com os dados. Se um estudo viu o sinal em 1 de 47 doentes, a sensibilidade "2%" pode ser de 0,4% a 11%. Estudos pequenos dão faixas largas.</dd></div>
-          <div class="glass-card-subtle rounded-xl p-3"><dt class="font-bold text-amber-300">Efeito de espectro</dt><dd class="text-slate-300 mt-1">O mesmo exame pode ter Se e Sp diferentes em pacientes mais ou menos graves, ou em outro local (PS vs. ambulatório). Por isso, números de um estudo nem sempre valem para o seu paciente.</dd></div>
-        </dl>
-      </div>
 
       <!-- Interactive Module A: Deductive vs Inductive Thinking -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -543,7 +753,7 @@
     <!-- ==========================================
          SECTION 2: SIMULADOR BAYESIANO & FAGAN
          ========================================== -->
-    <section id="section-simulador" class="space-y-6 hidden">
+    <section id="section-simulador" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-btn-simulador">
       <div class="glass-card rounded-2xl p-6 space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
@@ -802,12 +1012,23 @@
           </div>
         </div>
       </div>
+
+      <!-- Exercises: odds, LR and clinical signs -->
+      <div id="quiz-adv-card" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Exercícios com correção</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Odds, razão de verossimilhança e sinais clínicos (5 questões)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Use o simulador acima para conferir as contas. Cada resposta errada explica o erro mais comum por trás dela.</p>
+        </div>
+        <div id="quiz-adv" class="space-y-4"></div>
+        <div id="quiz-adv-score" class="text-sm font-semibold text-emerald-300" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- ==========================================
          SECTION 3: GALERIA DA SEMIOLOGIA ROMANTIZADA
          ========================================== -->
-    <section id="section-galeria" class="space-y-6 hidden">
+    <section id="section-galeria" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-btn-galeria">
       <div class="glass-card rounded-2xl p-6 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -859,7 +1080,7 @@
     <!-- ==========================================
          SECTION 4: CASOS CLÍNICOS & OVERDIAGNOSIS
          ========================================== -->
-    <section id="section-casos" class="space-y-6 hidden">
+    <section id="section-casos" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-btn-casos">
       <div class="glass-card rounded-2xl p-6 space-y-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
@@ -908,7 +1129,7 @@
     <!-- ==========================================
          SECTION 5: EVIDÊNCIAS & FONTES
          ========================================== -->
-    <section id="section-referencias" class="space-y-6 hidden">
+    <section id="section-referencias" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-btn-referencias">
       <div class="glass-card rounded-2xl p-6 space-y-6">
         <div>
           <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Fundamentação Científica</span>
@@ -985,6 +1206,12 @@
             <li><strong>Pauker SG, Kassirer JP.</strong> <em>The threshold approach to clinical decision making.</em> N Engl J Med. 1980;302(20):1109–17. <a class="text-sky-400 underline" href="https://doi.org/10.1056/NEJM198005153022003" target="_blank" rel="noopener">doi:10.1056/NEJM198005153022003</a></li>
             <li><strong>Binder K, Krauss S, Schmidmaier R, Braun LT.</strong> <em>Natural frequency trees improve diagnostic efficiency in Bayesian reasoning.</em> Adv Health Sci Educ. 2021;26(3):847–63. <a class="text-sky-400 underline" href="https://doi.org/10.1007/s10459-020-10025-8" target="_blank" rel="noopener">doi:10.1007/s10459-020-10025-8</a></li>
             <li><strong>Wright WF.</strong> <em>Cullen sign and Grey Turner sign revisited.</em> J Am Osteopath Assoc. 2016;116(6):398–401. Os sinais são raros (≈ 1% ou menos nas séries citadas) e ocorrem em várias causas de hemorragia retroperitoneal.</li>
+            <li><strong>McDowell M, Jacobs P.</strong> <em>Meta-analysis of the effect of natural frequencies on Bayesian reasoning.</em> Psychol Bull. 2017;143(12):1273–312. 35 artigos, 226 estimativas. <a class="text-sky-400 underline" href="https://doi.org/10.1037/bul0000126" target="_blank" rel="noopener">doi:10.1037/bul0000126</a></li>
+            <li><strong>Weber P, Binder K, Krauss S.</strong> <em>Why can only 24% solve Bayesian reasoning problems in natural frequencies.</em> Front Psychol. 2018;9:1833. Resume a meta-análise acima: ≈ 24% de acerto com frequências naturais vs. ≈ 4% com probabilidades. <a class="text-sky-400 underline" href="https://doi.org/10.3389/fpsyg.2018.01833" target="_blank" rel="noopener">doi:10.3389/fpsyg.2018.01833</a></li>
+            <li><strong>Hoffrage U, Lindsey S, Hertwig R, Gigerenzer G.</strong> <em>Communicating statistical information.</em> Science. 2000;290(5500):2261–2. <a class="text-sky-400 underline" href="https://doi.org/10.1126/science.290.5500.2261" target="_blank" rel="noopener">doi:10.1126/science.290.5500.2261</a></li>
+            <li><strong>Galesic M, Garcia-Retamero R, Gigerenzer G.</strong> <em>Using icon arrays to communicate medical risks: overcoming low numeracy.</em> Health Psychol. 2009;28(2):210–6. <a class="text-sky-400 underline" href="https://doi.org/10.1037/a0014474" target="_blank" rel="noopener">doi:10.1037/a0014474</a></li>
+            <li><strong>Richland LE, Kornell N, Kao LS.</strong> <em>The pretesting effect: do unsuccessful retrieval attempts enhance learning?</em> J Exp Psychol Appl. 2009;15(3):243–57. <a class="text-sky-400 underline" href="https://doi.org/10.1037/a0016496" target="_blank" rel="noopener">doi:10.1037/a0016496</a></li>
+            <li><strong>Roediger HL, Karpicke JD.</strong> <em>Test-enhanced learning: taking memory tests improves long-term retention.</em> Psychol Sci. 2006;17(3):249–55. <a class="text-sky-400 underline" href="https://doi.org/10.1111/j.1467-9280.2006.01693.x" target="_blank" rel="noopener">doi:10.1111/j.1467-9280.2006.01693.x</a></li>
           </ul>
         </div>
       </div>
@@ -1388,7 +1615,7 @@
     // 3. Global Application State
     const state = {
       audienceMode: 'intuitive', // 'intuitive' | 'clinical'
-      activeSection: 'mito',
+      activeSection: 'comece',
       reasoningPath: 'deductive', // 'deductive' | 'inductive'
       trapSe: 2,
       trapSp: 98,
@@ -1498,10 +1725,11 @@
 
     function switchSection(sectionId) {
       state.activeSection = sectionId;
-      const sections = ['mito', 'simulador', 'galeria', 'casos', 'referencias'];
+      const sections = ['comece', 'mito', 'simulador', 'galeria', 'casos', 'referencias'];
       sections.forEach(id => {
         const el = document.getElementById('section-' + id);
         const btn = document.getElementById('tab-btn-' + id);
+        btn.setAttribute('aria-selected', id === sectionId ? 'true' : 'false');
         if (id === sectionId) {
           el.classList.remove('hidden');
           btn.className = 'tab-nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-sky-500/15 text-sky-300 border border-sky-500/30';
@@ -2702,6 +2930,566 @@
     }
 
     // ==========================================
+    // SECTION 0: COMECE AQUI (story, 2x2 table, flash challenge, quizzes)
+    // ==========================================
+    function goToSection(sectionId) {
+      switchSection(sectionId);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    }
+
+    // ---- Shared icon array (1.000 people, 40 x 25) ----
+    const ICON_LABELS = {
+      dog: {
+        sick: 'Leva algo proibido', well: 'Inocente',
+        tp: 'Leva algo e o cão sentou', fn: 'Leva algo e escapou (cão não sentou)',
+        fp: 'Inocente, mas o cão sentou (alarme falso)', tn: 'Inocente e o cão não sentou'
+      },
+      med: {
+        sick: 'Tem a doença', well: 'Não tem a doença',
+        tp: 'Tem a doença, exame positivo', fn: 'Tem a doença, exame negativo (escapou)',
+        fp: 'Não tem, mas exame positivo (alarme falso)', tn: 'Não tem, exame negativo'
+      }
+    };
+
+    function iconShapeSvg(kind, cx, cy, dim) {
+      const op = dim ? ' opacity="0.13"' : '';
+      switch (kind) {
+        case 'sick':
+        case 'tp': return `<circle cx="${cx}" cy="${cy}" r="3.6" fill="#fb7185"${op}/>`;
+        case 'fn': return `<circle cx="${cx}" cy="${cy}" r="3" fill="none" stroke="#fb7185" stroke-width="1.4"${op}/>`;
+        case 'fp': return `<rect x="${cx - 3.4}" y="${cy - 3.4}" width="6.8" height="6.8" rx="0.8" fill="#fbbf24"${op}/>`;
+        default: return `<circle cx="${cx}" cy="${cy}" r="2" fill="#64748b"${op}/>`;
+      }
+    }
+
+    function legendSwatch(kind) {
+      const svg = iconShapeSvg(kind, 6, 6, false);
+      return `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" class="inline-block align-middle mr-1">${svg}</svg>`;
+    }
+
+    // counts: {tp, fn, fp, tn}; mode: 'pre' (only who has it) | 'sens' (has it, found or not) | 'full'
+    function renderIconArray(svgId, legendId, counts, mode, highlight, ctxKey) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const labels = ICON_LABELS[ctxKey] || ICON_LABELS.med;
+      const cols = 40, cell = 10;
+      const mapKind = (k) => {
+        if (mode === 'pre') return (k === 'tp' || k === 'fn') ? 'sick' : 'well';
+        if (mode === 'sens') return (k === 'tp' || k === 'fn') ? k : 'well';
+        return k;
+      };
+      let i = 0;
+      let html = '';
+      [['tp', counts.tp], ['fn', counts.fn], ['fp', counts.fp], ['tn', counts.tn]].forEach(([k, n]) => {
+        const kind = mapKind(k);
+        const dim = Array.isArray(highlight) && !highlight.includes(k);
+        for (let j = 0; j < n; j++) {
+          const cx = (i % cols) * cell + 5;
+          const cy = Math.floor(i / cols) * cell + 5;
+          html += iconShapeSvg(kind, cx, cy, dim);
+          i++;
+        }
+      });
+      svg.innerHTML = html;
+
+      // Legend + accessible description
+      const kindsShown = mode === 'pre' ? ['sick', 'well'] : (mode === 'sens' ? ['tp', 'fn', 'well'] : ['tp', 'fn', 'fp', 'tn']);
+      const kindCount = {
+        sick: counts.tp + counts.fn, well: counts.fp + counts.tn,
+        tp: counts.tp, fn: counts.fn, fp: counts.fp, tn: counts.tn
+      };
+      if (mode === 'sens') kindCount.well = counts.fp + counts.tn;
+      const parts = kindsShown.map(k => `${labels[k]}: ${formatInt(kindCount[k])}`);
+      svg.setAttribute('aria-label', `Grade com 1.000 pessoas. ${parts.join('; ')}.` + (Array.isArray(highlight) ? ' Os grupos selecionados aparecem destacados.' : ''));
+      const legend = document.getElementById(legendId);
+      if (legend) {
+        legend.innerHTML = kindsShown.map(k => `<span>${legendSwatch(k)}${labels[k]} <strong class="font-mono-num text-white">${formatInt(kindCount[k])}</strong></span>`).join('');
+      }
+    }
+
+    // ---- Part 1: story stepper ----
+    const STORY_COUNTS_ALL = { tp: 18, fn: 2, fp: 49, tn: 931 };
+    const STORY_COUNTS_SUSPECTS = { tp: 270, fn: 30, fp: 35, tn: 665 };
+    const storyState = { step: 0, maxReached: 0, guess: null };
+
+    function storyGuessComment(g) {
+      if (g === null) return '';
+      const diff = g - 27;
+      let txt = `Seu chute foi <strong class="text-amber-300">${g}%</strong>. `;
+      if (Math.abs(diff) <= 7) txt += 'Muito perto! Poucas pessoas acertam isso de primeira.';
+      else if (diff > 0) txt += `Você superestimou em ${Math.abs(diff)} pontos. É um erro muito comum: a intuição se prende ao "90% de acerto" do cão e esquece os 980 inocentes.`;
+      else txt += `Você subestimou em ${Math.abs(diff)} pontos. Lembre que o cão é bom: dos 20 culpados ele encontra 18.`;
+      return `<p class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs">${txt}</p>`;
+    }
+
+    function getStorySteps() {
+      return [
+        {
+          title: '1.000 passageiros',
+          counts: STORY_COUNTS_ALL, mode: 'pre', highlight: null,
+          text: `<p>Num aeroporto, <strong>1.000 passageiros</strong> passam pela fiscalização num dia. Pela experiência dos fiscais, cerca de <strong>2%</strong> levam algo proibido: são <strong class="text-rose-300">20 pessoas</strong> (pontos vermelhos). As outras <strong>980</strong> são inocentes (pontos cinza).</p>
+                 <p class="text-slate-400 text-xs">Guarde esse número: 20 em 1.000. É a proporção <em>antes</em> de qualquer teste.</p>`
+        },
+        {
+          title: 'O cão é bom...',
+          counts: STORY_COUNTS_ALL, mode: 'sens', highlight: null,
+          text: `<p>Um cão treinado cheira todo mundo. Dos 20 que levam algo, ele senta ao lado de <strong class="text-rose-300">18</strong>. Só 2 escapam (círculos vazados).</p>
+                 <p>Ou seja, ele encontra <strong>9 em cada 10 culpados (90%)</strong>.</p>`
+        },
+        {
+          title: '...mas também se engana',
+          counts: STORY_COUNTS_ALL, mode: 'full', highlight: null,
+          text: `<p>Às vezes o cão senta ao lado de quem não leva nada (um cheiro parecido, uma distração). Isso acontece com <strong>5% dos inocentes</strong>.</p>
+                 <p>Parece pouco, mas 5% de 980 são <strong class="text-amber-300">49 pessoas</strong> (quadrados amarelos). Os outros 931 inocentes passam sem problema: o cão deixa em paz <strong>95 de cada 100 inocentes</strong>.</p>`
+        },
+        {
+          title: 'Sua vez: chute antes de ver',
+          counts: STORY_COUNTS_ALL, mode: 'full', highlight: null, guess: true,
+          text: `<p>O cão acabou de sentar ao lado de um passageiro.</p>
+                 <p>Ele encontra 90% dos culpados e só se engana com 5% dos inocentes. <strong>Qual a chance de essa pessoa realmente levar algo proibido?</strong></p>
+                 <p class="text-slate-400 text-xs">Use a intuição, sem fazer conta. Depois de confirmar, o próximo passo mostra a resposta.</p>`
+        },
+        {
+          title: 'A resposta: cerca de 27%',
+          counts: STORY_COUNTS_ALL, mode: 'full', highlight: ['tp', 'fp'],
+          text: `<p>O cão sentou ao lado de 18 + 49 = <strong>67 pessoas</strong> (destacadas). Dessas, só <strong class="text-rose-300">18</strong> levam algo.</p>
+                 <p class="font-mono-num text-base text-white">18 ÷ 67 ≈ 27%</p>
+                 ${storyGuessComment(storyState.guess)}
+                 <p>Por que tão pouco? Porque os inocentes são muitos: 5% de 980 (49 alarmes falsos) é <em>mais</em> que 90% de 20 (18 culpados). Esquecer a proporção inicial é um erro tão comum que tem nome: <strong>negligência da taxa-base</strong>.</p>`
+        },
+        {
+          title: 'Mesmo cão, outro grupo',
+          counts: STORY_COUNTS_SUSPECTS, mode: 'full', highlight: ['tp', 'fp'],
+          text: `<p>Agora o cão só cheira passageiros que vieram de uma denúncia. Nesse grupo, <strong>30%</strong> levam algo (300 de 1.000).</p>
+                 <p>O cão é o mesmo: senta ao lado de 270 dos 300 culpados e de 35 dos 700 inocentes. Quando ele senta:</p>
+                 <p class="font-mono-num text-base text-white">270 ÷ (270 + 35) ≈ 89%</p>
+                 <p>O cão não mudou. Mudou <strong>quem foi testado</strong>. O mesmo resultado vale coisas diferentes em grupos diferentes.</p>`
+        },
+        {
+          title: 'Agora, os nomes técnicos',
+          counts: STORY_COUNTS_ALL, mode: 'full', highlight: null,
+          text: `<p>Troque <em>passageiro</em> por <strong>paciente</strong>, <em>cão</em> por <strong>exame</strong> (ou sinal do exame físico) e <em>levar algo proibido</em> por <strong>ter a doença</strong>:</p>
+                 <ul class="list-disc list-inside space-y-1 text-xs">
+                   <li>2% (ou 30%) antes do cão → <strong class="text-sky-300">probabilidade pré-teste</strong> (ou prevalência)</li>
+                   <li>90% dos culpados encontrados → <strong class="text-emerald-300">sensibilidade</strong></li>
+                   <li>95% dos inocentes deixados em paz → <strong class="text-indigo-300">especificidade</strong></li>
+                   <li>27% (ou 89%) quando o cão senta → <strong class="text-rose-300">valor preditivo positivo (VPP)</strong>, ou probabilidade pós-teste</li>
+                 </ul>
+                 <p>Sensibilidade pergunta: <em>"de quem TEM, quantos o teste acha?"</em>. VPP pergunta: <em>"de quem deu POSITIVO, quantos têm?"</em>. São perguntas diferentes, com respostas diferentes.</p>`
+        }
+      ];
+    }
+
+    function renderStory() {
+      const steps = getStorySteps();
+      const s = steps[storyState.step];
+      document.getElementById('story-step-badge').textContent = `Passo ${storyState.step + 1} / ${steps.length}`;
+      document.getElementById('story-title').textContent = s.title;
+      document.getElementById('story-text').innerHTML = s.text;
+      renderIconArray('story-icons', 'story-legend', s.counts, s.mode, s.highlight, 'dog');
+
+      const guessBox = document.getElementById('story-guess');
+      guessBox.classList.toggle('hidden', !s.guess);
+      if (s.guess && storyState.guess !== null) {
+        document.getElementById('story-guess-slider').value = storyState.guess;
+        document.getElementById('story-guess-value').textContent = storyState.guess + '%';
+      }
+
+      const prev = document.getElementById('story-prev');
+      const next = document.getElementById('story-next');
+      prev.disabled = storyState.step === 0;
+      const needsGuess = s.guess && storyState.guess === null;
+      next.disabled = storyState.step === steps.length - 1 || needsGuess;
+      next.textContent = needsGuess ? 'Chute primeiro ↑' : 'Próximo →';
+
+      const dots = document.getElementById('story-dots');
+      dots.innerHTML = steps.map((st, idx) => {
+        const reachable = idx <= storyState.maxReached;
+        const active = idx === storyState.step;
+        const cls = active ? 'bg-emerald-400 w-5' : (reachable ? 'bg-slate-500 hover:bg-slate-400 w-2.5' : 'bg-slate-800 w-2.5');
+        return `<button type="button" class="h-2.5 rounded-full transition-all ${cls}" ${reachable ? '' : 'disabled'} aria-label="Ir para o passo ${idx + 1}: ${st.title}" aria-current="${active ? 'step' : 'false'}" onclick="storyJump(${idx})"></button>`;
+      }).join('');
+    }
+
+    function storyGo(delta) {
+      const total = getStorySteps().length;
+      const target = Math.min(total - 1, Math.max(0, storyState.step + delta));
+      if (delta > 0 && getStorySteps()[storyState.step].guess && storyState.guess === null) return;
+      storyState.step = target;
+      storyState.maxReached = Math.max(storyState.maxReached, target);
+      renderStory();
+    }
+
+    function storyJump(idx) {
+      if (idx > storyState.maxReached) return;
+      storyState.step = idx;
+      renderStory();
+    }
+
+    function submitStoryGuess() {
+      storyState.guess = parseInt(document.getElementById('story-guess-slider').value, 10);
+      storyGo(1);
+    }
+
+    // ---- Part 2: interactive 2x2 table ----
+    const T2_CONTEXT = {
+      dog: {
+        pos: 'Levam algo', neg: 'Inocentes', tpos: 'Cão sentou', tneg: 'Cão não sentou',
+        tp: 'levam algo e o cão sentou', fp: 'são inocentes, mas o cão sentou', fn: 'levam algo e escaparam', tn: 'são inocentes e o cão não sentou',
+        question: 'o cão sentou'
+      },
+      med: {
+        pos: 'Têm a doença', neg: 'Não têm a doença', tpos: 'Exame positivo', tneg: 'Exame negativo',
+        tp: 'têm a doença e o exame deu positivo', fp: 'não têm a doença, mas o exame deu positivo', fn: 'têm a doença, mas o exame deu negativo', tn: 'não têm a doença e o exame deu negativo',
+        question: 'o exame deu positivo'
+      }
+    };
+    const T2_PRESETS = {
+      cao: { prev: 2, se: 90, sp: 95, ctx: 'dog' },
+      suspeitos: { prev: 30, se: 90, sp: 95, ctx: 'dog' },
+      fan: { prev: 30, se: 96, sp: 86, ctx: 'med' } // FAN 1:160 ≈ Se 96% / Sp 86% (Leuchten 2018)
+    };
+    const t2State = { prev: 2, se: 90, sp: 95, ctx: 'dog', preset: 'cao', group: 'all' };
+
+    function getTable2x2Counts() {
+      const d = Math.round(1000 * t2State.prev / 100);
+      const tp = Math.round(d * t2State.se / 100);
+      const nd = 1000 - d;
+      const fp = Math.round(nd * (100 - t2State.sp) / 100);
+      return { tp, fn: d - tp, fp, tn: nd - fp };
+    }
+
+    function applyTable2x2Preset(id) {
+      const p = T2_PRESETS[id];
+      if (!p) return;
+      Object.assign(t2State, { prev: p.prev, se: p.se, sp: p.sp, ctx: p.ctx, preset: id, group: 'all' });
+      document.getElementById('t2-prev').value = p.prev;
+      document.getElementById('t2-se').value = p.se;
+      document.getElementById('t2-sp').value = p.sp;
+      renderTable2x2();
+    }
+
+    function onTable2x2Slider() {
+      t2State.prev = parseInt(document.getElementById('t2-prev').value, 10);
+      t2State.se = parseInt(document.getElementById('t2-se').value, 10);
+      t2State.sp = parseInt(document.getElementById('t2-sp').value, 10);
+      t2State.preset = null;
+      renderTable2x2();
+    }
+
+    function selectTable2x2Group(group) {
+      t2State.group = group;
+      renderTable2x2();
+    }
+
+    function pctOf(num, den) {
+      return den > 0 ? formatPct(100 * num / den) : '—';
+    }
+
+    function renderTable2x2() {
+      const c = getTable2x2Counts();
+      const ctx = T2_CONTEXT[t2State.ctx];
+      const colPos = c.tp + c.fn, colNeg = c.fp + c.tn, rowPos = c.tp + c.fp, rowNeg = c.fn + c.tn;
+
+      document.getElementById('t2-prev-val').textContent = t2State.prev + '%';
+      document.getElementById('t2-se-val').textContent = t2State.se + '%';
+      document.getElementById('t2-sp-val').textContent = t2State.sp + '%';
+
+      document.getElementById('t2-h-pos').textContent = ctx.pos;
+      document.getElementById('t2-h-neg').textContent = ctx.neg;
+      document.getElementById('t2-h-tpos').textContent = ctx.tpos;
+      document.getElementById('t2-h-tneg').textContent = ctx.tneg;
+      document.getElementById('t2-tot-colpos').textContent = 'total ' + formatInt(colPos);
+      document.getElementById('t2-tot-colneg').textContent = 'total ' + formatInt(colNeg);
+      document.getElementById('t2-tot-rowpos').textContent = 'total ' + formatInt(rowPos);
+      document.getElementById('t2-tot-rowneg').textContent = 'total ' + formatInt(rowNeg);
+      ['tp', 'fp', 'fn', 'tn'].forEach(k => {
+        document.getElementById('t2-' + k).textContent = formatInt(c[k]);
+        document.getElementById('t2-' + k + '-txt').textContent = ctx[k];
+      });
+
+      // Preset buttons
+      document.querySelectorAll('.t2-preset').forEach(btn => {
+        const active = btn.dataset.preset === t2State.preset;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('bg-sky-500/20', active);
+        btn.classList.toggle('text-sky-200', active);
+        btn.classList.toggle('border-sky-500/50', active);
+        btn.classList.toggle('bg-slate-900', !active);
+        btn.classList.toggle('text-slate-300', !active);
+        btn.classList.toggle('border-slate-700', !active);
+      });
+
+      // Group buttons
+      document.querySelectorAll('.t2-btn').forEach(btn => {
+        const active = btn.dataset.group === t2State.group;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-sky-400', active);
+      });
+
+      const groupKeys = {
+        'col-pos': ['tp', 'fn'], 'col-neg': ['fp', 'tn'], 'row-pos': ['tp', 'fp'], 'row-neg': ['fn', 'tn'],
+        tp: ['tp'], fp: ['fp'], fn: ['fn'], tn: ['tn']
+      };
+      renderIconArray('t2-icons', 't2-legend', c, 'full', groupKeys[t2State.group] || null, t2State.ctx);
+
+      const n = (v) => `<strong class="font-mono-num text-white">${formatInt(v)}</strong>`;
+      const explain = {
+        all: `Clique numa caixa ou num total. Sugestão: comece pela linha <strong class="text-amber-300">"${ctx.tpos}"</strong>, que responde à pergunta que mais importa na prática.`,
+        'col-pos': `<strong class="text-rose-300">Coluna "${ctx.pos}"</strong>: são ${n(colPos)} pessoas. O teste acerta ${n(c.tp)} delas.<br><span class="font-mono-num">Sensibilidade = ${formatInt(c.tp)} ÷ ${formatInt(colPos)} ≈ ${pctOf(c.tp, colPos)}</span><br>Pergunta que responde: <em>"de quem TEM, quantos o teste encontra?"</em>`,
+        'col-neg': `<strong>Coluna "${ctx.neg}"</strong>: são ${n(colNeg)} pessoas. O teste deixa em paz ${n(c.tn)} delas.<br><span class="font-mono-num">Especificidade = ${formatInt(c.tn)} ÷ ${formatInt(colNeg)} ≈ ${pctOf(c.tn, colNeg)}</span><br>Pergunta que responde: <em>"de quem NÃO tem, quantos o teste deixa em paz?"</em>`,
+        'row-pos': `<strong class="text-amber-300">Linha "${ctx.tpos}"</strong>: são ${n(rowPos)} pessoas, mas só ${n(c.tp)} ${ctx === T2_CONTEXT.dog ? 'levam algo' : 'têm a doença'}.<br><span class="font-mono-num">VPP = ${formatInt(c.tp)} ÷ ${formatInt(rowPos)} ≈ ${pctOf(c.tp, rowPos)}</span><br>Pergunta que responde: <em>"${ctx.question}; qual a chance de ser verdade?"</em> Repare que os ${formatInt(c.fp)} alarmes falsos entram no denominador. Mude o primeiro slider e veja o VPP mudar sem que o teste mude.`,
+        'row-neg': `<strong>Linha "${ctx.tneg}"</strong>: são ${n(rowNeg)} pessoas; ${n(c.tn)} realmente estão livres.<br><span class="font-mono-num">VPN = ${formatInt(c.tn)} ÷ ${formatInt(rowNeg)} ≈ ${pctOf(c.tn, rowNeg)}</span><br>Pergunta que responde: <em>"deu negativo; qual a chance de estar realmente livre?"</em>`,
+        tp: `${n(c.tp)} pessoas ${ctx.tp}: os acertos que todo mundo lembra.`,
+        fp: `${n(c.fp)} pessoas ${ctx.fp}: alarmes falsos. Quando o grupo "${ctx.neg}" é grande, até uma especificidade alta gera muitos alarmes falsos.`,
+        fn: `${n(c.fn)} pessoas ${ctx.fn}. É o que a sensibilidade mede: quanto menor ela, mais gente escapa.`,
+        tn: `${n(c.tn)} pessoas ${ctx.tn}. É o que a especificidade mede.`
+      };
+      document.getElementById('t2-explain').innerHTML = explain[t2State.group] || explain.all;
+    }
+
+    // ---- Part 3: flash challenge ----
+    const CH_PREVS = [1, 2, 5, 10, 20, 30, 50];
+    const CH_SES = [70, 80, 90, 95, 99];
+    const CH_SPS = [80, 90, 95, 99];
+    const chState = { fmt: 'freq', cur: null, answered: false, history: [] };
+
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function newChallengeRound() {
+      let cur;
+      do {
+        const prev = pickRandom(CH_PREVS), se = pickRandom(CH_SES), sp = pickRandom(CH_SPS);
+        const d = 100 * prev; // of 10.000 (all counts are whole numbers for these values)
+        const tp = d * se / 100;
+        const nd = 10000 - d;
+        const fp = nd * (100 - sp) / 100;
+        cur = { prev, se, sp, d, tp, nd, fp, ppv: 100 * tp / (tp + fp) };
+      } while (chState.cur && cur.prev === chState.cur.prev && cur.se === chState.cur.se && cur.sp === chState.cur.sp);
+      chState.cur = cur;
+      chState.answered = false;
+      document.getElementById('ch-guess').value = 50;
+      document.getElementById('ch-guess-val').textContent = '50%';
+      document.getElementById('ch-submit').disabled = false;
+      document.getElementById('ch-result').innerHTML = 'A resposta aparece aqui depois do seu chute.';
+      renderChallengePrompt();
+    }
+
+    function setChallengeFormat(fmt) {
+      chState.fmt = fmt;
+      ['freq', 'pct'].forEach(f => {
+        const btn = document.getElementById('ch-fmt-' + f);
+        const active = f === fmt;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all ' + (active ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-300 hover:text-white');
+      });
+      renderChallengePrompt();
+    }
+
+    function renderChallengePrompt() {
+      const c = chState.cur;
+      if (!c) return;
+      const b = (v) => `<strong class="font-mono-num text-amber-300">${v}</strong>`;
+      let html;
+      if (chState.fmt === 'freq') {
+        html = `Imagine ${b('10.000')} pessoas. ${b(formatInt(c.d))} delas têm a doença. Dessas ${formatInt(c.d)}, ${b(formatInt(c.tp))} dão positivo no exame. Das ${formatInt(c.nd)} que não têm a doença, ${b(formatInt(c.fp))} também dão positivo.<br><br>Uma pessoa deu positivo. <strong>Qual a chance de ela ter a doença?</strong>`;
+      } else {
+        html = `A doença atinge ${b(c.prev + '%')} das pessoas. Se a pessoa tem a doença, o exame dá positivo em ${b(c.se + '%')} das vezes. Se não tem, o exame dá positivo (alarme falso) em ${b((100 - c.sp) + '%')} das vezes.<br><br>Uma pessoa deu positivo. <strong>Qual a chance de ela ter a doença?</strong>`;
+      }
+      document.getElementById('ch-prompt').innerHTML = html;
+    }
+
+    function submitChallengeGuess() {
+      const c = chState.cur;
+      if (!c || chState.answered) return;
+      const guess = parseInt(document.getElementById('ch-guess').value, 10);
+      const ans = c.ppv;
+      const diff = guess - ans;
+      chState.answered = true;
+      chState.history.push({ fmt: chState.fmt, err: Math.abs(diff), over: diff > 5 });
+      document.getElementById('ch-submit').disabled = true;
+
+      let verdict;
+      if (Math.abs(diff) <= 5) verdict = '<span class="text-emerald-300 font-bold">Na mosca (ou quase)!</span>';
+      else if (Math.abs(diff) <= 15) verdict = '<span class="text-sky-300 font-bold">Perto.</span>';
+      else verdict = '<span class="text-rose-300 font-bold">Longe, mas é assim que se aprende.</span>';
+
+      let why = '';
+      if (diff > 5) {
+        why = `Você superestimou. É um erro muito comum: a intuição se prende ao "${c.se}% de acerto" e esquece que as ${formatInt(c.nd)} pessoas sem a doença geram ${formatInt(c.fp)} alarmes falsos.`;
+      } else if (diff < -5) {
+        why = `Você subestimou. Aqui a doença não é tão rara (${c.prev}%), então boa parte dos positivos é verdadeira.`;
+      }
+
+      document.getElementById('ch-result').innerHTML = `
+        <div class="space-y-2">
+          <div>${verdict} Seu chute: <strong class="font-mono-num text-amber-300">${guess}%</strong> · Resposta: <strong class="font-mono-num text-emerald-300">${formatPct(ans)}</strong></div>
+          <div class="font-mono-num text-slate-200">Em 10.000 pessoas: ${formatInt(c.tp)} positivos verdadeiros + ${formatInt(c.fp)} alarmes falsos = ${formatInt(c.tp + c.fp)} positivos.<br>${formatInt(c.tp)} ÷ ${formatInt(c.tp + c.fp)} ≈ ${formatPct(ans)}</div>
+          ${why ? `<div class="text-slate-300">${why}</div>` : ''}
+        </div>`;
+      renderChallengeStats();
+    }
+
+    function renderChallengeStats() {
+      const h = chState.history;
+      if (!h.length) { document.getElementById('ch-stats').textContent = ''; return; }
+      const mean = (arr) => arr.reduce((a, x) => a + x.err, 0) / arr.length;
+      const freq = h.filter(x => x.fmt === 'freq'), pct = h.filter(x => x.fmt === 'pct');
+      const over = h.filter(x => x.over).length;
+      let txt = `Rodadas: ${h.length} · erro médio: ${fmt(mean(h), 0)} pontos · superestimou em ${over} de ${h.length}.`;
+      if (freq.length && pct.length) {
+        const r = (n) => n + (n === 1 ? ' rodada' : ' rodadas');
+        txt += ` Erro médio com pessoas: ${fmt(mean(freq), 0)} (${r(freq.length)}) · com porcentagens: ${fmt(mean(pct), 0)} (${r(pct.length)}). Com poucas rodadas, a diferença pode ser só sorte.`;
+      }
+      document.getElementById('ch-stats').textContent = txt;
+    }
+
+    // ---- Quizzes with feedback ----
+    const QUIZ_BASIC = [
+      {
+        q: 'Um teste tem sensibilidade de 90%. O que isso quer dizer?',
+        options: [
+          { t: 'De cada 100 pessoas que dão positivo, 90 têm a doença.', fb: 'Essa é a pergunta "reversa": o valor preditivo positivo (VPP). Confundir sensibilidade com VPP é um erro muito comum, e é o tema deste site.' },
+          { t: 'De cada 100 pessoas que têm a doença, 90 dão positivo.', ok: true, fb: 'Isso. A sensibilidade parte de quem TEM a doença e pergunta quantos o teste encontra (no cão: 18 de 20).' },
+          { t: 'De cada 100 pessoas sem a doença, 90 dão negativo.', fb: 'Isso é a especificidade: ela olha para quem NÃO tem a doença.' },
+          { t: 'O teste acerta 90% de todas as vezes.', fb: 'Essa seria a "acurácia global", que mistura doentes e não doentes e muda conforme a proporção de doentes. A sensibilidade olha só para quem tem a doença.' }
+        ]
+      },
+      {
+        q: 'Uma doença atinge 1 em cada 100 pessoas. O teste encontra todos os doentes (sensibilidade 100%) e dá alarme falso em 10% de quem não tem (especificidade 90%). Uma pessoa sorteada deu positivo. Qual a chance aproximada de ela ter a doença?',
+        options: [
+          { t: 'Cerca de 90%', fb: 'É um chute muito comum, mas ignora a taxa-base. Em 1.000 pessoas: 10 doentes (todos positivos) e 990 sem a doença, das quais 99 dão alarme falso. 10 ÷ 109 ≈ 9%.' },
+          { t: 'Cerca de 50%', fb: 'Não é cara ou coroa: conte as pessoas. Em 1.000: 10 positivos verdadeiros e 99 alarmes falsos. 10 ÷ 109 ≈ 9%.' },
+          { t: 'Cerca de 9%', ok: true, fb: 'Isso. Em 1.000 pessoas: 10 doentes, todos positivos; 990 sem a doença, 99 com alarme falso. 10 ÷ (10 + 99) ≈ 9%. Mesmo com sensibilidade perfeita!' },
+          { t: 'Cerca de 1%', fb: 'Isso ignora o teste. O positivo aumentou a chance de 1% para cerca de 9%: ajudou bastante, só não "confirmou".' }
+        ]
+      },
+      {
+        q: 'O mesmo cão farejador é usado (a) em todos os passageiros e (b) só em passageiros denunciados. O que muda entre as duas situações?',
+        options: [
+          { t: 'A sensibilidade do cão.', fb: 'O faro do cão é o mesmo. Em princípio, sensibilidade e especificidade não dependem do grupo (na vida real podem mudar um pouco: é o "efeito de espectro", visto mais adiante).' },
+          { t: 'A chance de quem o cão aponta realmente levar algo (VPP).', ok: true, fb: 'Isso. Com mais culpados no grupo, uma parte maior dos alarmes é verdadeira: de ~27% para ~89% na história.' },
+          { t: 'Nada: o cão é o mesmo, então o alarme vale o mesmo.', fb: 'Esse é exatamente o erro de ignorar a probabilidade pré-teste. O mesmo alarme vale 27% num grupo e 89% no outro.' },
+          { t: 'Só a especificidade.', fb: 'A especificidade (95%) é a mesma nos dois grupos. O que muda é quantos culpados e inocentes existem em cada grupo.' }
+        ]
+      },
+      {
+        q: 'Um sinal aparece em 20% de quem tem a doença e em 20% de quem não tem. O paciente tem o sinal. A probabilidade da doença...',
+        options: [
+          { t: 'aumenta, porque o sinal está presente.', fb: 'A presença de um sinal só ajuda se ele for MAIS comum em quem tem a doença do que em quem não tem. Aqui é igual nos dois grupos.' },
+          { t: 'não muda.', ok: true, fb: 'Isso. O sinal é igualmente comum nos dois grupos, então não separa ninguém. Na linguagem técnica: razão de verossimilhança (LR) = 20% ÷ 20% = 1.' },
+          { t: 'diminui.', fb: 'Só diminuiria se o sinal fosse mais comum em quem NÃO tem a doença.' },
+          { t: 'passa a ser 20%.', fb: '20% é a frequência do sinal em cada grupo, não a chance de doença. A chance continua igual à de antes.' }
+        ]
+      }
+    ];
+
+    const QUIZ_ADVANCED = [
+      {
+        q: 'Uma probabilidade de 20%, escrita como odds (chance a favor : contra), é:',
+        options: [
+          { t: '1 para 5 (0,20)', fb: 'Erro clássico: "1 em 5" é probabilidade. Em odds, compara-se a favor com contra: 20 a favor e 80 contra = 20 : 80 = 1 para 4.' },
+          { t: '1 para 4 (0,25)', ok: true, fb: 'Isso. Odds = p ÷ (1 − p) = 0,20 ÷ 0,80 = 0,25, ou seja, 1 para 4.' },
+          { t: '4 para 1 (4,0)', fb: 'Invertido: 4 para 1 corresponde a 80%.' },
+          { t: '1 para 2 (0,50)', fb: '1 para 2 corresponde a cerca de 33%. Para 20%: 20 a favor, 80 contra = 1 para 4.' }
+        ]
+      },
+      {
+        q: 'Probabilidade pré-teste de 50% e um achado com LR+ = 4. Qual a probabilidade pós-teste?',
+        options: [
+          { t: '200%', fb: 'Probabilidade nunca passa de 100%. O LR multiplica a ODDS, não a probabilidade.' },
+          { t: '80%', ok: true, fb: 'Isso. Odds antes = 50 : 50 = 1. Odds depois = 1 × 4 = 4 (4 para 1). Probabilidade = 4 ÷ (4 + 1) = 80%.' },
+          { t: '54%', fb: 'Isso seria somar 4 pontos percentuais. O LR multiplica a odds: 1 × 4 = 4, que corresponde a 80%.' },
+          { t: '67%', fb: '67% corresponde a odds 2 (LR 2). Com LR 4: odds 1 × 4 = 4 → 4 ÷ 5 = 80%.' }
+        ]
+      },
+      {
+        q: 'No estudo de Nakao (2014), o sinal de Brudzinski teve sensibilidade de ~2% e especificidade de ~98%. O sinal está AUSENTE. Dá para descartar meningite?',
+        options: [
+          { t: 'Sim: especificidade de 98% é altíssima.', fb: 'A especificidade importa quando o sinal está PRESENTE. Para descartar pela ausência, o que conta é o LR−, e aqui ele é ≈ 1.' },
+          { t: 'Não: LR− = (1 − 0,02) ÷ 0,98 ≈ 1,0; a ausência não muda nada.', ok: true, fb: 'Isso. 98% de quem TEM meningite também não tem o sinal, então a ausência é o esperado nos dois grupos. E a estimativa de 2% vem de cerca de 1 paciente em 47, o que a torna muito imprecisa.' },
+          { t: 'Sim, se o paciente também não tiver o sinal de Kernig.', fb: 'Kernig tem números parecidos (LR− ≈ 1). Somar duas ausências que não informam nada continua não informando nada. Além disso, sinais que medem a mesma coisa não podem ter os LRs simplesmente multiplicados.' },
+          { t: 'Depende só da experiência do examinador.', fb: 'A experiência afeta a concordância entre examinadores (kappa), mas não muda o fato de que o sinal quase nunca aparece, mesmo em quem tem a doença.' }
+        ]
+      },
+      {
+        q: 'Dois médicos examinam os mesmos 100 pacientes e concordam em 90 deles sobre a presença de um sopro. Isso prova que o sinal é reprodutível?',
+        options: [
+          { t: 'Sim, 90% de concordância é excelente.', fb: 'Se o sinal é raro, os dois dirão "ausente" quase sempre e concordarão muito só por acaso. É preciso descontar o acaso.' },
+          { t: 'Não necessariamente: é preciso descontar a concordância esperada por acaso (kappa).', ok: true, fb: 'Isso. Se cada um marca "presente" em 10% dos pacientes, só por acaso concordariam em 0,1 × 0,1 + 0,9 × 0,9 = 82%. O kappa fica (0,90 − 0,82) ÷ (1 − 0,82) ≈ 0,44: concordância apenas moderada.' },
+          { t: 'Não, porque seria preciso 100% de concordância.', fb: 'Nenhum sinal tem concordância perfeita. O problema não é ficar abaixo de 100%, é ignorar o acaso.' },
+          { t: 'Sim, desde que os médicos sejam especialistas.', fb: 'Ser especialista não muda a conta: a concordância por acaso precisa ser descontada de qualquer forma.' }
+        ]
+      },
+      {
+        q: 'Um paciente tem rigidez de nuca, sinal de Kernig e sinal de Brudzinski presentes. Para estimar a probabilidade de meningite, posso multiplicar os três LRs em sequência?',
+        options: [
+          { t: 'Sim, é para isso que servem os LRs.', fb: 'Só vale se os achados forem independentes entre si (dentro de quem tem e de quem não tem a doença). Esses três medem a mesma coisa (irritação meníngea).' },
+          { t: 'Não: eles medem a mesma coisa, então multiplicar superestima o efeito.', ok: true, fb: 'Isso. Achados correlacionados "contam a mesma informação" várias vezes. O ideal é usar um LR estudado para a combinação, ou regras de decisão validadas.' },
+          { t: 'Sim, mas só se todos os LRs forem maiores que 1.', fb: 'O problema não é o tamanho do LR, é a dependência entre os achados.' },
+          { t: 'Não, porque LRs só podem ser usados um de cada vez, nunca combinados.', fb: 'LRs podem ser combinados quando os achados são (aproximadamente) independentes. O problema aqui é específico: os três sinais medem o mesmo fenômeno.' }
+        ]
+      }
+    ];
+
+    const quizState = {};
+
+    function renderQuiz(containerId, scoreId, questions) {
+      if (!quizState[containerId]) {
+        quizState[containerId] = { answers: questions.map(() => ({ first: null, chosen: null })) };
+      }
+      const qs = quizState[containerId];
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = questions.map((item, qi) => {
+        const ans = qs.answers[qi];
+        const opts = item.options.map((o, oi) => {
+          const chosen = ans.chosen === oi;
+          // Reveal the right option only once the student has found it (so a wrong pick can be retried)
+          const solved = ans.chosen !== null && !!item.options[ans.chosen].ok;
+          let cls = 'border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-200';
+          if (solved && o.ok) cls = 'border-emerald-400/70 bg-emerald-500/10 text-emerald-100';
+          if (chosen && !o.ok) cls = 'border-rose-400/70 bg-rose-500/10 text-rose-100';
+          const mark = solved && o.ok ? '✓ ' : (chosen && !o.ok ? '✗ ' : '');
+          return `<button type="button" aria-pressed="${chosen ? 'true' : 'false'}" onclick="answerQuiz('${containerId}', '${scoreId}', ${qi}, ${oi})" class="w-full text-left px-3 py-2 rounded-lg border text-xs sm:text-sm transition-colors ${cls}"><span class="font-bold">${String.fromCharCode(65 + oi)})</span> ${mark}${o.t}</button>`;
+        }).join('');
+        let feedback = '';
+        if (ans.chosen !== null) {
+          const o = item.options[ans.chosen];
+          feedback = `<div class="p-3 rounded-lg text-xs leading-relaxed ${o.ok ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-100' : 'bg-rose-500/10 border border-rose-500/30 text-rose-100'}" role="status">${o.ok ? '<strong>Correto.</strong> ' : '<strong>Ainda não.</strong> '}${o.fb}${o.ok ? '' : ' <em class="text-slate-300">Tente outra alternativa.</em>'}</div>`;
+        }
+        return `<fieldset class="glass-card-subtle rounded-xl p-4 space-y-2"><legend class="sr-only">Questão ${qi + 1}</legend><p class="text-sm font-semibold text-white"><span class="text-sky-300 font-mono-num">${qi + 1}.</span> ${item.q}</p><div class="grid grid-cols-1 gap-1.5">${opts}</div>${feedback}</fieldset>`;
+      }).join('');
+
+      const firstTries = qs.answers.filter(a => a.first !== null);
+      const correctFirst = firstTries.filter(a => a.first).length;
+      const scoreEl = document.getElementById(scoreId);
+      if (scoreEl) {
+        scoreEl.textContent = firstTries.length
+          ? `Acertos de primeira: ${correctFirst} de ${firstTries.length} respondidas (total: ${questions.length}).`
+          : '';
+      }
+    }
+
+    function answerQuiz(containerId, scoreId, qi, oi) {
+      const questions = containerId === 'quiz-basic' ? QUIZ_BASIC : QUIZ_ADVANCED;
+      const ans = quizState[containerId].answers[qi];
+      ans.chosen = oi;
+      if (ans.first === null) ans.first = !!questions[qi].options[oi].ok;
+      renderQuiz(containerId, scoreId, questions);
+    }
+
+    function initSectionZero() {
+      renderStory();
+      applyTable2x2Preset('cao');
+      setChallengeFormat('freq');
+      newChallengeRound();
+      renderQuiz('quiz-basic', 'quiz-basic-score', QUIZ_BASIC);
+      renderQuiz('quiz-adv', 'quiz-adv-score', QUIZ_ADVANCED);
+    }
+
+    // ==========================================
     // INITIALIZATION ON LOAD
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
@@ -2715,6 +3503,7 @@
       renderGallery();
       renderClinicalCase();
       updateEliteCardUI();
+      initSectionZero();
     });
   </script>
 </body>
