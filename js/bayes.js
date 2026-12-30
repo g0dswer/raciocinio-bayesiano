@@ -23,9 +23,12 @@ function calcPostTestProbFromLR(pretestPct, lr) {
   return postProb * 100;
 }
 
-// Number formatting in pt-BR (decimal comma)
+// Number formatting: pt-BR (decimal comma) unless the page is switched to English
+let numberLocale = 'pt-BR';
+function setNumberLocale(locale) { numberLocale = locale; }
+
 function fmt(val, digits) {
-  return Number(val).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return Number(val).toLocaleString(numberLocale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 function formatPct(val) {
@@ -35,7 +38,7 @@ function formatPct(val) {
 }
 
 function formatInt(val) {
-  return Math.round(val).toLocaleString('pt-BR');
+  return Math.round(val).toLocaleString(numberLocale);
 }
 
 // Pre-test slider uses a log-odds scale so that screening values (0,01%–1%) are reachable
@@ -130,7 +133,7 @@ function wilsonCI(x, n, z = 1.96) {
 // Allow `require()` from the Node test suite; ignored by the browser.
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    calcLRPos, calcLRNeg, calcPostTestProbFromLR, fmt, formatPct, formatInt,
+    calcLRPos, calcLRNeg, calcPostTestProbFromLR, fmt, formatPct, formatInt, setNumberLocale,
     pretestToSlider, sliderToPretest, naturalFrequencyCounts, dotSplit, table2x2Counts,
     ppvFrom, sequentialPostTest, faganScales, wilsonCI
   };
